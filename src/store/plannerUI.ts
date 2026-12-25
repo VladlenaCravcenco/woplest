@@ -1,0 +1,24 @@
+import { ui } from "../runtime.js";
+interface PlannerUI {
+  edit: string | null;
+  editSub?: string | null;
+  open: string | null;
+  openKind?: "notes" | "remind";
+  confirmDel: string | null;
+  focus: string | null;
+  dragId: string | null;
+  dragAt?: number;
+  dragPending?: boolean;
+  drafts: Record<string, string>;
+  subDrafts: Record<string, string>;
+  openDays: Record<string, boolean>;
+  openAnim?: string | null;
+  wDay?: string;
+  pView: string;
+  pAnchor: string;
+  pSel: string;
+}
+// Read after session bootstrap, not during cyclic module initialization.
+export function plannerUI(): PlannerUI {
+  return ui;
+}

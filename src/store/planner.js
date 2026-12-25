@@ -1,0 +1,42 @@
+import { storeKey, state, viewWeek } from "../runtime.js";
+import { today, inWeek } from "../shared/dates.js";
+
+export function loadLocal(k) {
+  try {
+    var j = localStorage.getItem(k || storeKey);
+    if (j) return JSON.parse(j);
+  } catch (e) {}
+  return null;
+}
+export function weeksSorted() {
+  return state.weeks.slice().sort(function (a, b) {
+    return a.id < b.id ? -1 : 1;
+  });
+}
+export function curWeek() {
+  return (
+    state.weeks.filter(function (w) {
+      return w.id === viewWeek;
+    })[0] || weeksSorted()[0]
+  );
+}
+
+/* Незавершённые задачи прошедших дней текущей недели переезжают на сегодня. */
+export function normalize() {
+  var td = today(),
+    ch = false;
+  state.weeks.forEach(function (w) {
+    w.tasks.forEach(function (x) {
+      if (x.status === "done") {
+        if (!x.doneOn) {
+          x.doneOn = x.day;
+          ch = true;
+        }
+      } else if (inWeek(w, td) && x.day < td && x.stay !== x.day) {
+        x.day = td;
+        ch = true;
+      }
+    });
+  });
+  return ch;
+}

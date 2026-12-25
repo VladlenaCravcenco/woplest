@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Woplest</title>
+    <meta
+      name="description"
+      content="Woplest: work, plan, rest. Задачи, календарь и финансы в одном месте."
+    />
+    <meta
+      name="theme-color"
+      content="#e3e7eb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0f1720"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/icons/favicon-32.png"
+    />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Woplest" />
+    <link rel="stylesheet" href="/src/styles/auth.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/mist.css" />
+    <link rel="stylesheet" href="/src/styles/motion.css" />
+    <link rel="stylesheet" href="/src/styles/cloud.css" />
+    <link rel="stylesheet" href="/src/styles/quick-add.css" />
+    <link rel="stylesheet" href="/src/styles/goals.css" />
+    <link rel="stylesheet" href="/src/styles/dashboard.css" />
+    <link rel="stylesheet" href="/src/styles/layout.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <script vite-ignore src="/app/supabase.js"></script>
+    <script>
+      window.WOPLEST_CONFIG = {
+        url: "https://kughvjwsgvetbdiirqbm.supabase.co",
+        key: "sb_publishable_vMkZTO0uOKF9zMdVF6HjLg_AIDKmOtt",
+        providers: { google: true, apple: false, facebook: false },
+      };
+    </script>
+    <script>
+      window.WOPLEST_BUILD = "__BUILD__";
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

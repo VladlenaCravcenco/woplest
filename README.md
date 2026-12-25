@@ -1,0 +1,29 @@
+# Woplest
+
+Node.js 22.24+, npm. Запуск: `npm ci`, затем `npm run dev` и открыть /app/ на адресе Vite.
+Лендинг расположен на /, админка на /admin/.
+
+- `npm test` — проверка TypeScript, сборка и тест интерфейса в jsdom с имитацией Supabase.
+- `npm run build` — собрать сайт в dist. Для локальной проверки сборки: `npm run preview`.
+- Cloudflare Pages: Build command — `npm run build`, Output directory — `dist`. Для Wrangler сначала выполнить сборку. Не публиковать корень проекта.
+
+## Структура
+
+[HTML приложения](app/index.html) подключает стили, SDK Supabase и [точку входа](src/main.ts).
+В [auth](src/auth/) форма входа и регистрации использует React, TypeScript и Zustand.
+После установки ключа weekplanner.v1.<uid> загружается [runtime](src/runtime.js).
+Он инициализирует общее состояние, подписки и синхронизацию. Не импортировать его из формы входа статически.
+
+Навигация, мобильная шапка и [Обзор](src/dashboard/Dashboard.tsx) перенесены на React и TypeScript.
+[Адаптер](src/shell/reactViews.tsx) сохраняет корни React между обновлениями и размонтирует Обзор при выходе.
+[Недельный планер](src/tasks/Planner.tsx), [карточка задачи](src/tasks/TaskCard.tsx),
+[сетка календаря](src/calendar/Calendar.tsx) и [поля события](src/calendar/EventFields.tsx)
+рендерятся через React-порталы. Формат сохранения и действия остаются в общих JS-модулях.
+Панель дня, отчёты и финансы пока используют DOM. [Отрисовка](src/shell/render.js)
+выбирает раздел: dashboard, tasks, calendar, finance или settings.
+В services находятся алгоритм слияния, сохранение и облачная синхронизация.
+Модули разделов читают общие переменные runtime через живые импорты, поэтому не обращаться к ним до инициализации.
+Стили в src/styles глобальные, порядок подключения важен.
+
+[Сборка](vite.config.js) копирует статические страницы и подставляет версию и список ресурсов в [service worker](sw.js).
+Проверять офлайн-режим на сборке, не на dev-сервере.

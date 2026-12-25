@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru" data-l="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Политика конфиденциальности — Woplest</title>
+<meta name="description" content="Какие данные собирает Woplest, зачем и как их удалить.">
+<link rel="canonical" href="https://woplest.com/privacy/">
+<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#eef1f5;--ink:#14202e;--ink-2:#44546a;--line:#d5dce5;--surface:#fff;--accent:#2b5bbf;--aink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1824;--ink:#e8eef5;--ink-2:#b4c2d2;--line:#274360;--surface:#18304a;--accent:#80abf0;--aink:#0a1928}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65;padding:0 max(20px,env(safe-area-inset-left)) 48px max(20px,env(safe-area-inset-right))}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.logo img{width:32px;height:32px;border-radius:8px}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:0 12px;height:36px;display:inline-flex;align-items:center;font:600 13px Inter,system-ui,sans-serif;color:var(--ink-2)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--aink)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.02em;margin:18px 0 6px}
+h2{font-size:21px;margin:34px 0 8px;letter-spacing:-.01em}
+p,li{color:var(--ink-2)}p{margin:0 0 12px}ul{padding-left:22px;margin:0 0 12px}li{margin:0 0 6px}
+.date{font-size:14px;color:var(--ink-2);margin:0 0 20px}
+a{color:var(--accent)}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:18px 0}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:var(--ink-2)}
+html[data-l="ru"] .L[lang="en"],html[data-l="en"] .L[lang="ru"]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="logo" href="/"><img src="/icons/icon-192.png" alt="" width="32" height="32">Woplest</a>
+<div class="lang" role="group" aria-label="Language"><button type="button" data-l="ru" aria-pressed="true">RU</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></header>
+<main>
+<div class="L" lang="ru"><h1>Политика конфиденциальности</h1><p class="date">Действует с 22 декабря 2026</p>
+<p>Woplest (woplest.com) — сервис планирования: задачи, календарь и личные финансы. Здесь описано, какие данные мы получаем, зачем и как ими управлять. Связаться с нами: <a href="mailto:hello@woplest.com">hello@woplest.com</a>.</p>
+<h2>1. Какие данные мы получаем</h2>
+<ul>
+<li><b>Аккаунт.</b> Адрес почты и пароль. Пароль хранится только в виде необратимого хеша, мы его не видим. Если вы входите через Google, Apple или Facebook, сервис входа передаёт нам почту и имя из вашего профиля.</li>
+<li><b>Данные планера</b> (задачи, события, финансовые записи, заметки). Они всегда сохраняются в браузере вашего устройства. Если синхронизация между устройствами включена для вашего аккаунта, копия данных также хранится на сервере (провайдер Supabase, регион Ирландия, ЕС) и доступна только вам. На сервере мы храним до 14 последних резервных копий, чтобы вы могли восстановить данные после ошибки. Данные не имеют сквозного шифрования. Администраторы сервиса не читают содержимое планера по своей инициативе. Вы можете в любой момент скачать свои данные файлом в «Настройках».</li>
+<li><b>Технические данные.</b> IP-адрес, тип браузера и время запросов попадают в журналы хостинга и сервиса входа. Они нужны для безопасности и защиты от злоупотреблений.</li>
+</ul>
+<p>Мы не показываем рекламу, не используем рекламные трекеры и не продаём ваши данные.</p>
+<h2>2. Зачем мы используем данные</h2>
+<ul><li>чтобы вы могли войти в аккаунт и пользоваться сервисом;</li><li>чтобы защищать сервис и аккаунты от взлома и злоупотреблений;</li><li>чтобы отвечать на ваши обращения;</li><li>когда появятся платные функции, чтобы оформлять и учитывать подписку.</li></ul>
+<h2>3. Кто обрабатывает данные вместе с нами</h2>
+<ul>
+<li><b>Supabase</b> — аккаунты и база данных (серверы в регионе West EU, Ирландия).</li>
+<li><b>Cloudflare</b> — хостинг сайта, домен и пересылка почты на hello@woplest.com.</li>
+<li><b>Google, Apple, Meta (Facebook)</b> — только если вы сами выбрали вход через них.</li>
+<li><b>Платёжный провайдер</b> — когда появятся платные функции. Данные карты мы не получаем и не храним.</li>
+</ul>
+<h2>4. Локальное хранилище браузера</h2>
+<p>Приложение использует память браузера (localStorage) и service worker, чтобы сохранять ваши данные на устройстве, помнить вход и работать без интернета. Мы не используем их для рекламы или слежки.</p>
+<h2 id="delete">5. Хранение и удаление данных</h2>
+<p>Мы храним данные аккаунта, пока он существует. Чтобы удалить аккаунт и все связанные с ним данные, напишите на <a href="mailto:hello@woplest.com">hello@woplest.com</a> с адреса, на который зарегистрирован аккаунт, с темой «Удалить аккаунт». Мы удалим его не позднее чем через 30 дней и подтвердим письмом. Позже в Настройках приложения появится кнопка для самостоятельного удаления.</p>
+<p>Данные, сохранённые только в браузере, удаляются очисткой данных сайта в браузере.</p>
+<p>Если вы входили через Facebook и хотите удалить данные, связанные с этим входом, действуйте по этой же инструкции.</p>
+<h2>6. Ваши права</h2>
+<p>Вы вправе запросить доступ к своим данным, их исправление, выгрузку или удаление, а также возразить против обработки. Напишите на <a href="mailto:hello@woplest.com">hello@woplest.com</a>.</p>
+<h2>7. Возраст</h2>
+<p>Сервис не предназначен для лиц младше 16 лет.</p>
+<h2>8. Изменения</h2>
+<p>Если мы изменим эту политику, новая версия появится на этой странице с новой датой.</p>
+</div>
+<div class="L" lang="en"><h1>Privacy Policy</h1><p class="date">Effective December 22, 2026</p>
+<p>Woplest (woplest.com) is a planning service: tasks, a calendar and personal finance. This page explains what data we collect, why, and how you control it. Contact us: <a href="mailto:hello@woplest.com">hello@woplest.com</a>.</p>
+<h2>1. What data we collect</h2>
+<ul>
+<li><b>Account.</b> Your email address and password. The password is stored only as an irreversible hash and we cannot see it. If you sign in with Google, Apple or Facebook, that provider passes us your email and name from your profile.</li>
+<li><b>Planner data</b> (tasks, events, finance records, notes). It is always saved in your device's browser. If sync across devices is enabled for your account, a copy is also stored on the server (provider Supabase, Ireland, EU) and visible only to you. On the server we keep up to 14 recent backups so you can recover from mistakes. The data is not end-to-end encrypted. Service administrators do not read planner contents on their own initiative. You can download your data as a file at any time in Settings.</li>
+<li><b>Technical data.</b> IP address, browser type and request times appear in hosting and sign-in logs. We use them for security and to prevent abuse.</li>
+</ul>
+<p>We do not show ads, we do not use advertising trackers, and we do not sell your data.</p>
+<h2>2. Why we use the data</h2>
+<ul><li>to let you sign in and use the service;</li><li>to protect the service and accounts from attacks and abuse;</li><li>to reply to your requests;</li><li>once paid features exist, to set up and manage subscriptions.</li></ul>
+<h2>3. Who processes data with us</h2>
+<ul>
+<li><b>Supabase</b>: accounts and database (servers in the West EU region, Ireland).</li>
+<li><b>Cloudflare</b>: website hosting, the domain and email forwarding for hello@woplest.com.</li>
+<li><b>Google, Apple, Meta (Facebook)</b>: only if you choose to sign in with them.</li>
+<li><b>A payment provider</b>: once paid features exist. We do not receive or store card details.</li>
+</ul>
+<h2>4. Browser storage</h2>
+<p>The app uses browser storage (localStorage) and a service worker to keep your data on your device, remember your sign-in and work offline. We do not use them for advertising or tracking.</p>
+<h2 id="delete-en">5. Retention and deletion</h2>
+<p>We keep account data while the account exists. To delete your account and all related data, email <a href="mailto:hello@woplest.com">hello@woplest.com</a> from the address the account is registered to, with the subject "Delete account". We will delete it within 30 days and confirm by email. A self-service button will appear in the app's Settings later.</p>
+<p>Data kept only in your browser is removed by clearing the site's data in your browser.</p>
+<p>If you signed in with Facebook and want data tied to that sign-in deleted, follow the same instructions.</p>
+<h2>6. Your rights</h2>
+<p>You may ask for access to your data, correction, export or deletion, and you may object to processing. Email <a href="mailto:hello@woplest.com">hello@woplest.com</a>.</p>
+<h2>7. Age</h2>
+<p>The service is not intended for people under 16.</p>
+<h2>8. Changes</h2>
+<p>If we change this policy, the new version will appear on this page with a new date.</p>
+</div>
+</main>
+<footer><span>© <span id="y">2026</span> Woplest</span><a class="L" lang="ru" href="/privacy/">Конфиденциальность</a><a class="L" lang="en" href="/privacy/">Privacy</a><a class="L" lang="ru" href="/terms/">Условия</a><a class="L" lang="en" href="/terms/">Terms</a><a href="mailto:hello@woplest.com">hello@woplest.com</a></footer>
+</div>
+<script>
+(function(){var l='ru';try{var s=localStorage.getItem('woplest.lang');if(s==='ru'||s==='en')l=s;else if(/^en/i.test(navigator.language||''))l='en'}catch(e){}
+function ap(){document.documentElement.setAttribute('data-l',l);document.documentElement.lang=l;
+document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.l===l))});
+document.title=(l==='en'?'Privacy Policy':'Политика конфиденциальности')+' — Woplest';if(location.hash==='#delete'){var d=document.querySelector('.L[lang="'+l+'"] [id^=delete]');if(d)d.scrollIntoView()}}
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){l=b.dataset.l;try{localStorage.setItem('woplest.lang',l)}catch(e){}ap()})});
+document.getElementById('y').textContent=new Date().getFullYear();ap()})();
+</script>
+</body></html>
