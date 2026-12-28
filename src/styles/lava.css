@@ -80,25 +80,25 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.h-one, .kpi.one, .summary, .dayhero, .profile, .gside)::before {
-    animation: lava-glow 80s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+    animation: lava-glow 40s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
   }
   :is(.h-one, .kpi.one, .summary, .dayhero, .profile, .gside)::after {
-    animation: lava-deep 100s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+    animation: lava-deep 50s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
   }
   :is(.h-two, .kpi.two)::before {
-    animation: lava-glow-2 94s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+    animation: lava-glow-2 47s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
   }
   :is(.h-two, .kpi.two)::after {
-    animation: lava-deep-2 86s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+    animation: lava-deep-2 43s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
   }
 }
 /* на широких плашках путь длиннее, поэтому и времени больше */
 @media (min-width: 768px) {
   :is(.summary, .profile)::before {
-    animation-duration: 180s;
+    animation-duration: 90s;
   }
   :is(.summary, .profile)::after {
-    animation-duration: 220s;
+    animation-duration: 110s;
   }
 }
 @keyframes lava-glow {
