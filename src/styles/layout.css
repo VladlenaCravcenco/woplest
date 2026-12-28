@@ -1341,16 +1341,6 @@ body .add button:focus-visible {
   }
 }
 
-.home-notes {
-  margin-bottom: 12px;
-  padding: 10px 14px;
-}
-.home-notes h2 {
-  font-size: 15px;
-}
-.home-notes .svlist {
-  overflow-wrap: anywhere;
-}
 .setgrid > .account-report {
   grid-column: 1 / -1;
   min-width: 0;

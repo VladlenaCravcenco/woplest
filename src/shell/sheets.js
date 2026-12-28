@@ -3,6 +3,7 @@ import { h, icon } from "../shared/ui.js";
 import { render } from "./render.js";
 import { blankEv } from "../calendar/events.js";
 import { welcomeDone, welcomeBody } from "./header.js";
+import { noteBody, noteDone, noteTitle } from "../dashboard/notes.js";
 import { lang } from "../i18n/messages.js";
 import { findTask } from "../tasks/actions.js";
 
@@ -106,6 +107,10 @@ export function sheetClose() {
       };
   }
   if (k === "goal") ui.gDraft = null;
+  if (k === "note") {
+    noteDone();
+    return;
+  }
   if (k === "welcome") {
     welcomeDone();
     return;
@@ -203,6 +208,8 @@ export function curSheet() {
       welcomeBody(),
       isNew,
     );
+  if (ui.sheet === "note")
+    return sheetEl(noteTitle(), noteBody(), isNew, "sh-note");
   var x = ui.sheet && FORMS[ui.sheet];
   if (!x) {
     ui.sheet = null;

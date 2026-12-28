@@ -3,7 +3,7 @@ import { render } from "./render.js";
 
 export function setBoard(b) {
   var was = !!ui.settings;
-  ui.report = ui.saved = ui.team = ui.sound = ui.pp = false;
+  ui.report = ui.team = ui.sound = ui.pp = false;
   ui.settings = "";
   ui.sheet = null;
   ui.open = null;
@@ -16,7 +16,7 @@ export function setBoard(b) {
   render();
 }
 export function openScreen(n) {
-  ui.report = ui.saved = ui.team = ui.sound = ui.pp = false;
+  ui.report = ui.team = ui.sound = ui.pp = false;
   ui.sheet = null;
   ui.open = null;
   ui.settings = n;

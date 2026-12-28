@@ -485,6 +485,36 @@ const nextDay = (date) => {
 nextDay(new Date(2026, 11, 26, 9));
 assert(!row("Close today"));
 assert(row("Leave open"));
+// Sticky notes: all visible at once, colour by section, any way of closing saves.
+const pad = stored();
+pad.saved = Array.from({ length: 5 }, (_, i) => ({
+  id: "n" + i,
+  label: i ? "" : "Gifts",
+  value: "Note " + i,
+}));
+loadState(pad);
+const notes = () => [...document.querySelectorAll(".sticky[data-note]")];
+assert.equal(notes().length, 5);
+assert.equal(notes()[0].textContent, "Gifts\nNote 0");
+document.querySelector(".sticky.new").click();
+document.querySelector('.nkinds [data-kind="finance"]').click();
+const pen = document.querySelector(".notebox textarea");
+pen.value = "Pay rent";
+pen.dispatchEvent(new Event("input", { bubbles: true }));
+document
+  .querySelector(".sh-ov")
+  .dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true }));
+assert(!document.querySelector(".sh-ov"));
+assert.equal(notes().length, 6);
+assert.equal(notes()[0].dataset.kind, "finance");
+assert.equal(stored().saved[0].value, "Pay rent");
+document.querySelector(".sticky.new").click();
+document.querySelector(".nfoot .primary").click();
+assert.equal(notes().length, 6);
+notes()[0].querySelector("button").click();
+document.querySelector('[data-fid="note-del"]').click();
+document.querySelector('[data-fid="note-del"]').click();
+assert.equal(notes().length, 5);
 // Home lists today only: an urgent task for tomorrow waits for its day.
 const early = stored();
 early.weeks

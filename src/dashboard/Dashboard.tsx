@@ -4,7 +4,7 @@ import { fullDay } from "../shared/dates.js";
 import { AUTOFX, ui } from "../runtime.js";
 import { DomNode } from "../shared/DomNode";
 import { Icon } from "../shared/Icon";
-import { savedPanel } from "../tasks/saved.js";
+import { notesBoard } from "./notes.js";
 
 import {
   dashStats,
@@ -44,7 +44,7 @@ const widgets = {
   priority: wPriority,
   notes: () => (
     <div className="dnotes">
-      <DomNode node={savedPanel()} />
+      <DomNode node={notesBoard()} />
     </div>
   ),
 };

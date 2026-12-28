@@ -53,7 +53,7 @@
   flex: 2 1 calc(50% - 8px);
 }
 
-#app .dash :is(.dcard, .dw, .home-notes) {
+#app .dash :is(.dcard, .dw) {
   padding: 20px;
   border: 0;
   border-radius: var(--r);
@@ -195,7 +195,7 @@
   gap: 12px;
   margin-bottom: 14px;
 }
-#app .dash :is(.dw, .home-notes) h2 {
+#app .dash .dw h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 500;
@@ -328,20 +328,6 @@
 .dash .wrow {
   border: 0;
 }
-#app .dash .home-notes {
-  margin: 0;
-}
-.home-notes > .row:first-child h2 {
-  flex: 1 1 150px;
-}
-.dash .home-notes .sv {
-  padding: 14px 16px;
-  border: 0;
-  border-radius: 20px;
-  background: var(--row);
-  box-shadow: none;
-}
-
 @media (min-width: 768px) and (max-width: 1099px) {
   #app .dash .dgrid:has(.w-goals.more) :is(.w-tasks, .w-events, .w-goals) {
     flex-basis: calc(50% - 8px);
@@ -371,7 +357,7 @@
   #app .dash .dgrid:has(.w-goals.more) .w-goals {
     flex: 1 1 100%;
   }
-  #app .dash :is(.dcard, .dw, .home-notes) {
+  #app .dash :is(.dcard, .dw) {
     padding: 16px;
   }
   #app .dash .dcard {
@@ -459,6 +445,202 @@
   }
 }
 
+/* заметки: бледные стикеры цвета раздела, размер по тексту */
+.notes-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.sticky,
+.notebox {
+  --tint: var(--mist);
+}
+:is(.sticky, .notebox, .nkinds button)[data-kind="personal"] {
+  --tint: var(--mint);
+}
+:is(.sticky, .notebox, .nkinds button)[data-kind="finance"] {
+  --tint: var(--lilac);
+}
+.sticky {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 18px;
+  border-radius: 24px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tint) 34%, var(--surface));
+}
+/* длинной заметке квадрат тесен */
+.sticky.wide {
+  grid-column: span 2;
+  aspect-ratio: auto;
+  min-height: 180px;
+}
+.sticky p {
+  position: relative;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.sticky a {
+  color: inherit;
+  pointer-events: auto;
+}
+.sticky > button {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+}
+.sticky.new {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+  color: var(--ink-2);
+  background: none;
+  font-size: 14px;
+}
+.sticky.new svg {
+  width: 24px;
+  height: 24px;
+}
+/* окно заметки целиком цвета стикера */
+.sh-note {
+  width: min(400px, 100%);
+}
+#app .sh-note .sh-h {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#app .sh-note .sh-h .ib {
+  display: none;
+}
+#app .sh-note .sh-b {
+  padding: 0;
+}
+.notebox {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--tint) 34%, var(--surface));
+}
+.nkinds {
+  display: flex;
+  gap: 4px;
+}
+.nkinds button {
+  --tint: var(--mist);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--ink-2);
+  background: none;
+  font-size: 14px;
+}
+.nkinds i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+.nkinds [aria-pressed="true"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+}
+#app .notebox textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 200px;
+  max-height: 50vh;
+  padding: 8px 10px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  field-sizing: content;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+}
+#app .notebox textarea::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.nfoot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#app .nfoot .ib {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  color: var(--ink-2);
+  background: none;
+}
+#app .nfoot .delbtn {
+  min-height: 44px;
+  border-radius: 22px;
+}
+#app .nfoot .btn.primary {
+  min-width: 88px;
+  margin-left: auto;
+  justify-content: center;
+  border: 0;
+  border-radius: 22px;
+  color: var(--surface);
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .notebox {
+    transition: background-color 0.5s cubic-bezier(0.25, 0.5, 0.25, 1);
+  }
+  .sticky {
+    transition: transform 0.35s cubic-bezier(0.25, 0.5, 0.25, 1);
+  }
+  .sticky:active {
+    transform: scale(0.985);
+  }
+}
+@media (max-width: 767px) {
+  .notes-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sticky {
+    padding: 14px;
+    border-radius: 20px;
+  }
+  .sh-note {
+    background: var(--surface);
+  }
+  .nkinds {
+    margin: 0 -6px;
+    gap: 0;
+  }
+  .nkinds button {
+    gap: 6px;
+    padding: 0 10px 0 8px;
+  }
+}
 /* правка карточек удержанием, как на экране iPhone (arrange.js) */
 #app .dash .dgrid,
 #app .dash .dcell {
@@ -470,13 +652,6 @@
 #app .dash .w-notes {
   flex-basis: 100%;
 }
-.dnotes {
-  display: flex;
-}
-.dnotes .home-notes {
-  flex: 1;
-  min-width: 0;
-}
 .dcell {
   -webkit-touch-callout: none;
 }
@@ -484,10 +659,6 @@
   .dcell {
     -webkit-user-select: none;
     user-select: none;
-  }
-  .dcell .sv {
-    -webkit-user-select: text;
-    user-select: text;
   }
 }
 .dgrid.edit .dcell {

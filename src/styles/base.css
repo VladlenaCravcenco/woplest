@@ -679,21 +679,6 @@ textarea.notes {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.svform {
-  display: grid;
-  gap: 8px;
-  max-width: 640px;
-}
-.svform input {
-  height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 0 10px;
-}
-.svform .btn {
-  justify-self: start;
-}
 .svlist {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
@@ -749,15 +734,6 @@ textarea.notes {
 }
 .ib.chk.ok svg {
   stroke-width: 2.4;
-}
-.svsearch {
-  height: 32px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 0 10px;
-  min-width: 0;
-  width: min(260px, 100%);
 }
 .meta {
   display: flex;
@@ -1038,8 +1014,6 @@ select {
   }
   .add input,
   .tinput,
-  .svform input,
-  .svsearch,
   textarea.notes,
   input[type="time"],
   input[type="date"],

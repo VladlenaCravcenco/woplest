@@ -434,7 +434,7 @@ export function watchGrid(grid) {
     /* в полях и заметках удержание выделяет текст */
     if (
       !ui.homeEdit &&
-      e.target.closest("input, textarea, select, a, .sv, .svform")
+      e.target.closest("input, textarea, select, a")
     )
       return;
     letGo();
