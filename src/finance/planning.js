@@ -14,8 +14,6 @@ import {
   balanceBefore,
   money,
   curSel,
-  catColor,
-  KCOL,
   ym,
   fInit,
   fTx,
@@ -28,7 +26,7 @@ import {
   catMgr,
 } from "./transactions.js";
 import { lang, D, t } from "../i18n/messages.js";
-import { formDone, sheetEdit, hostForm, addBtn } from "../shell/sheets.js";
+import { formDone, sheetEdit, hostForm } from "../shell/sheets.js";
 import { render } from "../shell/render.js";
 import { addMonths, monthLabel } from "../calendar/events.js";
 import { line } from "../reports/summary.js";
@@ -776,12 +774,11 @@ export function planBody() {
         label: catName(c),
         pv: planCat[c],
         av: actual[c] || 0,
-        col: catColor(c),
       };
     })
     .concat(
       pr.lines.map(function (n) {
-        return { label: n.x.name, pv: n.p, av: n.a, col: KCOL.other };
+        return { label: n.x.name, pv: n.p, av: n.a };
       }),
     );
   var empty = !pl.inc.length && !pl.exp.length && !opsIn.length,
@@ -789,24 +786,21 @@ export function planBody() {
       planOf(addMonths(ui.bMonth, -1).slice(0, 7)).inc.length +
         planOf(addMonths(ui.bMonth, -1).slice(0, 7)).exp.length >
       0;
-  var budForm = hostForm(
-    "bud",
-    t("plT") + " · " + monthLabel(ui.bMonth, L),
-    form,
-  );
+  form.append(h("p", { class: "small span2" }, t("plHint")));
+  hostForm("bud", t("plT") + " · " + monthLabel(ui.bMonth, L), form);
   return h(
     "div",
-    { class: "fgrid" },
+    { class: "fgrid one" },
     h(
       "div",
       { class: "fmain" },
       h(
         "div",
         { class: "kpis k4" },
-        k(carry < 0 ? "out" : "", t("plCarry"), carry),
+        k("one", t("plLeft"), left),
+        k("two", t("plToPay"), unused),
         k("in", t("plInc"), inc),
-        k("out", t("plToPay"), unused),
-        k(left < 0 ? "out" : "", t("plLeft"), left),
+        k(carry < 0 ? "out" : "", t("plCarry"), carry),
       ),
       miss
         ? h(
@@ -863,7 +857,6 @@ export function planBody() {
               : null,
           )
         : null,
-      addBtn("bud", L === "en" ? "Add to plan" : "Добавить в план"),
       rows.length
         ? h(
             "section",
@@ -888,7 +881,7 @@ export function planBody() {
                         "width:" +
                         Math.min(100, Math.max(2, pv ? (av / pv) * 100 : 0)) +
                         "%;--k:" +
-                        (over ? "var(--danger)" : c.col),
+                        (over ? "var(--danger)" : "var(--ink)"),
                     }),
                   ),
                   h("span", { class: "bv" }, money(av) + " / " + money(pv)),
@@ -957,15 +950,6 @@ export function planBody() {
           : null,
       ),
     ),
-    budForm
-      ? h(
-          "section",
-          { class: "panel" },
-          h("h2", {}, t("plT") + " · " + monthLabel(ui.bMonth, L)),
-          budForm,
-          h("p", { class: "small" }, t("plHint")),
-        )
-      : null,
   );
 }
 export function afterPlanPanel() {
@@ -1143,13 +1127,13 @@ export function financeBody() {
     en = L === "en",
     lim = ui.txAll || list.length <= 12 ? list.length : 10;
   var ti = ui.fDraft.id
-      ? en
-        ? "Edit transaction"
-        : "Изменить операцию"
-      : en
-        ? "New transaction"
-        : "Новая операция",
-    form = hostForm("tx", ti, txForm());
+    ? en
+      ? "Edit transaction"
+      : "Изменить операцию"
+    : en
+      ? "New transaction"
+      : "Новая операция";
+  hostForm("tx", ti, txForm());
   var ops = h(
     "section",
     { class: "panel" },
@@ -1157,7 +1141,6 @@ export function financeBody() {
       "div",
       { class: "row phead" },
       h("h2", {}, t("fTx") + " (" + list.length + ")"),
-      addBtn("tx", en ? "Transaction" : "Операция"),
     ),
     list.length
       ? h("div", { class: "svlist txlist" }, list.slice(0, lim).map(txRow))
@@ -1188,15 +1171,14 @@ export function financeBody() {
       aiBar(),
       aiPanel(),
       ops,
-      afterPlanPanel(),
-      tipsPanel(list),
       catBars(list),
       trendPanel(list),
+      afterPlanPanel(),
+      tipsPanel(list),
     ),
     h(
       "div",
       { class: "fside" },
-      form ? h("section", { class: "panel" }, h("h2", {}, ti), form) : null,
       fold("mand", t("mT"), mandPanel()),
       fold("cats", t("catT"), catMgr()),
     ),

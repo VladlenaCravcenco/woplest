@@ -151,10 +151,7 @@
 }
 #app .dash .h-two,
 #app .dash button.h-two.go:hover {
-  background:
-    radial-gradient(ellipse 90% 110% at 0 0, #4a63bd, transparent 75%),
-    radial-gradient(ellipse 100% 110% at 100% 110%, #1b1539, transparent 80%),
-    #6452b4;
+  background: var(--hero-grad-2);
 }
 #app .dash .hero .dgo {
   color: inherit;

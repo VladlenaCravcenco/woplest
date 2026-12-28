@@ -108,7 +108,18 @@ export function render0() {
   var main =
     overview || homeSettings
       ? dashboardMain(homeSettings)
-      : h("main", { class: "wrap", id: "main" }, body);
+      : h(
+          "main",
+          {
+            class:
+              "wrap" +
+              (body.length && ui.board === "finance" && !ui.settings
+                ? " fin"
+                : ""),
+            id: "main",
+          },
+          body,
+        );
   if (ui.swap) {
     main.classList.add("sw-" + ui.swap);
     ui.swap = null;

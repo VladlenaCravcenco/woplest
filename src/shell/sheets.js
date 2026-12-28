@@ -6,14 +6,17 @@ import { welcomeDone, welcomeBody } from "./header.js";
 import { lang } from "../i18n/messages.js";
 import { findTask } from "../tasks/actions.js";
 
-/* форма: на широком экране стоит в боковой колонке, на остальных открывается в шторке */
+/* форма события на широком экране стоит рядом с календарём, остальные открываются в шторке */
+function beside(k) {
+  return k === "ev" && WIDE.matches;
+}
 export function hostForm(k, title, form) {
-  if (WIDE.matches) return form;
+  if (beside(k)) return form;
   FORMS[k] = { t: title, n: form };
   return null;
 }
 export function addBtn(k, label) {
-  return WIDE.matches
+  return beside(k)
     ? null
     : h(
         "button",
@@ -37,13 +40,14 @@ export function sheetOpen(k) {
       bud: "bud-name",
       sav: "sav-amount",
       mand: "m-title",
+      goal: "goal-name",
     }[k] || null;
   ui.sheet = k;
   ui.sheetNew = true;
   render();
 }
 export function sheetEdit(k) {
-  if (!WIDE.matches) {
+  if (!beside(k)) {
     ui.sheet = k;
     ui.sheetNew = true;
     ui.sheetEd = true;
@@ -110,6 +114,7 @@ export function sheetClose() {
         cur: "",
       };
   }
+  if (k === "goal") ui.gDraft = null;
   if (k === "welcome") {
     welcomeDone();
     return;

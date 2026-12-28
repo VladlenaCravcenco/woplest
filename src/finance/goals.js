@@ -14,12 +14,12 @@ import {
   delSav,
 } from "./transactions.js";
 import { today, parse, newId, dm } from "../shared/dates.js";
-import { ui, save, WIDE, AUTOFX } from "../runtime.js";
+import { ui, save, AUTOFX } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
+import { hostForm, sheetOpen } from "../shell/sheets.js";
 import { autoRate } from "./rates.js";
 import { tone } from "../tasks/reminders.js";
-import { hostForm, addBtn } from "../shell/sheets.js";
 
 /* ---------- Цели накоплений (1.3b) ---------- */
 export var GT = {
@@ -242,10 +242,8 @@ export function goalOp(g, kind) {
   d.cur = g.cur;
   d.fx = g.cur === f.cur ? "" : String(rateOf(g.cur) || "");
   ui.focus = "sav-amount";
-  if (!WIDE.matches) {
-    ui.sheet = "sav";
-    ui.sheetNew = true;
-  }
+  ui.sheet = "sav";
+  ui.sheetNew = true;
   render();
 }
 export function goalRates(list) {
@@ -562,7 +560,8 @@ export function goalsPanel() {
               goalOp(g, "dep");
             },
           },
-          "＋ " + gt("deposit"),
+          icon("plus"),
+          gt("deposit"),
         ),
         h(
           "button",
@@ -573,26 +572,29 @@ export function goalsPanel() {
               goalOp(g, "wd");
             },
           },
-          "− " + gt("withdraw"),
+          gt("withdraw"),
         ),
         h(
           "button",
           {
             type: "button",
-            class: "btn" + (g.pin ? " on" : ""),
+            class: "ib gstar",
             "aria-pressed": String(!!g.pin),
             title: g.pin ? gt("pinOff") : gt("pinOn"),
+            "aria-label": gt("pinOn"),
             onclick: function () {
               goalPin(g.id);
             },
           },
-          (g.pin ? "★ " : "☆ ") + (L === "en" ? "Overview" : "Обзор"),
+          g.pin ? "★" : "☆",
         ),
         h(
           "button",
           {
             type: "button",
-            class: "btn",
+            class: "ib",
+            title: gt("edit"),
+            "aria-label": gt("edit"),
             onclick: function () {
               ui.gDraft = {
                 id: g.id,
@@ -605,10 +607,10 @@ export function goalsPanel() {
                 pin: !!g.pin,
                 err: "",
               };
-              render();
+              sheetOpen("goal");
             },
           },
-          gt("edit"),
+          icon("edit"),
         ),
         sure
           ? h(
@@ -642,44 +644,40 @@ export function goalsPanel() {
   });
   return h(
     "section",
-    { class: "panel" },
+    { class: "panel full" },
     h(
       "div",
       { class: "row", style: "justify-content:space-between" },
       h("h2", { style: "margin:0" }, gt("goals")),
-      d
-        ? null
-        : h(
-            "button",
-            {
-              type: "button",
-              class: "btn",
-              onclick: function () {
-                ui.gDraft = {
-                  id: "",
-                  name: "",
-                  ico: "target",
-                  target: "",
-                  cur: f.cur,
-                  start: "",
-                  date: "",
-                  pin: !list.length,
-                  err: "",
-                };
-                ui.focus = "goal-name";
-                render();
-              },
-            },
-            "＋ " + gt("add"),
-          ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "btn",
+          fid: "open-goal",
+          onclick: function () {
+            ui.gDraft = {
+              id: "",
+              name: "",
+              ico: "target",
+              target: "",
+              cur: f.cur,
+              start: "",
+              date: "",
+              pin: !list.length,
+              err: "",
+            };
+            sheetOpen("goal");
+          },
+        },
+        "＋ " + gt("add"),
+      ),
     ),
-    form,
+    d ? hostForm("goal", d.id ? gt("edit") : gt("add"), form) : null,
     list.length ? goalRates(list) : null,
     list.length
       ? h("div", { class: "glist" }, cards)
-      : d
-        ? null
-        : h("p", { class: "small" }, gt("none")),
+      : h("p", { class: "small" }, gt("none")),
   );
 }
 
@@ -867,17 +865,18 @@ export function savBody() {
   var byKeys = Object.keys(by).filter(function (c) {
     return by[c] !== 0;
   });
-  var savForm = hostForm("sav", t("savT"), form);
+  form.append(h("p", { class: "small span2" }, t("savHint")));
+  hostForm("sav", t("savT"), form);
   return h(
     "div",
-    { class: "fgrid" },
+    { class: "fgrid one" },
     h(
       "div",
       { class: "fmain" },
       h(
         "div",
         { class: "kpis" },
-        k("in", t("savBal"), bal),
+        k("one", t("savBal"), bal),
         k(loan > 0.005 ? "out" : "", t("savLoan"), Math.max(loan, 0)),
       ),
       miss
@@ -887,7 +886,6 @@ export function savBody() {
             t("fWarn", miss),
           )
         : null,
-      addBtn("sav", L === "en" ? "Deposit or withdraw" : "Пополнить или снять"),
       goalsPanel(),
       byKeys.length
         ? h(
@@ -994,14 +992,5 @@ export function savBody() {
           : h("p", { class: "small" }, t("savEmpty")),
       ),
     ),
-    savForm
-      ? h(
-          "section",
-          { class: "panel" },
-          h("h2", {}, t("savT")),
-          savForm,
-          h("p", { class: "small" }, t("savHint")),
-        )
-      : null,
   );
 }

@@ -1,0 +1,427 @@
+/* Финансы: сначала цифры, формы открываются кнопкой. Цветные только баланс и расход. */
+.fin {
+  --row: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+}
+#app .fin .weeknav h1 {
+  font-size: clamp(22px, 2.6vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+#app .fin :is(.panel, .foldb) {
+  padding: 20px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: none;
+}
+#app .fin :is(.panel h2, .foldb) {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+/* предупреждение о перерасходе */
+#app .fin div.panel {
+  padding: 14px 20px;
+  background: var(--danger-soft);
+}
+
+/* кнопки и переключатели */
+.finbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#app .fin .seg {
+  gap: 2px;
+  padding: 4px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+}
+#app .fin .seg button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink-2);
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+#app .fin .seg button:hover {
+  color: var(--ink);
+}
+#app .fin .seg button[aria-pressed="true"] {
+  color: var(--surface);
+  background: var(--ink);
+}
+#app .fin :is(.btn, .awrap select) {
+  height: 44px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 500;
+}
+#app .fin .panel .btn {
+  background: var(--surface-2);
+}
+#app .fin .btn:hover {
+  background: color-mix(in srgb, var(--ink) 10%, var(--surface));
+}
+#app .fin .btn.primary,
+#app .sh .btn.primary {
+  border: 0;
+  color: var(--surface);
+  background: var(--ink);
+}
+#app .fin .btn.primary:hover,
+#app .sh .btn.primary:hover {
+  color: var(--surface);
+  background: color-mix(in srgb, var(--ink) 82%, var(--surface));
+}
+
+/* итоги */
+#app .fin .kpis {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+#app .fin .kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 24px;
+  min-height: 132px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 28px;
+  box-shadow: none;
+}
+#app .fin .kpi .l {
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink-2);
+}
+#app .fin .kpi .v {
+  margin: 0;
+  font-size: clamp(20px, 1.9vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+#app .fin .kpi.out .v {
+  color: var(--danger);
+}
+#app .fin .kpi.one {
+  background: var(--hero-grad);
+}
+#app .fin .kpi.two {
+  background: var(--hero-grad-2);
+}
+#app .fin .kpi:is(.one, .two) :is(.l, .v) {
+  color: #fff;
+}
+
+/* раскладка */
+.fgrid.one {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1100px) {
+  .fgrid.one .fmain {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .fgrid.one .fmain > :not(section),
+  .fgrid.one .fmain > :is(.full, section:only-of-type) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* записи: одна строка, правка и удаление справа */
+#app .fin .svlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+#app .fin .sv {
+  padding: 10px 10px 10px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--row);
+  box-shadow: none;
+}
+#app .fin .sv .ib {
+  border: 0;
+  background: none;
+}
+#app .fin .sv .ib:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+#app .fin .ib.chk {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink-3);
+  border-radius: 50%;
+  color: transparent;
+}
+#app .fin .ib.chk.ok {
+  border-color: var(--ink);
+  color: var(--surface);
+  background: var(--ink);
+}
+.fin .svlabel {
+  font-weight: 500;
+}
+.fin .svlist .amt {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+#app .fin .svlist .amt.out {
+  color: var(--ink);
+}
+.fin .sv .meta {
+  gap: 2px 10px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+#app .fin .sv .tag.pin {
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+@media (min-width: 768px) {
+  .fin .txlist .sv {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 2px 14px;
+  }
+  .fin .txlist :is(.amt, .right) {
+    grid-row: 1 / 3;
+  }
+  .fin .txlist .right {
+    grid-column: 3;
+  }
+}
+
+/* полосы и график */
+#app .fin .btrack,
+#app .fin .dbar {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+#app .fin .dbar:not(.t-bad) i {
+  background: var(--ink);
+}
+.fin .bars {
+  gap: 14px;
+}
+.fin .brow,
+#app .fin .brow .bv {
+  font-size: 14px;
+}
+.fin .tcol i {
+  border-radius: 4px 4px 0 0;
+  background: var(--ink);
+  opacity: 1;
+}
+.fin .tcol.z i {
+  opacity: 0.15;
+}
+.fin .tlab span {
+  font-size: 12px;
+  overflow: visible;
+}
+
+/* цели */
+#app .fin .gcard {
+  gap: 10px;
+  padding: 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--row);
+}
+.fin .gname {
+  font-weight: 500;
+}
+.fin .gpct {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.fin .gact {
+  margin-top: auto;
+}
+#app .fin .gact .btn {
+  background: var(--surface);
+}
+#app .fin .gact .ib {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+#app .fin .gact .ib:hover {
+  background: var(--surface);
+}
+.gact .gstar {
+  margin-left: auto;
+  font-size: 18px;
+}
+#app .fin .gstar[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+/* формы в шторке */
+#app .sh .tabs2 {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--surface-2);
+}
+#app .sh .tabs2 button {
+  height: 44px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--ink-2);
+  background: none;
+}
+#app .sh .tabs2 button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 3px #0a192826;
+}
+#app .sh .ppform :is(input:not([type="checkbox"]), select) {
+  height: 44px;
+  border-radius: 14px;
+}
+#app .sh .btn {
+  height: 44px;
+  padding-inline: 20px;
+  border-radius: 22px;
+}
+
+@media (max-width: 767px) {
+  #app .fin :is(.panel, .foldb) {
+    padding: 16px;
+    border-radius: 24px;
+  }
+  .finbar > * {
+    width: 100%;
+  }
+  #app .fin .finbar .btn {
+    justify-content: center;
+  }
+  #app .fin .seg button {
+    height: 44px;
+    padding: 0 6px;
+  }
+  #app .fin .awrap .seg button {
+    font-size: 13px;
+  }
+  #app .fin .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #app .fin .kpi {
+    gap: 10px;
+    min-height: 88px;
+    padding: 14px 16px;
+    border-radius: 24px;
+  }
+  #app .fin .kpi:not(.one, .two) {
+    min-height: 72px;
+  }
+  #app .fin .kpi .l {
+    font-size: 13px;
+  }
+  #app .fin .kpi .v {
+    font-size: clamp(17px, 5.4vw, 22px);
+  }
+  #app .fin .sv {
+    padding: 8px 6px 4px 14px;
+  }
+}
+
+/* суммы всегда у правого края, метки без синего */
+.fin .svtop > .amt {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.fin .svtop > .amt + .right {
+  margin-left: 0;
+}
+#app .fin .tag.pin {
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+#app .fin .gact {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+#app .fin .gact .btn {
+  padding-inline: 14px;
+}
+#app .fin .gact .ib {
+  flex: none;
+  width: 36px;
+}
+/* кружок маленький, зона нажатия 44px */
+#app .fin .ib.chk {
+  position: relative;
+}
+#app .fin .ib.chk::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+@media (max-width: 767px) {
+  #app .fin .top .weeknav {
+    gap: 2px;
+    min-width: 0;
+  }
+  #app .fin .top .btn {
+    padding-inline: 12px;
+  }
+  #app .fin .weeknav h1 {
+    font-size: clamp(18px, 5.6vw, 22px);
+  }
+  #app .fin .awrap .seg {
+    width: 100%;
+    min-width: 0;
+  }
+  #app .fin .awrap .seg button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: clamp(11.5px, 3.4vw, 13px);
+  }
+}
+@media (max-width: 767px) {
+  #app .fin .gact .btn {
+    padding-inline: 12px;
+  }
+  .fin .gact .btn svg {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  #app .fin .gact {
+    flex-wrap: wrap;
+  }
+  #app .fin .top .btn {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  #app .fin .weeknav h1 {
+    font-size: 16px;
+  }
+}

@@ -821,10 +821,10 @@ export function fSummary(list) {
   var kp = h(
     "div",
     { class: "kpis" + (showOpen ? " k4" : "") },
-    showOpen ? k(open < 0 ? "out" : "", t("fOpen"), open) : null,
+    k("one", t("fBal"), open + i - o),
+    k("two", t("fOut"), o),
     k("in", t("fIn"), i),
-    k("out", t("fOut"), o),
-    k(open + i - o < 0 ? "out" : "", t("fBal"), open + i - o),
+    showOpen ? k(open < 0 ? "out" : "", t("fOpen"), open) : null,
   );
   return miss
     ? h(
@@ -873,8 +873,7 @@ export function catBars(list) {
               style:
                 "width:" +
                 Math.max(2, (sum[c] / tot) * 100) +
-                "%;--k:" +
-                catColor(c),
+                "%;--k:var(--ink)",
             }),
           ),
           h(
@@ -1022,8 +1021,9 @@ export function txRow(x) {
     h(
       "div",
       { class: "meta" },
-      h("span", { class: "tag pin" }, dm(x.date, L)),
-      h("span", { class: "tag" }, catName(x.cat) || x.cat),
+      h("span", {}, dm(x.date, L)),
+      /* без заметки категория уже стоит в названии */
+      x.note ? h("span", {}, catName(x.cat) || x.cat) : null,
       fileTag(x),
       txCur(x) !== fmin().cur
         ? noRate(x)
@@ -1672,7 +1672,13 @@ export function delSav(id) {
   render();
 }
 export function finTabs() {
-  return h(
+  var en = lang() === "en",
+    add = {
+      ops: ["tx", en ? "Transaction" : "Операция"],
+      plan: ["bud", en ? "Add to plan" : "Добавить в план"],
+      sav: ["sav", en ? "Deposit or withdraw" : "Пополнить или снять"],
+    }[ui.fTab] || ["tx", en ? "Transaction" : "Операция"];
+  var tabs = h(
     "div",
     { class: "seg fintabs", role: "group", "aria-label": t("boardFin") },
     [
@@ -1696,4 +1702,5 @@ export function finTabs() {
       );
     }),
   );
+  return h("div", { class: "finbar" }, tabs, addBtn(add[0], add[1]));
 }
