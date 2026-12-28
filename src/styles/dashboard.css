@@ -357,66 +357,6 @@ button.dcard.go:focus-visible {
 .dfoot a {
   color: inherit;
 }
-.dset .dfld {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--ink-3);
-  margin: 8px 0;
-  max-width: 360px;
-}
-.dset input[type="text"],
-.dset select {
-  font: inherit;
-  font-size: 14px;
-  height: 40px;
-  line-height: 1.2;
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  min-width: 0;
-}
-.dwl {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-.dwl li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
-}
-.dwl li:first-child {
-  border-top: 0;
-}
-.dwk {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.dwk input {
-  accent-color: var(--accent);
-  width: 17px;
-  height: 17px;
-}
-.dmv {
-  display: flex;
-  gap: 4px;
-}
-.dlim {
-  width: 110px;
-  text-align: right;
-}
 @media (max-width: 800px) {
   .dcell.s {
     grid-column: span 3;
@@ -478,47 +418,6 @@ button.dcard.go:focus-visible {
   font-size: 14px;
   font-weight: 600;
   padding-block: 4px;
-}
-.dash .dset {
-  width: 100%;
-  max-width: 640px;
-  margin-inline: auto;
-}
-.dset h1 {
-  margin: 12px 0;
-  font-size: 21px;
-}
-.dset details {
-  margin: 14px 0;
-  border-block: 1px solid var(--line);
-  padding-block: 12px;
-}
-.dset summary {
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.dset .dwk {
-  flex: 1;
-  min-height: 40px;
-  overflow-wrap: anywhere;
-}
-.dset .dwk input {
-  flex: none;
-  width: 19px;
-  height: 19px;
-}
-.dset .dmv button {
-  width: 38px;
-  height: 38px;
-}
-.dset .dwl li {
-  padding: 2px 0;
-}
-.dset .linkbtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
 @media (max-width: 767px) {
   .dash {
@@ -594,12 +493,5 @@ button.dcard.go:focus-visible {
   .dash .wrow {
     padding-block: 5px;
     gap: 4px;
-  }
-  .dash .dset {
-    padding: 12px;
-  }
-  .dash .dset input[type="text"],
-  .dash .dset select {
-    font-size: 16px;
   }
 }

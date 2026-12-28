@@ -1,7 +1,6 @@
 import { Icon, type IconName } from "../shared/Icon";
 import { lang, t } from "../i18n/messages.js";
 import { openScreen, setBoard } from "./navigation.js";
-import { acctLabel } from "./header.js";
 import { qaOpen, qt } from "../quick-add/form.js";
 import { navCounts } from "../dashboard/stats.js";
 import { qaHinted } from "../quick-add/create.js";
@@ -15,11 +14,9 @@ type Board = (typeof boards)[number][0];
 export type Screen = Board | "settings" | "account";
 interface Props {
   active: Screen;
-  account: boolean;
 }
 export function Navigation({
   active,
-  account,
   phone,
   sync,
   label: syncLabel,
@@ -27,11 +24,13 @@ export function Navigation({
   const counts: Record<string, number> = phone ? {} : navCounts();
   function tab(id: Screen, icon: IconName, label: string) {
     const selected =
-      active === id || (id === "account" && active === "settings");
+      active === id ||
+      /* «Аккаунт» — вкладка «Настроек» */
+      (id === "settings" && active === "account");
     const home = id === "today";
     const name = home ? (lang() === "en" ? "Home" : "Главная") : label;
     const count = counts[id] || 0;
-    const secondary = id === "settings" || id === "account";
+    const secondary = id === "settings";
     return (
       <button
         key={id}
@@ -61,9 +60,7 @@ export function Navigation({
     return (
       <>
         {boards.map(([id, icon, key]) => tab(id, icon, t(key)))}
-        {account
-          ? tab("account", "user", acctLabel())
-          : tab("settings", "sliders", t("setBtn"))}
+        {tab("settings", "sliders", t("setBtn"))}
         <button
           className="nav-add"
           type="button"

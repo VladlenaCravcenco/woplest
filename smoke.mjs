@@ -98,30 +98,42 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     const tabs = document.querySelector("nav.btabs");
     assert.equal(document.querySelectorAll(".dgrid .dcell").length, 8);
     assert(!document.querySelector(".custb"));
-    const openHomeSettings = () => {
+    // Cards are arranged on Home itself, settings only link there.
+    const openEditor = () => {
       document.querySelector('[data-b="account"]').click();
-      document.querySelector('[data-fid="to-home-settings"]').click();
-      assert.equal(document.querySelectorAll(".dset > .dwl input").length, 8);
+      document.querySelector('[data-fid="to-settings"]').click();
+      assert(!document.querySelector(".settings .dcell"));
+      document.querySelector('[data-fid="home-arrange"]').click();
+      assert(document.querySelector(".dgrid.edit"));
     };
-    openHomeSettings();
-    const toggle = () => document.querySelector(".dset .dwl input");
-    toggle().click();
-    document.querySelector('[data-b="today"]').click();
+    openEditor();
+    assert.equal(document.querySelectorAll(".dhide").length, 8);
+    document.querySelector(".w-tasks .dhide").click();
     assert(!document.querySelector(".c-tasks"));
     assert.equal(document.querySelectorAll(".dcell").length, 7);
-    openHomeSettings();
-    assert.equal(toggle().checked, false);
-    toggle().click();
-    assert(toggle().checked);
-    document.querySelector(".dset .dmv button:last-child").click();
-
-    const start = document.querySelector(".dset select");
+    document.querySelector(".arrbar .ok").click();
+    assert(!document.querySelector(".dgrid.edit"));
+    assert(!document.querySelector(".c-tasks"));
+    openEditor();
+    assert.equal(document.querySelectorAll(".arradd button").length, 1);
+    document.querySelector(".arradd button").click();
+    assert(document.querySelector(".dcell:last-child .c-tasks"));
+    assert(!document.querySelector(".arradd"));
+    // A click must not open the section while cards are being arranged.
+    document.querySelector(".w-tasks .dgrip").click();
+    assert(document.querySelector('[data-b="today"][aria-current]'));
+    assert(document.querySelector(".w-tasks.picked"));
+    for (let i = 0; i < 6; i++)
+      document.querySelector(".arrbar button:first-child").click();
+    assert(document.querySelector(".dcell:nth-child(2) .c-tasks"));
+    document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
+    assert(!document.querySelector(".dgrid.edit"));
+    document.querySelector('[data-b="account"]').click();
+    document.querySelector('[data-fid="to-settings"]').click();
+    const start = document.querySelector('[data-fid="home-start"]');
     start.value = "personal";
     start.dispatchEvent(new Event("change", { bubbles: true }));
     assert.equal(localStorage.getItem("woplest.start"), "personal");
-    document.querySelector(".dset .primary").click();
-    assert(!document.querySelector(".dset"));
-    assert(document.querySelector('[data-fid="to-home-settings"]'));
     document.querySelector('[data-b="today"]').click();
     assert(document.querySelector(".c-tasks"));
     assert(document.querySelector(".dgrid .dcell:first-child .c-events"));
@@ -205,7 +217,7 @@ mobile = true;
 document.querySelector('[data-b="today"]').click();
 await wait();
 assert(document.querySelector(".phtop #sync"));
-for (const id of ["finance", "personal", "work", "account", "today"]) {
+for (const id of ["finance", "personal", "work", "settings", "today"]) {
   document.querySelector('.nav [data-b="' + id + '"]').click();
   const labels = document.querySelectorAll(".nav .btab span");
   assert.equal(labels.length, 1);
@@ -218,7 +230,8 @@ for (const id of ["finance", "personal", "work", "account", "today"]) {
 }
 assert(document.querySelector(".dgrid .dcell:first-child .c-events"));
 assert(document.querySelector('.nav [data-b="today"] img'));
-assert(!document.querySelector('.nav [data-b="settings"]'));
+assert(document.querySelector('.nav [data-b="settings"]'));
+assert(!document.querySelector('.nav [data-b="account"]'));
 assert.equal(
   document.querySelector(".nav button:last-child").className,
   "nav-add",
@@ -306,10 +319,10 @@ assert.equal(
 clock = new Date(2026, 11, 25, 12);
 loadState(beforeJump);
 document.dispatchEvent(new Event("visibilitychange"));
-document.querySelector('.nav [data-b="account"]').click();
+document.querySelector(".acchip").click();
 document.querySelector('[data-fid="to-settings"]').click();
 await wait();
-assert(document.querySelector('[data-b="account"][aria-current]'));
+assert(document.querySelector('[data-b="settings"][aria-current]'));
 assert(document.querySelector('[data-fid="to-account"]'));
 document.querySelector('[data-b="work"]').click();
 assert.equal(document.querySelectorAll(".strip.cur .sday").length, 7);

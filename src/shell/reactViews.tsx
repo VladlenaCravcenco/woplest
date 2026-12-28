@@ -1,4 +1,3 @@
-import { DashboardSettings } from "../dashboard/DashboardSettings";
 import { WeekHeader } from "../tasks/WeekHeader";
 import { EventFields } from "../calendar/EventFields";
 import { Planner } from "../tasks/Planner";
@@ -103,13 +102,13 @@ export function navigationNodes(
   );
   return phone ? [phoneBar, nav] : [nav, topBar];
 }
-export function dashboardMain(settings = false) {
+export function dashboardMain() {
   main.className = "wrap";
   dashboard ??= createRoot(main);
   flushSync(() =>
     dashboard!.render(
       <div className="dash">
-        {settings ? <DashboardSettings /> : <Dashboard />}
+        <Dashboard />
       </div>,
     ),
   );

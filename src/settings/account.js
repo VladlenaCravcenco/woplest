@@ -1,12 +1,11 @@
-import { openScreen } from "../shell/navigation.js";
 import { lang, t } from "../i18n/messages.js";
 import { ui } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
 import { profilePlate } from "./profile.js";
-import { acctLabel } from "../shell/header.js";
+import { settingsHead } from "./tabs.js";
+import { dataBody } from "./theme.js";
 import { dt, dashName, dashSet } from "../dashboard/stats.js";
-import { exportData } from "../services/sync.js";
 import { curWeek } from "../store/planner.js";
 import { reportPanel } from "../tasks/week.js";
 
@@ -80,7 +79,7 @@ export function accountPanel() {
   return h(
     "div",
     { class: "settings" },
-    h("h1", {}, acctLabel()),
+    settingsHead("account"),
     profilePlate(
       "section",
       {},
@@ -105,39 +104,6 @@ export function accountPanel() {
     h(
       "div",
       { class: "setgrid" },
-      h(
-        "button",
-        {
-          class: "panel acctrow",
-          type: "button",
-          fid: "to-settings",
-          onclick: () => openScreen("settings"),
-        },
-        icon("sliders"),
-        h("span", {}, h("b", {}, t("setT"))),
-        icon("next"),
-      ),
-      h(
-        "button",
-        {
-          class: "panel acctrow home-settings",
-          type: "button",
-          fid: "to-home-settings",
-          onclick: () => openScreen("account/home"),
-        },
-        icon("home"),
-        h(
-          "span",
-          {},
-          h("b", {}, dt("custT")),
-          h(
-            "span",
-            { class: "small" },
-            en ? "Choose and reorder cards" : "Выбор и порядок карточек",
-          ),
-        ),
-        icon("next"),
-      ),
       card(
         en ? "Profile" : "Профиль",
         h(
@@ -252,25 +218,9 @@ export function accountPanel() {
         ),
       ),
       card(
-        en ? "Your data" : "Ваши данные",
-        h(
-          "div",
-          { class: "setbody" },
-          h(
-            "p",
-            {},
-            en
-              ? "Download everything you keep in Woplest as one file."
-              : "Скачайте всё, что ведёте в Woplest, одним файлом.",
-          ),
-          h(
-            "div",
-            { class: "row" },
-            h(
-              "button",
-              { class: "btn", type: "button", onclick: exportData },
-              en ? "Download a copy" : "Скачать копию",
-            ),
+        en ? "Data & sync" : "Данные и синхронизация",
+        h("div", { class: "setbody" }, dataBody(L),
+          h("div", { class: "row" },
             h("button", {
               class: "btn", type: "button", fid: "account-report",
               "aria-expanded": String(ui.report),

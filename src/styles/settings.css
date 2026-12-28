@@ -1,6 +1,5 @@
-/* Настройки, Аккаунт и настройка главной: цветная только плашка профиля. */
-#app .settings h1,
-#app .dset h1 {
+/* Настройки: вкладки «Приложение» и «Аккаунт», цветная только плашка профиля. */
+#app .settings h1 {
   margin: 0;
   font-size: clamp(22px, 2.6vw, 36px);
   font-weight: 500;
@@ -8,6 +7,48 @@
 }
 #app .setgrid {
   max-width: none;
+}
+
+.sethead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+/* главная: стартовая вкладка и лимиты */
+#app .limits summary {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 44px;
+  cursor: pointer;
+}
+.limits ul {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.limits li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 18px;
+  background: var(--row);
+}
+.limits li label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#app .settings .limits li .inp {
+  width: 112px;
+  height: 44px;
+  text-align: right;
 }
 
 /* профиль */
@@ -188,7 +229,7 @@
 }
 
 /* галочки как переключатели */
-:is(#app .settings, #app .dset, .qa) label input[type="checkbox"] {
+:is(#app .settings, .qa) label input[type="checkbox"] {
   appearance: none;
   position: relative;
   flex: none;
@@ -201,7 +242,7 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-:is(.settings, .dset, .qa) label input[type="checkbox"]:after {
+:is(.settings, .qa) label input[type="checkbox"]:after {
   content: "";
   position: absolute;
   inset: 3px auto auto 3px;
@@ -211,10 +252,10 @@
   background: var(--surface);
   transition: transform 0.15s;
 }
-:is(#app .settings, #app .dset, .qa) label input[type="checkbox"]:checked {
+:is(#app .settings, .qa) label input[type="checkbox"]:checked {
   background: var(--ink);
 }
-:is(.settings, .dset, .qa) label input[type="checkbox"]:checked:after {
+:is(.settings, .qa) label input[type="checkbox"]:checked:after {
   transform: translateX(18px);
 }
 #app .settings label.row {
@@ -223,52 +264,10 @@
   min-height: 44px;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.settings, .dset, .qa) label input[type="checkbox"],
-  :is(.settings, .dset, .qa) label input[type="checkbox"]:after {
+  :is(.settings, .qa) label input[type="checkbox"],
+  :is(.settings, .qa) label input[type="checkbox"]:after {
     transition: none;
   }
-}
-
-/* настройка главной */
-#app .dash .dset {
-  padding: 24px;
-  border: 0;
-  border-radius: 28px;
-  background: var(--surface);
-  box-shadow: none;
-}
-#app .dset h3 {
-  font-size: 18px;
-  font-weight: 500;
-}
-#app .dset :is(select, input[type="text"]) {
-  border-radius: 14px;
-}
-#app .dset .dwl {
-  display: grid;
-  gap: 6px;
-}
-#app .dset .dwl li {
-  padding: 6px 8px 6px 14px;
-  border: 0;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
-}
-#app .dset .dwk {
-  gap: 12px;
-}
-#app .dset .dmv button {
-  border: 0;
-  border-radius: 50%;
-  background: none;
-}
-#app .dset .btn.primary {
-  height: 44px;
-  padding-inline: 24px;
-  border: 0;
-  border-radius: 22px;
-  color: var(--surface);
-  background: var(--ink);
 }
 
 @media (max-width: 767px) {
@@ -303,15 +302,6 @@
     border-radius: 18px;
     font-size: 12px;
   }
-  #app .dash .dset {
-    padding: 16px;
-    border-radius: 24px;
-  }
-}
-#app .dset h3 {
-  letter-spacing: -0.02em;
-  text-transform: none;
-  color: var(--ink);
 }
 #app .settings .modes .small {
   width: 100%;
@@ -350,14 +340,18 @@
     flex: 1 1 auto;
     padding-inline: 8px;
   }
-  #app .dset .dmv button {
-    width: 44px;
-    height: 44px;
-  }
 }
 @media (max-width: 359px) {
   #app .settings .setcard .seg button {
     padding-inline: 4px;
     font-size: 12px;
+  }
+}
+@media (max-width: 767px) {
+  .sethead .seg {
+    width: 100%;
+  }
+  #app .sethead .seg button {
+    flex: 1;
   }
 }

@@ -24,9 +24,9 @@ import {
   loadBackups,
   restoreBackup,
 } from "../services/sync.js";
-import { openScreen } from "../shell/navigation.js";
-import { profilePlate } from "./profile.js";
-import { acctLabel } from "../shell/header.js";
+import { settingsHead } from "./tabs.js";
+import { homeBody } from "./home.js";
+import { dt } from "../dashboard/stats.js";
 import { setLang } from "../tasks/actions.js";
 import { soundBody } from "../tasks/saved.js";
 
@@ -601,24 +601,12 @@ export function settingsPanel() {
   return h(
     "div",
     { class: "settings" },
-    h("h1", {}, t("setT")),
-    A
-      ? profilePlate(
-          "button",
-          {
-            type: "button",
-            fid: "to-account",
-            onclick: function () {
-              openScreen("account");
-            },
-          },
-          h("span", { class: "pgo" }, acctLabel(), icon("next")),
-        )
-      : null,
+    settingsHead("settings"),
     h(
       "div",
       { class: "setgrid" },
       grp(t("setLook"), themeBody()),
+      grp(dt("custT"), homeBody()),
       grp(
         en ? "Language and time" : "Язык и время",
         h(
@@ -636,7 +624,10 @@ export function settingsPanel() {
         ),
       ),
       grp(t("setSound"), soundBody()),
-      grp(en ? "Data & sync" : "Данные и синхронизация", dataBody(L)),
+      /* данные лежат во вкладке «Аккаунт»; без аккаунта вкладок нет */
+      A
+        ? null
+        : grp(en ? "Data & sync" : "Данные и синхронизация", dataBody(L)),
       grp(
         en ? "Help" : "Помощь",
         h(

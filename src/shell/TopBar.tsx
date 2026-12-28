@@ -1,5 +1,5 @@
 import { lang, t } from "../i18n/messages.js";
-import { dashName, dt } from "../dashboard/stats.js";
+import { dashName } from "../dashboard/stats.js";
 import { planName } from "../settings/plan.js";
 import { openScreen, setBoard } from "./navigation.js";
 import { acctLabel } from "./header.js";
@@ -10,7 +10,7 @@ declare global {
     WOPLEST_ACCOUNT?: { name: string; email: string; avatar?: string };
   }
 }
-/** Где я: корень ведёт на главную, у вложенных экранов аккаунта корень «Аккаунт». */
+/** Где я: корень ведёт на главную. */
 export function Crumbs({ screen }: { screen: string }) {
   const en = lang() === "en";
   const names: Record<string, string> = {
@@ -20,16 +20,11 @@ export function Crumbs({ screen }: { screen: string }) {
     finance: t("boardFin"),
     settings: t("setT"),
     account: acctLabel(),
-    "account/home": dt("custT"),
   };
-  const inAccount = screen === "account/home";
   return (
     <nav className="crumbs" aria-label={en ? "You are here" : "Вы здесь"}>
-      <button
-        type="button"
-        onClick={() => (inAccount ? openScreen("account") : setBoard("today"))}
-      >
-        {inAccount ? acctLabel() : "Woplest"}
+      <button type="button" onClick={() => setBoard("today")}>
+        Woplest
       </button>
       <span aria-hidden="true">/</span>
       <span className="here" aria-current="location">

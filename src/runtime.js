@@ -97,6 +97,9 @@ export var state = null,
   viewWeek = null;
 export var ai = { s: null, img: null };
 export var ui = {
+  homeEdit: false,
+  homePick: "",
+  limOpen: false,
   edit: null,
   open: null,
   confirmDel: null,

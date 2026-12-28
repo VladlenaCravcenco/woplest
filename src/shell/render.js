@@ -79,8 +79,10 @@ export function render0() {
   var w = curWeek();
   var app = document.getElementById("app");
   const overview = !ui.loading && !ui.settings && ui.board === "today";
-  const homeSettings = !ui.loading && ui.settings === "account/home";
-  if (!overview && !homeSettings) closeDashboard();
+  if (!overview) {
+    ui.homeEdit = false;
+    closeDashboard();
+  }
   if (ui.loading) {
     app.replaceChildren(
       h(
@@ -103,7 +105,7 @@ export function render0() {
         ? [settingsPanel()]
         : ui.settings === "account" && window.WOPLEST_ACCOUNT
           ? [accountPanel()]
-          : overview || homeSettings
+          : overview
             ? []
             : ui.board === "finance"
               ? [financeHeader(), finTabs(), financeBody()]
@@ -116,23 +118,22 @@ export function render0() {
                     ui.team && db && uid ? teamPanel() : null,
                     ui.pp ? ppPanel() : null,
                   ];
-  var main =
-    overview || homeSettings
-      ? dashboardMain(homeSettings)
-      : h(
-          "main",
-          {
-            class:
-              "wrap" +
-              (["finance", "personal", "settings", "account"].includes(
-                ui.settings || ui.board,
-              )
-                ? " flat"
-                : ""),
-            id: "main",
-          },
-          body,
-        );
+  var main = overview
+    ? dashboardMain()
+    : h(
+        "main",
+        {
+          class:
+            "wrap" +
+            (["finance", "personal", "settings", "account"].includes(
+              ui.settings || ui.board,
+            )
+              ? " flat"
+              : ""),
+          id: "main",
+        },
+        body,
+      );
   var sheet = curSheet();
   const children = [
     ...navigationNodes(
@@ -141,8 +142,7 @@ export function render0() {
       ui.sync,
       syncText(ui.sync),
       {
-        active: homeSettings ? "account" : ui.settings || ui.board,
-        account: !!window.WOPLEST_ACCOUNT,
+        active: ui.settings || ui.board,
       },
       {
         container: main,

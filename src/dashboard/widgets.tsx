@@ -14,7 +14,8 @@ import { fmin, outCats, catName } from "../finance/transactions.js";
 import { ui, PHONE } from "../runtime.js";
 
 import { goalList, gt, goalStat } from "../finance/goals.js";
-import { openScreen, setBoard } from "../shell/navigation.js";
+import { setBoard } from "../shell/navigation.js";
+import { openLimits } from "../settings/home.js";
 import { dm } from "../shared/dates.js";
 import { lang, t } from "../i18n/messages.js";
 import { setStatus } from "../tasks/actions.js";
@@ -176,7 +177,7 @@ export function wLimits(S: Stats) {
   if (!cats.length)
     return [
       dcard("c-limit", "target", dt("limit"), "—", dt("noCat"), function () {
-        openScreen("account/home");
+        openLimits();
       }),
     ];
   return cats.map(function (c: string) {

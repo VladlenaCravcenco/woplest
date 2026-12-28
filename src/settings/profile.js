@@ -4,7 +4,7 @@ import { dashName } from "../dashboard/stats.js";
 import { acctLabel } from "../shell/header.js";
 import { planName } from "./plan.js";
 
-/** Цветная плашка профиля: одна и та же в настройках и в аккаунте. */
+/** Цветная плашка профиля во вкладке «Аккаунт». */
 export function profilePlate(tag, attrs, action) {
   const A = window.WOPLEST_ACCOUNT,
     email = A.email || "",

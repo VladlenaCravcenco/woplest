@@ -35,7 +35,8 @@ export function routeOf() {
 export function routeSet(r) {
   var p = r.split("/");
   if (p[0] === "settings" || p[0] === "account") {
-    ui.settings = r === "account/home" ? r : p[0];
+    /* старый адрес настройки главной ведёт в «Настройки» */
+    ui.settings = r === "account/home" ? "settings" : p[0];
     return true;
   }
   var b = Object.keys(ROUTES).filter(function (k) {
