@@ -355,6 +355,21 @@
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
+/* под пальцем список прокручивается внутри дня, а дни меняют только кнопки */
+@media (max-width: 767px), (pointer: coarse) {
+  .dayview {
+    overflow: hidden;
+  }
+  #app .dayview > .day {
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .dayview > .day::-webkit-scrollbar {
+    display: none;
+  }
+}
 /* соседние дни выглядывают сверху и снизу */
 .dedge {
   flex: none;

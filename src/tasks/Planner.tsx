@@ -41,6 +41,7 @@ function Day({
     urgent = items.filter(isUrgent).length;
   return (
     <section
+      data-date={date}
       className={
         "day open" + (date === today() ? " today" : "") + (side ? "" : " cur")
       }

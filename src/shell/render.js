@@ -159,7 +159,10 @@ export function render0() {
       );
   const pane = app.querySelector(".tpane"),
     paneAt = pane?.scrollTop,
-    paneTask = pane?.dataset.task;
+    paneTask = pane?.dataset.task,
+    list = app.querySelector(".day.cur"),
+    listAt = list?.scrollTop,
+    listDay = list?.dataset.date;
   var sheet = curSheet(),
     shAt = app.querySelector(".sh")?.scrollTop;
   const children = [
@@ -202,6 +205,10 @@ export function render0() {
   if (paneAt) {
     const now = app.querySelector(".tpane");
     if (now?.dataset.task === paneTask) now.scrollTop = paneAt;
+  }
+  if (listAt) {
+    const now = app.querySelector(".day.cur");
+    if (now?.dataset.date === listDay) now.scrollTop = listAt;
   }
   keepLava();
   routeSync();
