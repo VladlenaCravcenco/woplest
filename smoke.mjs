@@ -485,6 +485,29 @@ const nextDay = (date) => {
 nextDay(new Date(2026, 11, 26, 9));
 assert(!row("Close today"));
 assert(row("Leave open"));
+// Home lists today only: an urgent task for tomorrow waits for its day.
+const early = stored();
+early.weeks
+  .find((week) => week.tasks.some((task) => task.title === "Leave open"))
+  .tasks.push({
+    id: "tm",
+    title: "Urgent tomorrow",
+    day: "2026-12-27",
+    from: "2026-12-27",
+    status: "todo",
+    urgent: true,
+    pin: false,
+    notes: "",
+    remind: "",
+  });
+const beforeEarly = JSON.stringify(stored());
+loadState(early);
+assert(!row("Urgent tomorrow"));
+nextDay(new Date(2026, 11, 27, 9));
+assert(row("Urgent tomorrow"));
+assert(row("Leave open"));
+clock = new Date(2026, 11, 26, 9);
+loadState(JSON.parse(beforeEarly));
 // Weekly task finished on Saturday comes back once on its own weekday, steps cleared.
 const weekly = stored();
 const base = {

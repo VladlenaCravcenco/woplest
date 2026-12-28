@@ -508,7 +508,8 @@ export function dashPrio(S) {
       var x = o.x;
       /* выполненное сегодня остаётся в списке до конца дня */
       if (x.status === "done") return (x.doneOn || x.day) === td;
-      return x.urgent || x.day <= td;
+      /* будущие, даже срочные, ждут своего дня */
+      return x.day <= td;
     });
   out.forEach(function (o) {
     var x = o.x;
