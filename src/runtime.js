@@ -1,3 +1,4 @@
+import { showDay } from "./tasks/week.js";
 import { loadPlan } from "./settings/plan.js";
 import { render, showErr } from "./shell/render.js";
 import { checkReminders, soundCfg, play } from "./tasks/reminders.js";
@@ -120,7 +121,6 @@ export var ui = {
   ppTab: "pay",
   ppDel: null,
   ppShowDone: true,
-  openDays: {},
   dragId: null,
   subDrafts: {},
   board: "work",
@@ -920,13 +920,10 @@ export function micBtn(key, get, set) {
   );
 }
 /* ---------- ширины экрана и шторки ---------- */
-export var WIDE = matchMedia("(min-width:1100px)"),
-  PHONE = matchMedia("(max-width:767px)"),
+export var PHONE = matchMedia("(max-width:767px)"),
   FORMS = {};
-[WIDE, PHONE].forEach(function (m) {
-  m.addEventListener("change", function () {
-    render();
-  });
+PHONE.addEventListener("change", function () {
+  render();
 });
 export var _nf = {};
 window.addEventListener("error", function (e) {
@@ -948,9 +945,9 @@ export var lastDay = today();
 export function tick() {
   var td = today(),
     dayChanged = td !== lastDay;
+  /* открыт был сегодняшний день: показываем новый, а не вчерашний */
+  if (dayChanged && (!ui.wDay || ui.wDay === lastDay)) showDay(td);
   lastDay = td;
-  if (dayChanged)
-    ui.wDay = null; /* открыть новый сегодняшний день, а не вчерашний */
   var ch = normalize();
   if (ch) save();
   if (!CL.on) settleWeek();

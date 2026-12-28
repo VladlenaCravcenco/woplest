@@ -4,7 +4,7 @@ import { DomNode } from "../shared/DomNode";
 import { plannerUI } from "../store/plannerUI";
 import type { Task, Week, Step } from "./types";
 import { lang, t, D } from "../i18n/messages.js";
-import { micBtn, queueNoteSave, assets } from "../runtime.js";
+import { micBtn, queueNoteSave, assets, PHONE } from "../runtime.js";
 
 import { render } from "../shell/render.js";
 import { addDays, dm, dow, today } from "../shared/dates.js";
@@ -33,7 +33,11 @@ import { Reminder } from "./Reminder";
 
 type CardProps = { task: Task; week: Week };
 /** В списке: отметка, название и только то, что у задачи есть. Остальное внутри. */
-export function TaskCard({ task: x, week: w }: CardProps) {
+export function TaskCard({
+  task: x,
+  week: w,
+  picked = false,
+}: CardProps & { picked?: boolean }) {
   const ui = plannerUI(),
     L: keyof typeof D = lang(),
     done = x.status === "done",
@@ -44,7 +48,7 @@ export function TaskCard({ task: x, week: w }: CardProps) {
     act = stepsRule(x) ? t("openSteps") : done ? t("undoT") : t("doneT");
   return (
     <div
-      className={"task tcard s-" + x.status + (x.urgent ? " urgent" : "")}
+      className={"task tcard s-" + x.status + (x.urgent ? " urgent" : "") + (picked ? " picked" : "")}
       draggable
       onDragStart={function (e) {
         ui.dragId = x.id;
@@ -79,7 +83,8 @@ export function TaskCard({ task: x, week: w }: CardProps) {
       <button
         type="button"
         className="topen"
-        aria-haspopup="dialog"
+        aria-haspopup={PHONE.matches ? "dialog" : undefined}
+        aria-current={picked || undefined}
         data-fid={"task-" + x.id}
         onClick={() => openTask(x.id)}
       >

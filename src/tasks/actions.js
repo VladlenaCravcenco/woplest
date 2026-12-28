@@ -1,4 +1,4 @@
-import { state, save, queueNoteSave, ui } from "../runtime.js";
+import { state, save, queueNoteSave, ui, PHONE } from "../runtime.js";
 import {
   today,
   inWeek,
@@ -7,7 +7,7 @@ import {
   addDays,
   mondayOf,
 } from "../shared/dates.js";
-import { render } from "../shell/render.js";
+import { render, renderSoon } from "../shell/render.js";
 import { dismissToast } from "./reminders.js";
 import { dropFiles } from "./attachments.js";
 import { weeksSorted } from "../store/planner.js";
@@ -33,8 +33,10 @@ export function addTask(w, date, title) {
   });
   if (known) w = known;
   else state.weeks.push(w);
+  /* справа сразу открывается новая задача */
+  ui.wTask = newId();
   w.tasks.push({
-    id: newId(),
+    id: ui.wTask,
     title: title,
     ...taskDates(date),
     status: "todo",
@@ -61,8 +63,13 @@ export function stepsRule(x) {
       }))
   );
 }
+/** В «Рабочем» задача открывается рядом со списком; на телефоне и на Главной окном. */
 export function openTask(id) {
-  ui.open = id;
+  if (ui.board === "work" && !ui.settings && !PHONE.matches) {
+    ui.wTask = id;
+    ui.edit = ui.editSub = null;
+    ui.focus = "task-" + id;
+  } else ui.open = id;
   ui.confirmDel = null;
   render();
 }
@@ -199,7 +206,7 @@ export function commitEdit(id, val) {
   val = val.trim();
   if (f && val) f.t.title = val;
   save();
-  render();
+  renderSoon();
 }
 export function lastWeek() {
   var ws = weeksSorted();

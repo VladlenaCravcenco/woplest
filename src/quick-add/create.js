@@ -1,4 +1,4 @@
-import { QA, state, save, ui, selectWeek } from "../runtime.js";
+import { QA, state, save, ui } from "../runtime.js";
 import {
   qaCanAdd,
   qaFmtDate,
@@ -21,7 +21,7 @@ import { today, znow, newId, inWeek, mondayOf } from "../shared/dates.js";
 import { lang } from "../i18n/messages.js";
 import { syncEvCosts } from "../calendar/events.js";
 import { curWeek } from "../store/planner.js";
-import { openDay } from "../tasks/week.js";
+import { showDay } from "../tasks/week.js";
 import { taskDates } from "../tasks/actions.js";
 import { planOf } from "../finance/planning.js";
 import { render } from "../shell/render.js";
@@ -52,7 +52,6 @@ function addScheduledTask(title, date) {
     doneOn: "",
   };
   w.tasks.push(task);
-  openDay(date);
   return { week: w, task: task };
 }
 function qaFinish(made, nav, noRate, cur) {
@@ -197,7 +196,6 @@ export function qaCreate() {
       snooze: 0,
       doneOn: "",
     });
-    openDay(day);
     made.push(title);
     if (!nav) nav = { k: "task", date: day, week: w.id };
   }
@@ -246,8 +244,7 @@ export function qaGo(n) {
     ui.pAnchor = n.date;
     setBoard("personal");
   } else if (n.k === "task") {
-    if (n.week) selectWeek(n.week);
-    openDay(n.date);
+    showDay(n.date);
     setBoard("work");
   } else {
     ui.fAnchor = n.date;

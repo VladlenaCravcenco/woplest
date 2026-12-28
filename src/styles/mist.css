@@ -114,9 +114,6 @@ body {
 .dhead:hover {
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
-.day.past:not(.open) .dhead {
-  opacity: 1;
-}
 .dnum,
 .day.today .dnum {
   padding: 4px 9px;
@@ -448,10 +445,6 @@ body {
 }
 [data-design="Pure"] .bar {
   height: 4px;
-}
-[data-design="Pure"] .day:not(.open) .dhead {
-  min-height: 42px;
-  padding-block: 7px;
 }
 :root[data-design="Aurora"]:not([data-custom]) {
   --accent: #6237cf;

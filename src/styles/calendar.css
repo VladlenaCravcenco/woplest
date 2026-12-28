@@ -13,14 +13,20 @@
 .calview::-webkit-scrollbar {
   display: none;
 }
-.calview.week {
-  flex-direction: column;
-  align-items: stretch;
-  overflow: hidden auto;
-  scroll-snap-type: y mandatory;
-  overscroll-behavior: auto contain;
-  max-height: 75vh;
-  max-height: 75svh;
+/* на телефоне дни недели стоят столбиком, и листается она вверх и вниз */
+@media (max-width: 767px) {
+  .calview.week {
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden auto;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior: auto contain;
+    max-height: 75vh;
+    max-height: 75svh;
+  }
+  #app .week .cal {
+    flex: none;
+  }
 }
 .calview.drag {
   scroll-snap-type: none;
@@ -34,9 +40,6 @@
   padding: 16px;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-}
-#app .week .cal {
-  flex: none;
 }
 #app .calh {
   padding: 2px 0 6px;

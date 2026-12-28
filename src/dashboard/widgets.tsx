@@ -93,6 +93,10 @@ function Head({
     </div>
   );
 }
+/** Вся карточка ведёт в раздел, а строки и кнопки внутри делают своё. */
+const cardGo = (go: () => void) => (e: React.MouseEvent) => {
+  if (!(e.target as Element).closest("button, a")) go();
+};
 export function wTasks(S: Stats) {
   const v = S.tTotal ? dt("ofN")(S.tDone, S.tTotal) : "0",
     p = S.tTotal ? Math.round((S.tDone / S.tTotal) * 100) : 0;
@@ -405,14 +409,11 @@ export function wWeek(S: Stats) {
   );
 }
 export function wTimeline(S: Stats) {
-  const items = dashTimeline(S);
+  const items = dashTimeline(S),
+    go = () => dashGo("personal", {});
   return (
-    <section className="dw dw-h">
-      <Head
-        title={dt("timeline")}
-        section={t("boardPers")}
-        go={() => dashGo("personal", {})}
-      />
+    <section className="dw dw-h" onClick={cardGo(go)}>
+      <Head title={dt("timeline")} section={t("boardPers")} go={go} />
       {items.length ? (
         <ul className="dlist">
           {items.slice(0, 8).map(function (it, index) {
@@ -450,11 +451,7 @@ export function wTimeline(S: Stats) {
       ) : (
         <div className="dempty">
           <p>{dt("tlEmpty")}</p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => dashGo("personal", {})}
-          >
+          <button type="button" className="btn" onClick={go}>
             {dt("toCal")}
           </button>
         </div>
@@ -504,14 +501,11 @@ export function wPriority(S: Stats) {
       .sort((a, b) => Number(isDone(a)) - Number(isDone(b)))
       .slice(0, PRIO_ROWS),
   );
-  const list = all.filter((o) => shown.has(o));
+  const list = all.filter((o) => shown.has(o)),
+    go = () => dashGo("work", { d: td });
   return (
-    <section className="dw dw-h">
-      <Head
-        title={dt("prio")}
-        section={t("boardWork")}
-        go={() => dashGo("work", { d: td })}
-      />
+    <section className="dw dw-h" onClick={cardGo(go)}>
+      <Head title={dt("prio")} section={t("boardWork")} go={go} />
       {list.length ? (
         <ul className="dlist">
           {list.map(function (o) {
@@ -573,11 +567,7 @@ export function wPriority(S: Stats) {
         <p className="dempty">{dt("prioEmpty")}</p>
       )}
       {all.length > list.length ? (
-        <button
-          type="button"
-          className="btn dmore"
-          onClick={() => dashGo("work", { d: td })}
-        >
+        <button type="button" className="btn dmore" onClick={go}>
           {dt("moreN")(all.length - list.length)}
         </button>
       ) : null}

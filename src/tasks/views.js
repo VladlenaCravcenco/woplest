@@ -1,11 +1,8 @@
 import { t, D, lang } from "../i18n/messages.js";
-import { dow, newId, today, inWeek } from "../shared/dates.js";
+import { dow, newId } from "../shared/dates.js";
 import { applyStatus, findTask, syncStatus } from "./actions.js";
 import { save, ui } from "../runtime.js";
-import { render } from "../shell/render.js";
-import { h, icon } from "../shared/ui.js";
-import { curWeek } from "../store/planner.js";
-import { openDay } from "./week.js";
+import { render, renderSoon } from "../shell/render.js";
 
 /* ---------- views ---------- */
 export function carriedLabel(x, w) {
@@ -52,7 +49,7 @@ export function renameSub(id, sid, val) {
   ui.editSub = null;
   var f = findTask(id);
   if (!f) {
-    render();
+    renderSoon();
     return;
   }
   val = (val || "").trim();
@@ -63,7 +60,7 @@ export function renameSub(id, sid, val) {
     sb.text = val;
     save();
   }
-  render();
+  renderSoon();
 }
 export function deleteSub(id, sid) {
   var f = findTask(id);
@@ -74,27 +71,4 @@ export function deleteSub(id, sid) {
   if (f.t.status !== "done") syncStatus(f);
   save();
   render();
-}
-export function fabEl() {
-  return h(
-    "button",
-    {
-      class: "fab",
-      type: "button",
-      "aria-label": t("fabA"),
-      title: t("fabA"),
-      onclick: function () {
-        var w = curWeek(),
-          td = today(),
-          date = inWeek(w, td) ? td : w.id;
-        openDay(date);
-        ui.focus = "add-" + date;
-        render();
-        var el = document.querySelector('[data-fid="add-' + date + '"]');
-        if (el && el.scrollIntoView)
-          el.scrollIntoView({ block: "center", behavior: "smooth" });
-      },
-    },
-    icon("plus"),
-  );
 }

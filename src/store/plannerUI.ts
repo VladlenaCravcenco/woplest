@@ -11,9 +11,9 @@ interface PlannerUI {
   dragPending?: boolean;
   drafts: Record<string, string>;
   subDrafts: Record<string, string>;
-  openDays: Record<string, boolean>;
-  openAnim?: string | null;
+  /** день и задача, открытые в «Рабочем» */
   wDay?: string;
+  wTask?: string;
   pView: string;
   pAnchor: string;
   calOff?: number;

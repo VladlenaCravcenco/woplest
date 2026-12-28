@@ -11,8 +11,8 @@
 
 /* итог недели */
 #app .summary {
-  gap: 14px 32px;
-  padding: 18px 24px;
+  gap: 8px 32px;
+  padding: 12px 24px;
   border: 0;
   border-radius: 28px;
   color: #fff;
@@ -33,7 +33,7 @@
   font-weight: 500;
 }
 #app .stat.main b {
-  font-size: 34px;
+  font-size: 26px;
   letter-spacing: -0.045em;
   line-height: 1;
 }
@@ -60,9 +60,6 @@
   border-radius: 24px;
   background: var(--surface);
   box-shadow: none;
-}
-#app .day.slim {
-  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
 }
 #app .day.dropok {
   outline: 2px dashed var(--ink-2);
@@ -272,124 +269,6 @@
   }
 }
 
-/* узкие колонки недели */
-#app .grid.cols {
-  gap: 8px;
-}
-#app .grid.cols .day {
-  min-height: 420px;
-}
-#app .grid.cols .dhead {
-  flex-wrap: nowrap;
-  padding: 14px 14px 10px;
-}
-#app .day.slim .dhead {
-  position: relative;
-  justify-content: space-between;
-}
-.dpick {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-}
-.dpick:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-}
-.day.slim .dhead:hover .dname {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-#app .grid.cols .day.slim .dbody {
-  padding: 0 6px 10px;
-}
-#app .grid.cols .day.slim .add input {
-  padding: 0 10px;
-  font-size: 14px;
-}
-.day.slim .add button[type="submit"] {
-  opacity: 0;
-  pointer-events: none;
-}
-#app .day.slim .add:focus-within input {
-  padding-right: 42px;
-}
-.day.slim .add:focus-within button[type="submit"] {
-  opacity: 1;
-  pointer-events: auto;
-}
-#app .day.slim .empty,
-.day.slim .tcar {
-  display: none;
-}
-/* круг и флажок сверху, название во всю ширину: слова не рвутся */
-#app .grid.cols .day.slim .tcard {
-  flex-wrap: wrap;
-  justify-content: space-between;
-  background: var(--surface);
-}
-#app .grid.cols .day.slim .tcard:hover {
-  background: color-mix(in srgb, var(--surface) 60%, var(--surface-2));
-}
-.day.slim .tchk,
-.day.slim .tflag {
-  width: 40px;
-  height: 38px;
-}
-.day.slim .tchk:before {
-  inset: 9px 10px 9px 9px;
-}
-.day.slim .tchk:after {
-  left: 16px;
-  top: 13px;
-}
-#app .day.slim .topen {
-  order: 1;
-  flex: 1 1 100%;
-  min-height: 0;
-  padding: 0 10px 10px;
-}
-.day.slim .tname {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  overflow: hidden;
-  font-size: 14px;
-  hyphens: auto;
-}
-
-/* выбор дня на телефоне */
-#app .strip {
-  gap: 2px;
-  padding: 6px;
-  border-radius: 24px;
-  box-shadow: none;
-}
-#app .sday {
-  min-height: 60px;
-  border-radius: 18px;
-}
-#app .sday b {
-  font-weight: 500;
-}
-#app .sday.today b {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-#app .sday.on {
-  background: var(--tone-grad);
-}
-#app .sday.on :is(b, .sc, .sd) {
-  color: #fff;
-  background: none;
-}
-
 /* шторка задачи */
 #app .tfull {
   gap: 16px;
@@ -405,56 +284,6 @@
   margin: 0;
   gap: 8px;
   flex-wrap: wrap;
-}
-.tst {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 4px;
-  border-radius: 22px;
-  background: var(--surface-2);
-}
-#app .tst .st,
-.tgl {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: auto;
-  height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 18px;
-  color: var(--ink-2);
-  background: none;
-  font-size: 14px;
-  white-space: nowrap;
-}
-#app .tst .st[aria-pressed="true"] {
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow: 0 1px 3px #0a192826;
-}
-#app .tst .st svg,
-.tgl svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-.tgl {
-  border-radius: 22px;
-  background: var(--surface-2);
-}
-.tgl[aria-pressed="true"] {
-  color: var(--surface);
-  background: var(--ink);
-}
-.tgl.urg[aria-pressed="true"] {
-  color: #fff;
-  background: #b3261e;
-}
-.tgl[aria-pressed="true"] svg {
-  fill: currentColor;
 }
 
 @media (max-width: 767px) {
@@ -482,48 +311,170 @@
   .tname {
     font-size: 16px;
   }
-  #app .tst .st {
-    gap: 6px;
-    padding: 0 6px;
-    font-size: 13px;
-  }
-}
-@media (max-width: 374px) {
-  #app .tst .st svg {
-    display: none;
-  }
-}
-/* рядом с длинным названием дня места хватает только на срочные */
-@media (max-width: 374px), (min-width: 1100px) and (max-width: 1379px) {
-  .grid.cols .dsum span:not(.urgc),
-  .weekview + .day .dsum span:not(.urgc) {
-    display: none;
-  }
 }
 
-/* недели листаются вверх и вниз */
-.weekview {
+/* один день слева, выбранная задача справа: вместе занимают экран до низа */
+.workday {
+  --low: var(--fade-end);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+  height: max(420px, calc(100vh - var(--top, 0px) - var(--low)));
+  height: max(420px, calc(100svh - var(--top, 0px) - var(--low)));
+}
+.dayside {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+}
+/* дни листаются вверх и вниз */
+.dayview {
   position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-height: 0;
   overflow: hidden auto;
   overscroll-behavior: auto contain;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
-  max-height: max(440px, calc(100vh - var(--top, 0px) - 16px));
-  max-height: max(440px, calc(100svh - var(--top, 0px) - 16px));
-  border-radius: 24px;
+  border-radius: 28px;
 }
-.weekview::-webkit-scrollbar {
+.dayview::-webkit-scrollbar {
   display: none;
 }
-#app .weekview > * {
+#app .dayview > .day {
   flex: none;
   box-sizing: border-box;
+  min-height: 100%;
   margin: 0;
+  border-radius: 28px;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+/* соседние дни выглядывают сверху и снизу */
+.dedge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--ink-2);
+  background: none;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.dedge:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.dedge.dropok {
+  outline: 2px dashed var(--ink-2);
+  outline-offset: -2px;
+  background: var(--surface);
+}
+.dedge * {
+  pointer-events: none;
+}
+.dedge svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transform: rotate(90deg);
+}
+.dedge b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dedge span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-3);
+}
+.dedge i {
+  margin-left: auto;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+#app .day .tcard.picked {
+  background: color-mix(in srgb, var(--mist) 24%, var(--surface));
+}
+
+/* задача рядом со списком */
+.tpane {
+  --tone-grad: linear-gradient(110deg, #2f5cb8, #4573d2);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 24px 28px 0;
+  border-radius: 28px;
+  background: var(--surface);
+}
+#app .tpane .tfull {
+  flex: 1 0 auto;
+  align-items: stretch;
+  gap: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#app .tpane .thead {
+  margin-right: 0;
+}
+#app .tpane .tdel {
+  margin-right: -8px;
+}
+.tpane .tbar {
+  margin-top: auto;
+}
+.tnone {
+  margin: auto;
+  padding: 0 0 24px;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink-2);
+}
+@media (max-width: 767px) {
+  /* флажок понятен и без слова: плашка остаётся в одну строку */
+  #app .summary .stats {
+    flex-wrap: nowrap;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  #app .stat.urg {
+    font-size: 0;
+  }
+  #app .stat:not(.main) b {
+    font-size: 16px;
+  }
+  .workday {
+    --low: calc(var(--barh) + var(--sab) + 14px);
+    grid-template-columns: minmax(0, 1fr);
+    height: max(240px, calc(100vh - var(--top, 0px) - var(--low)));
+    height: max(240px, calc(100svh - var(--top, 0px) - var(--low)));
+  }
+}
+
+/* совсем узкий экран: начатые видны и в списке */
+@media (max-width: 374px) {
+  .stat:not(.main, .urg) {
+    display: none;
+  }
 }
 
 /* у недели стрелки смотрят вверх и вниз, как она листается */

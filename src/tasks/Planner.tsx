@@ -1,384 +1,236 @@
-import { Fragment, type ReactNode } from "react";
-import { weekOn } from "../store/planner.js";
+import type { DragEvent } from "react";
 import { Icon } from "../shared/Icon";
 import { DomNode } from "../shared/DomNode";
 import { plannerUI } from "../store/plannerUI";
-import { TaskCard } from "./TaskCard";
-import type { Week } from "./types";
-import { isOpenDay, canDrop, dropTask } from "./week.js";
-import { groups } from "../reports/summary.js";
-import { PHONE, WIDE, micBtn } from "../runtime.js";
+import { weekOn } from "../store/planner.js";
+import { TaskCard, TaskDetails } from "./TaskCard";
+import type { Task, Week } from "./types";
+import { canDrop, dropTask, relDay, tasksOn } from "./week.js";
+import { PHONE, micBtn } from "../runtime.js";
 import {
   today,
   addDays,
   parse,
-  inWeek,
   fullDay,
-  dow,
+  mondayOf,
+  dm,
 } from "../shared/dates.js";
+import { turnDay } from "../shared/periodScroll.js";
 import { addTask } from "./actions.js";
-import { render } from "../shell/render.js";
-import { lang, t, D } from "../i18n/messages.js";
-export function Day({
-  week: w,
-  index: i,
-  fixed = false,
-  column = "",
+import { lang, t } from "../i18n/messages.js";
+
+type Item = { x: Task; w: Week };
+const isDone = (o: Item) => o.x.status === "done",
+  isUrgent = (o: Item) => o.x.urgent && !isDone(o);
+
+/** Список дня; у соседних дней он виден, пока лента едет. */
+function Day({
+  date,
+  side,
+  items,
+  picked,
 }: {
-  week: Week;
-  index: number;
-  fixed?: boolean;
-  /** колонка недели: выбранный день шире остальных */
-  column?: "" | "wide" | "slim";
+  date: string;
+  side: boolean;
+  items: Item[];
+  picked?: string;
 }) {
-  const ui = plannerUI();
-  var L: keyof typeof D = lang(),
-    date = addDays(w.id, i),
-    td = today(),
-    open = fixed || isOpenDay(date);
-  var tasks = w.tasks
-    .filter(function (x) {
-      return x.day === date;
-    })
-    .sort(function (a, b) {
-      return (
-        Number(a.status === "done") - Number(b.status === "done") ||
-        Number(b.urgent) - Number(a.urgent)
-      );
-    });
-  var cnt = tasks;
-  var nd = cnt.filter(function (x) {
-    return x.status === "done";
-  }).length;
-  var nurg = cnt.filter(function (x) {
-    return x.urgent && x.status !== "done";
-  }).length;
-  var isToday = date === td;
-  var chev = <Icon className="chev" name="next" />;
-  var sum = (
-    <span className="dsum">
-      {tasks.length ? (
-        [
-          nurg ? (
-            <span key="urgent" className="urgc">
-              <Icon name="flag" />
-              {nurg}
-            </span>
-          ) : null,
-          <span key="open">{cnt.length - nd + " " + t("dOpen")}</span>,
-          /* в открытом дне выполненные и так видны в списке */
-          fixed ? null : <span key="done">{nd + " " + t("dDone")}</span>,
-        ]
-      ) : fixed ? null : (
-        <span>{t("empty")}</span>
-      )}
-    </span>
-  );
-  var head = fixed ? (
-    <div className="dhead">
-      <h2 className="dname">
-        {column === "slim" ? (
-          <button
-            type="button"
-            className="dpick"
-            data-fid={"col-" + date}
-            aria-label={fullDay(date, L)}
-            onClick={() => {
-              ui.wDay = date;
-              ui.focus = "add-" + date;
-              render();
-            }}
-          >
-            {D[L].days[i]}
-          </button>
-        ) : (
-          D[L].full[i]
-        )}
-      </h2>
-      <span className="dnum">{parse(date).getDate()}</span>
-      {column === "slim" ? null : sum}
-    </div>
-  ) : (
-    <button
-      className="dhead"
-      type="button"
-      data-fid={"day-" + date}
-      aria-expanded={open}
-      onClick={function () {
-        ui.openDays[date] = !open;
-        if (!open) ui.openAnim = date;
-        render();
-      }}
+  const ui = plannerUI(),
+    L = lang(),
+    left = items.filter((o) => !isDone(o)).length,
+    urgent = items.filter(isUrgent).length;
+  return (
+    <section
+      className={
+        "day open" + (date === today() ? " today" : "") + (side ? "" : " cur")
+      }
+      inert={side}
+      aria-label={fullDay(date, L)}
     >
-      {chev}
-      <span className="dname">{D[L].days[i]}</span>
-      <span className="dnum">{parse(date).getDate()}</span>
-      {sum}
-    </button>
-  );
-  var body = null;
-  if (open) {
-    var input = (
-      <input
-        type="text"
-        placeholder={
-          column === "slim" ? (L === "en" ? "Task" : "Задача") : t("ph")
-        }
-        data-fid={"add-" + date}
-        maxLength={200}
-        defaultValue={ui.drafts[date] || ""}
-        aria-label={t("addA", D[L].full[i])}
-        onInput={function (e) {
-          ui.drafts[date] = e.currentTarget.value;
-        }}
-      />
-    );
-    var form = (
-      <form
-        className="add"
-        onSubmit={function (e) {
-          e.preventDefault();
-          var v = ui.drafts[date] || "";
-          ui.drafts[date] = "";
-          ui.focus = "add-" + date;
-          addTask(w, date, v);
-        }}
-      >
-        {input}
-        <DomNode
-          node={micBtn(
-            "add-" + date,
-            function () {
-              return ui.drafts[date] || "";
-            },
-            function (v: string) {
-              ui.drafts[date] = v;
-            },
-          )}
-        />
-        <button type="submit" title={t("add")} aria-label={t("add")}>
-          <Icon name="plus" />
-        </button>
-      </form>
-    );
-    body = (
-      <div className={"dbody" + (ui.openAnim === date ? " anim-open" : "")}>
-        {form}
-        {tasks.length ? (
+      <div className="dhead">
+        <h2 className="dname">{relDay(date, L)}</h2>
+        <span className="dnum">{parse(date).getDate()}</span>
+        {items.length ? (
+          <span className="dsum">
+            {urgent ? (
+              <span className="urgc">
+                <Icon name="flag" />
+                {urgent}
+              </span>
+            ) : null}
+            <span>{left + " " + t("dOpen")}</span>
+          </span>
+        ) : null}
+      </div>
+      <div className="dbody">
+        <form
+          className="add"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const v = ui.drafts[date] || "";
+            ui.drafts[date] = "";
+            ui.focus = "add-" + date;
+            addTask(weekOn(mondayOf(date)), date, v);
+          }}
+        >
+          <input
+            type="text"
+            placeholder={t("ph")}
+            data-fid={"add-" + date}
+            maxLength={200}
+            defaultValue={ui.drafts[date] || ""}
+            aria-label={t("ph") + ", " + fullDay(date, L)}
+            onInput={(e) => {
+              ui.drafts[date] = e.currentTarget.value;
+            }}
+          />
+          <DomNode
+            node={micBtn(
+              "add-" + date,
+              () => ui.drafts[date] || "",
+              (v: string) => {
+                ui.drafts[date] = v;
+              },
+            )}
+          />
+          <button type="submit" title={t("add")} aria-label={t("add")}>
+            <Icon name="plus" />
+          </button>
+        </form>
+        {items.length ? (
           <div className="list">
-            {tasks.map(function (x) {
-              return <TaskCard key={x.id} task={x} week={w} />;
-            })}
+            {items.map(({ x, w }) => (
+              <TaskCard key={x.id} task={x} week={w} picked={x.id === picked} />
+            ))}
           </div>
         ) : (
           <div className="empty">{t("empty")}</div>
         )}
       </div>
-    );
-  }
-  return (
-    <section
-      className={
-        "day" +
-        (isToday ? " today" : "") +
-        (open ? " open" : "") +
-        (column ? " " + column : "") +
-        (date < td && inWeek(w, td) ? " past" : "")
-      }
-      onDragOver={function (e) {
-        if (!canDrop(w, date)) return;
-        e.preventDefault();
-        try {
-          e.dataTransfer.dropEffect = "move";
-        } catch (_) {}
-        e.currentTarget.classList.add("dropok");
-      }}
-      onDragLeave={function (e) {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
-          e.currentTarget.classList.remove("dropok");
-      }}
-      onDrop={function (e) {
-        e.preventDefault();
-        e.currentTarget.classList.remove("dropok");
-        var id =
-          ui.dragId || (e.dataTransfer && e.dataTransfer.getData("text/plain"));
-        if (id) dropTask(w, id, date);
-      }}
-    >
-      {head}
-      {body}
     </section>
   );
 }
-export function dayStrip(w: Week, side = false) {
-  const ui = plannerUI();
-  var L: keyof typeof D = lang(),
-    td = today();
+/** Соседний день у края списка: показывает, куда ведёт прокрутка, и принимает задачи. */
+function Edge({ n }: { n: 1 | -1 }) {
+  const ui = plannerUI(),
+    L = lang(),
+    date = addDays(ui.wDay!, n),
+    near = relDay(date, L),
+    full = fullDay(date, L),
+    left = (tasksOn(date) as Item[]).filter((o) => !isDone(o)).length,
+    off = (e: DragEvent<HTMLElement>) =>
+      e.currentTarget.classList.remove("dropok");
   return (
-    <div
-      className={"strip" + (side ? "" : " cur")}
-      inert={side}
-      role="group"
-      aria-label={L === "en" ? "Day of the week" : "День недели"}
-    >
-      {[0, 1, 2, 3, 4, 5, 6].map(function (i) {
-        var d = addDays(w.id, i),
-          left = w.tasks.filter(function (x) {
-            return x.day === d && x.status !== "done";
-          }).length,
-          on = ui.wDay === d;
-        return (
-          <button
-            type="button"
-            data-fid={"strip-" + i}
-            key={d}
-            className={"sday" + (on ? " on" : "") + (d === td ? " today" : "")}
-            aria-pressed={on}
-            aria-label={fullDay(d, L) + ", " + left + " " + t("dOpen")}
-            onClick={function () {
-              ui.wDay = d;
-              render();
-            }}
-          >
-            <span className="sd">{D[L].days[i]}</span>
-            <b>{parse(d).getDate()}</b>
-            <span className={"sc" + (left ? "" : " z")}>{left || "·"}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-/* день, который раскрыт, когда неделя открывается */
-function firstDay(w: Week) {
-  return inWeek(w, today()) ? today() : w.id;
-}
-/* прошлая, текущая и следующая неделя; листает их shared/periodScroll.js */
-function weekScroll(w: Week, show: (w: Week, side: boolean) => ReactNode) {
-  return (
-    <div key="weeks" className="weekview">
-      {[-7, 0, 7].map((n) => (
-        <Fragment key={n}>
-          {show(n ? weekOn(addDays(w.id, n)) : w, !!n)}
-        </Fragment>
-      ))}
-    </div>
-  );
-}
-const ALL = [0, 1, 2, 3, 4, 5, 6];
-function weekColumns(w: Week, side: boolean) {
-  const picked = side ? firstDay(w) : plannerUI().wDay;
-  return (
-    <div
-      className={"grid cols" + (side ? "" : " cur")}
-      inert={side}
-      style={{
-        gridTemplateColumns: ALL.map((i) =>
-          addDays(w.id, i) === picked ? "minmax(0, 2.1fr)" : "minmax(0, 1fr)",
-        ).join(" "),
+    <button
+      type="button"
+      className="dedge"
+      data-fid={n < 0 ? "day-prev" : "day-next"}
+      aria-label={full + ", " + left + " " + t("dOpen")}
+      onClick={() => turnDay(n)}
+      onDragOver={(e) => {
+        if (!canDrop(date)) return;
+        e.preventDefault();
+        e.currentTarget.classList.add("dropok");
+      }}
+      onDragLeave={off}
+      onDrop={(e) => {
+        e.preventDefault();
+        off(e);
+        const id = ui.dragId || e.dataTransfer.getData("text/plain");
+        if (id) dropTask(id, date);
       }}
     >
-      {ALL.map((i) => (
-        <Day
-          key={i}
-          week={w}
-          index={i}
-          fixed
-          column={addDays(w.id, i) === picked ? "wide" : "slim"}
-        />
-      ))}
-    </div>
+      <Icon name={n < 0 ? "prev" : "next"} />
+      <b>{near}</b>
+      {/* день недели не повторяем дважды */}
+      <span>{full.startsWith(near) ? dm(date, L) : full}</span>
+      {left ? <i>{left}</i> : null}
+    </button>
   );
 }
-function weekList(w: Week, side: boolean) {
+/** Один день слева, выбранная задача целиком справа. На телефоне она открывается окном. */
+export function Planner() {
+  const ui = plannerUI(),
+    date = ui.wDay!,
+    en = lang() === "en",
+    phone = PHONE.matches,
+    items: Item[] = tasksOn(date),
+    pick = phone
+      ? undefined
+      : items.find((o) => o.x.id === ui.wTask) || items[0];
   return (
-    <div className={"grid" + (side ? "" : " cur")} inert={side}>
-      {ALL.map((i) => (
-        <Day key={i} week={w} index={i} />
-      ))}
-    </div>
+    <>
+      <Summary items={items} />
+      <div className="workday">
+        <div className="dayside">
+          <Edge n={-1} />
+          {/* вчера, сегодня и завтра; листает их shared/periodScroll.js */}
+          <div className="dayview">
+            {[-1, 0, 1].map((n) => (
+              <Day
+                key={n}
+                date={addDays(date, n)}
+                side={!!n}
+                items={n ? tasksOn(addDays(date, n)) : items}
+                picked={pick?.x.id}
+              />
+            ))}
+          </div>
+          <Edge n={1} />
+        </div>
+        {phone ? null : (
+          <section
+            className="tpane"
+            data-task={pick?.x.id}
+            aria-label={en ? "Selected task" : "Выбранная задача"}
+          >
+            {pick ? (
+              <TaskDetails task={pick.x} week={pick.w} />
+            ) : (
+              <p className="tnone">
+                {en
+                  ? "No tasks for this day yet. Write the first one on the left."
+                  : "На этот день задач пока нет. Напиши первую слева."}
+              </p>
+            )}
+          </section>
+        )}
+      </div>
+    </>
   );
 }
-export function Planner({ week: w }: { week: Week }) {
-  const ui = plannerUI();
-  if ((PHONE.matches || WIDE.matches) && (!ui.wDay || !inWeek(w, ui.wDay)))
-    ui.wDay = firstDay(w);
-  if (PHONE.matches) {
-    return (
-      <>
-        {weekScroll(w, dayStrip)}
-        <Day week={w} index={dow(ui.wDay)} fixed />
-        {summary(w)}
-      </>
-    );
-  }
-  if (WIDE.matches) return [summary(w), weekScroll(w, weekColumns)];
-  return [summary(w), dayTools(w), weekScroll(w, weekList)];
-}
-export function dayTools(w: Week) {
-  const ui = plannerUI();
-  function all(v: boolean) {
-    [0, 1, 2, 3, 4, 5, 6].forEach(function (i) {
-      ui.openDays[addDays(w.id, i)] = v;
-    });
-    render();
-  }
-  return (
-    <div key="tools" className="daytools">
-      <button
-        className="linkbtn"
-        onClick={function () {
-          all(true);
-        }}
-      >
-        {t("expandAll")}
-      </button>
-      <button
-        className="linkbtn"
-        onClick={function () {
-          all(false);
-        }}
-      >
-        {t("collapseAll")}
-      </button>
-    </div>
+function Summary({ items }: { items: Item[] }) {
+  const n = items.length,
+    done = items.filter(isDone).length,
+    doing = items.filter((o) => o.x.status === "doing").length,
+    urgent = items.filter(isUrgent).length;
+  const seg = (c: number, cls: string) => (
+    <i className={cls} style={{ width: (n ? (c / n) * 100 : 0) + "%" }} />
   );
-}
-export function summary(w: Week) {
-  var g = groups(w),
-    n = w.tasks.length;
-  var urg = w.tasks.filter(function (x) {
-    return x.urgent && x.status !== "done";
-  }).length;
-  function seg(c: number, cls: string) {
-    return (
-      <i className={cls} style={{ width: (n ? (c / n) * 100 : 0) + "%" }} />
-    );
-  }
   return (
-    <div key="summary" className="summary">
+    <div className="summary">
       <div className="stats">
         <div className="stat main">
-          <b>{t("weekOf", g.done.length, n)}</b>
+          <b>{t("weekOf", done, n)}</b>
           {t("sDone")}
         </div>
-        {g.doing.length ? (
+        {doing ? (
           <div className="stat">
-            <b>{g.doing.length}</b>
+            <b>{doing}</b>
             {t("sDoing")}
           </div>
         ) : null}
-        {urg ? (
+        {urgent ? (
           <div className="stat urg">
             <Icon name="flag" />
-            <b>{urg}</b>
+            <b>{urgent}</b>
             {t("sUrg")}
           </div>
         ) : null}
       </div>
-      <div className="bar" role="img" aria-label={t("barA", g.done.length, n)}>
-        {seg(g.done.length, "b-done")}
-        {seg(g.doing.length, "b-doing")}
+      <div className="bar" role="img" aria-label={t("barA", done, n)}>
+        {seg(done, "b-done")}
+        {seg(doing, "b-doing")}
       </div>
       <i className="glass" aria-hidden="true" />
     </div>

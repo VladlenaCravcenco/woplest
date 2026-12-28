@@ -43,18 +43,11 @@ export var D = {
     ],
     app: "Недельный планер",
     cur: "Текущая",
-    prevW: "Предыдущая неделя",
-    nextW: "Следующая неделя",
-    notif: "Включить уведомления",
-    notifT: "Системные уведомления браузера",
     report: "Отчёт",
     newWeek: "Новая неделя",
     empty: "Пусто",
     ph: "Новая задача",
     add: "Добавить",
-    addA: function (d) {
-      return "Новая задача на " + d;
-    },
     st: { todo: "Не начата", doing: "В процессе", done: "Готово" },
     urgent: "Срочно",
     doneT: "Отметить выполненной",
@@ -119,7 +112,7 @@ export var D = {
     setLang: "Язык",
     setTz: "Часовой пояс",
     setLook: "Оформление",
-    setSound: "Звук",
+    setSound: "Уведомления и звук",
     rTitle: function (r) {
       return "Отчёт за неделю " + r;
     },
@@ -497,9 +490,6 @@ export var D = {
     hideClosed: "Скрыть закрытые",
     promTo: "кому:",
     dOpen: "открыто",
-    dDone: "готово",
-    expandAll: "Раскрыть все",
-    collapseAll: "Свернуть все",
 
     thBtn: "Оформление",
     thMode: "Режим",
@@ -600,18 +590,11 @@ export var D = {
     ],
     app: "Weekly Planner",
     cur: "Current",
-    prevW: "Previous week",
-    nextW: "Next week",
-    notif: "Enable notifications",
-    notifT: "Browser system notifications",
     report: "Report",
     newWeek: "New week",
     empty: "Empty",
     ph: "New task",
     add: "Add",
-    addA: function (d) {
-      return "New task for " + d;
-    },
     st: { todo: "Not started", doing: "In progress", done: "Done" },
     urgent: "Urgent",
     doneT: "Mark as done",
@@ -676,7 +659,7 @@ export var D = {
     setLang: "Language",
     setTz: "Time zone",
     setLook: "Appearance",
-    setSound: "Sound",
+    setSound: "Notifications and sound",
     rTitle: function (r) {
       return "Weekly report, " + r;
     },
@@ -1058,9 +1041,6 @@ export var D = {
     hideClosed: "Hide closed",
     promTo: "to",
     dOpen: "open",
-    dDone: "done",
-    expandAll: "Expand all",
-    collapseAll: "Collapse all",
 
     thBtn: "Appearance",
     thMode: "Mode",

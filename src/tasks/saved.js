@@ -2,7 +2,7 @@ import { ui, unlockAudio } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
 import { t, lang, D } from "../i18n/messages.js";
-import { soundCfg, setSound, play } from "./reminders.js";
+import { soundCfg, setSound, play, notifyState, setNotify } from "./reminders.js";
 
 export function linkify(text) {
   return text
@@ -31,10 +31,49 @@ export function togglePanel(n) {
 }
 export function soundBody() {
   var c = soundCfg(),
-    L = lang();
+    L = lang(),
+    en = L === "en",
+    note = notifyState(),
+    can = note === "on" || note === "off",
+    name = en ? "Notifications" : "Уведомления";
   return h(
     "div",
     { class: "setbody" },
+    h(
+      "div",
+      { class: "setline" },
+      h("span", {}, name),
+      h(
+        "div",
+        { class: "seg", role: "group", "aria-label": name },
+        [true, false].map((on) =>
+          h(
+            "button",
+            {
+              type: "button",
+              fid: "notify-" + (on ? "on" : "off"),
+              disabled: !can,
+              "aria-pressed": String((note === "on") === on),
+              onclick: () => setNotify(on),
+            },
+            on ? (en ? "On" : "Включены") : en ? "Off" : "Выключены",
+          ),
+        ),
+      ),
+    ),
+    can
+      ? null
+      : h(
+          "p",
+          { class: "small" },
+          note === "denied"
+            ? en
+              ? "Blocked in the browser. Allow notifications for this site in its settings."
+              : "Запрещены в браузере. Разреши уведомления для этого сайта в его настройках."
+            : en
+              ? "This browser cannot show notifications."
+              : "Этот браузер не умеет показывать уведомления.",
+        ),
     h(
       "div",
       { class: "row" },

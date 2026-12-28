@@ -141,6 +141,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     assert(!document.querySelector(".dgrid.edit"));
     document.querySelector('[data-b="account"]').click();
     document.querySelector('[data-fid="to-settings"]').click();
+    assert(document.querySelector('.settings [data-fid="notify-on"]'));
     const start = document.querySelector('[data-fid="home-start"]');
     start.value = "personal";
     start.dispatchEvent(new Event("change", { bubbles: true }));
@@ -153,7 +154,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     assert(document.querySelector('[data-b="personal"][aria-current]'));
   }
   if (k === "work") {
-    const field = document.querySelector("form.add input");
+    const field = document.querySelector(".cur form.add input");
     field.value = "Smoke task";
     field.dispatchEvent(new Event("input", { bubbles: true }));
     field.form.requestSubmit();
@@ -168,33 +169,35 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
       JSON.parse(localStorage.getItem("weekplanner.v1.test")).weeks.flatMap(
         (w) => w.tasks,
       )[0];
-    document.querySelector(".task .topen").click();
-    document.querySelector(".sh-b .ttitle").click();
-    const edit = document.querySelector(".tinput");
+    // On a wide screen the task opens beside the list, never as a popup.
+    assert.equal(document.querySelectorAll(".dayview .day.cur").length, 1);
+    document.querySelector(".cur .topen").click();
+    assert(!document.querySelector(".sh"));
+    document.querySelector(".tpane .ttitle").click();
+    const edit = document.querySelector(".tpane .tinput");
     edit.value = "Edited task";
     edit.dispatchEvent(
       new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
     );
     assert.equal(saved().title, "Edited task");
-    document.querySelector(".sh-h button").click();
-    document.querySelector(".task .tflag").click();
+    document.querySelector(".cur .tflag").click();
     assert(saved().urgent);
-    document.querySelector(".task .topen").click();
+    document.querySelector(".cur .topen").click();
     /* состояние следует за шагами, переключателей нет */
-    assert(!document.querySelector(".sh-b .st"));
-    const step = document.querySelector(".sh-b form.add input");
+    assert(!document.querySelector(".tpane .st"));
+    const step = document.querySelector(".tpane form.add input");
     step.value = "First step";
     step.dispatchEvent(new Event("input", { bubbles: true }));
     step.form.requestSubmit();
     assert.equal(saved().subs[0].text, "First step");
     assert.equal(saved().status, "todo");
     const addStep = (text) => {
-      const input = document.querySelector(".sh-b form.add input");
+      const input = document.querySelector(".tpane form.add input");
       input.value = text;
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.form.requestSubmit();
     };
-    const steps = () => [...document.querySelectorAll(".sh-b .schk")];
+    const steps = () => [...document.querySelectorAll(".tpane .schk")];
     addStep("Second step");
     steps()[0].click();
     assert.equal(saved().status, "doing");
@@ -205,22 +208,21 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     assert.equal(saved().status, "doing");
     assert.equal(saved().doneOn, "");
     /* пока шаг открыт, кружок не закрывает задачу ни внутри, ни в списке */
-    document.querySelector(".sh-b .thead .tchk").click();
+    document.querySelector(".tpane .thead .tchk").click();
     assert.equal(saved().status, "doing");
-    document.querySelector(".sh-h button").click();
-    document.querySelector(".task .tchk").click();
-    assert(document.querySelector(".sh-b .tfull"));
+    document.querySelector(".cur .tchk").click();
+    assert(document.querySelector(".tpane .tfull"));
     assert.equal(saved().status, "doing");
     steps()[0].click();
     steps()[1].click();
     assert.equal(saved().status, "todo");
     /* напоминание: нажатие ставит ближайший час, барабан меняет, крестик убирает */
-    document.querySelector(".sh-b .trem .tv").click();
+    document.querySelector(".tpane .trem .tv").click();
     await wait(600);
     assert.match(saved().remind, /^\d\d:00$/);
     const wheel = (i, key) =>
       document
-        .querySelectorAll(".sh-b .wheel")
+        .querySelectorAll(".tpane .wheel")
         [i].dispatchEvent(
           new w.KeyboardEvent("keydown", { key, bubbles: true }),
         );
@@ -229,12 +231,11 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     wheel(1, "End");
     await wait(600);
     assert.equal(saved().remind, "05:59");
-    document.querySelector(".sh-b .tclr").click();
+    document.querySelector(".tpane .tclr").click();
     await wait(600);
     assert.equal(saved().remind, "");
-    assert(!document.querySelector(".sh-b .wheel"));
+    assert(!document.querySelector(".tpane .wheel"));
     for (const el of [0, 1, 2]) steps()[el].click();
-    document.querySelector(".sh-h button").click();
     assert.equal(saved().status, "done");
   }
   if (k === "personal") {
@@ -380,15 +381,20 @@ await wait();
 assert(document.querySelector('[data-b="settings"][aria-current]'));
 assert(document.querySelector('[data-fid="to-account"]'));
 document.querySelector('[data-b="work"]').click();
-assert.equal(document.querySelectorAll(".strip.cur .sday").length, 7);
-document.querySelector(".strip.cur .sday").click();
-assert.equal(
-  document.querySelector(".strip.cur .sday").getAttribute("aria-pressed"),
-  "true",
-);
-document.querySelector(".weeknav button:last-child").click();
-document.querySelector(".strip.cur .sday:first-child").click();
-let scheduledPayment = Array.from(document.querySelectorAll(".task")).find(
+// Days follow one another; the edges name the neighbours and lead to them.
+const step = (fid) => document.querySelector(`[data-fid="${fid}"]`).click();
+const shownDay = () =>
+  document.querySelector(".cur form.add input").dataset.fid.slice(4);
+assert.equal(shownDay(), "2026-12-25");
+assert(!document.querySelector('[data-fid="day-today"]'));
+step("day-prev");
+assert.equal(shownDay(), "2026-12-24");
+step("day-today");
+assert.equal(shownDay(), "2026-12-25");
+for (let i = 0; i < 3; i++) step("day-next");
+assert.equal(shownDay(), "2026-12-28");
+assert(!document.querySelector(".tpane"));
+let scheduledPayment = Array.from(document.querySelectorAll(".cur .task")).find(
   (task) => task.querySelector(".tname").textContent.includes("Alex"),
 );
 assert(scheduledPayment);
@@ -403,7 +409,13 @@ assert(
       button.textContent.includes("Обещания и платежи"),
   ),
 );
-document.querySelector(".weeknav button:first-child").click();
+// What is done today stands in today's list, as on Home.
+assert(!document.querySelector(".cur .topen"));
+step("day-today");
+assert(document.querySelector(".cur .list").textContent.includes("Alex"));
+document.querySelector(".cur .topen").click();
+assert(document.querySelector(".sh .tfull"));
+document.querySelector(".sh-h button").click();
 mobile = false;
 wide = true;
 document.querySelector('[data-b="personal"]').click();
@@ -414,16 +426,14 @@ assert(document.querySelector('.sh [data-fid="ev-title"]'));
 document.querySelector(".sh-h button").click();
 assert(!document.querySelector(".sh"));
 document.querySelector('[data-b="work"]').click();
-assert.equal(document.querySelectorAll(".grid.cols.cur .day").length, 7);
-assert.equal(document.querySelectorAll(".grid.cols.cur .day.wide").length, 1);
-document.querySelector(".grid.cols.cur .day.slim .dpick").click();
-assert(document.querySelector(".grid.cols.cur .day:first-child.wide"));
 assert.equal(document.querySelectorAll(".nav .btab span").length, 5);
 assert.equal(document.querySelectorAll("#sync").length, 1);
 assert(document.querySelector(".topbar .crumbs .here").textContent);
 assert.equal(document.querySelector(".acchip small").textContent, "Pro");
-assert.equal(document.querySelector(".tname").textContent, "Edited task");
-const monday = ".grid.cols.cur .day:first-child";
+assert.equal(document.querySelector(".cur .tname").textContent, "Edited task");
+const monday = ".day.cur";
+for (let i = 0; i < 4; i++) step("day-prev");
+assert.equal(shownDay(), "2026-12-21");
 const mondayInput = document.querySelector(monday + " form.add input");
 mondayInput.value = "Monday tennis";
 mondayInput.dispatchEvent(new Event("input", { bubbles: true }));
@@ -442,7 +452,7 @@ assert.equal(tennis().stay, "2026-12-21");
 document.querySelector(monday + " .tchk").click();
 assert.equal(tennis().doneOn, "2026-12-21");
 const deleteControl = (selector) =>
-  document.querySelector(".sh-b .tdel " + selector).click();
+  document.querySelector(".tpane .tdel " + selector).click();
 document.querySelector(monday + " .topen").click();
 deleteControl(".delbtn");
 deleteControl(".linkbtn");
@@ -450,7 +460,7 @@ assert(tennis());
 deleteControl(".delbtn");
 deleteControl(".sure");
 assert.equal(tennis(), undefined);
-assert.equal(document.querySelector(".tname").textContent, "Edited task");
+assert(!document.querySelector(".cur .tname"));
 // Priority list: a finished task stays until midnight, an open one moves to the next day and week.
 for (const title of ["Close today", "Leave open"]) {
   const field = document.querySelector(monday + " form.add input");
@@ -645,12 +655,10 @@ assert.equal(
 assert(!document.querySelector("#errbox"));
 // An empty future week can be opened; it is stored only once it has a task.
 document.querySelector('[data-b="work"]').click();
-for (let i = 0; i < 3; i++)
-  document.querySelector(".weeknav .iconbtn:nth-of-type(2)").click();
-const future = ".grid.cols.cur .day:first-child";
-const futureDay = document
-  .querySelector(future + " form.add input")
-  .dataset.fid.slice(4);
+if (document.querySelector('[data-fid="day-today"]')) step("day-today");
+for (let i = 0; i < 21; i++) step("day-next");
+const future = ".day.cur";
+const futureDay = shownDay();
 assert(!stored().weeks.some((week) => week.id === futureDay));
 const futureInput = document.querySelector(future + " form.add input");
 futureInput.value = "Planned ahead";
@@ -662,8 +670,8 @@ assert.deepEqual(
     .tasks.map((task) => [task.title, task.day]),
   [["Planned ahead", futureDay]],
 );
-document.querySelector(".weeknav .btn").click();
-assert(document.querySelector(".grid.cols.cur .day.today.wide"));
+step("day-today");
+assert(document.querySelector(".day.cur.today"));
 // Changing the app currency converts at the current rate, never just the sign.
 document.querySelector('[data-b="settings"]').click();
 const pickCurrency = (value) => {

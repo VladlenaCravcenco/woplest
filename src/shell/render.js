@@ -3,6 +3,7 @@ import { ui, resetForms, PHONE, db, uid, stylePicker } from "../runtime.js";
 import { qaFabSync } from "../quick-add/create.js";
 import { curWeek } from "../store/planner.js";
 import { h } from "../shared/ui.js";
+import { inWeek, today } from "../shared/dates.js";
 import { t, lang } from "../i18n/messages.js";
 import { headSync, acctLabel } from "./header.js";
 import { renderToasts } from "../tasks/reminders.js";
@@ -58,6 +59,26 @@ export function render() {
   }
   if (typeof qaFabSync === "function") qaFabSync();
 }
+/* Нажатие мышью заканчивает правку поля раньше, чем доходит до кнопки: пересобираем
+   экран, когда оно закончится, иначе кнопка исчезнет из-под пальца. */
+let pressing = false,
+  waiting = false;
+document.addEventListener("mousedown", () => (pressing = true), true);
+for (const name of ["mouseup", "dragend"])
+  document.addEventListener(
+    name,
+    () => {
+      pressing = false;
+      if (!waiting) return;
+      waiting = false;
+      setTimeout(render, 0);
+    },
+    true,
+  );
+export function renderSoon() {
+  if (pressing) waiting = true;
+  else render();
+}
 export function render0() {
   var sy = pageY(),
     ae = document.activeElement,
@@ -77,6 +98,8 @@ export function render0() {
     } catch (e) {}
   }
   var w = curWeek();
+  if (w && (!ui.wDay || !inWeek(w, ui.wDay)))
+    ui.wDay = inWeek(w, today()) ? today() : w.id;
   var app = document.getElementById("app");
   const overview = !ui.loading && !ui.settings && ui.board === "today";
   if (!overview) {
@@ -134,6 +157,9 @@ export function render0() {
         },
         body,
       );
+  const pane = app.querySelector(".tpane"),
+    paneAt = pane?.scrollTop,
+    paneTask = pane?.dataset.task;
   var sheet = curSheet(),
     shAt = app.querySelector(".sh")?.scrollTop;
   const children = [
@@ -147,7 +173,7 @@ export function render0() {
       },
       {
         container: main,
-        week: planner ? w : null,
+        planner,
         panel,
         eventForm: sheet?.querySelector("form.evform"),
         taskHost: ui.open ? sheet?.querySelector(".sh-b") : null,
@@ -170,10 +196,13 @@ export function render0() {
   if (sheet && !fid) fid = "sheet-t";
   if (sheet && !sheet.querySelector('[data-fid="' + fid + '"]'))
     fid = "sheet-t";
-  ui.openAnim = null;
   /* по нему lava.css красит плашки в цвет раздела */
   document.body.dataset.sec = ui.settings ? "account" : ui.board;
   mountStrip();
+  if (paneAt) {
+    const now = app.querySelector(".tpane");
+    if (now?.dataset.task === paneTask) now.scrollTop = paneAt;
+  }
   keepLava();
   routeSync();
   var cur =

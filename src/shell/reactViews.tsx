@@ -1,8 +1,7 @@
-import { WeekHeader } from "../tasks/WeekHeader";
+import { DayHeader } from "../tasks/DayHeader";
 import { EventFields } from "../calendar/EventFields";
 import { Planner } from "../tasks/Planner";
 import { TaskDetails } from "../tasks/TaskCard";
-import type { Week } from "../tasks/types";
 import { findTask } from "../tasks/actions.js";
 import { plannerUI } from "../store/plannerUI";
 import { CalendarHeader, CalendarGrid } from "../calendar/Calendar";
@@ -33,13 +32,13 @@ export function navigationNodes(
   props: Omit<ComponentProps<typeof Navigation>, "phone" | "sync" | "label">,
   {
     container,
-    week,
+    planner,
     panel,
     taskHost,
     eventForm,
   }: {
     container: HTMLElement;
-    week: Week | null;
+    planner: boolean;
     panel: HTMLElement | null;
     eventForm?: HTMLFormElement | null;
     taskHost?: HTMLElement | null;
@@ -51,13 +50,13 @@ export function navigationNodes(
     navRoot.render(
       <>
         <Navigation {...props} phone={phone} sync={sync} label={label} />
-        {week &&
+        {planner &&
           createPortal(
-            <WeekHeader week={week} />,
+            <DayHeader />,
             container.querySelector("header.top")!,
           )}
         {eventForm && createPortal(<EventFields />, eventForm)}
-        {week && createPortal(<Planner week={week} />, container)}
+        {planner && createPortal(<Planner />, container)}
         {panel &&
           createPortal(
             <>

@@ -3,6 +3,7 @@ import { DomNode } from "../shared/DomNode";
 import { plannerUI } from "../store/plannerUI";
 import { monthLabel, addMonths, eventsOn } from "./events.js";
 import { calStep, stepDate } from "../shared/periodScroll.js";
+import { PHONE } from "../runtime.js";
 import { headSync } from "../shell/header.js";
 import { render } from "../shell/render.js";
 import { lang, t, D } from "../i18n/messages.js";
@@ -38,7 +39,7 @@ export function CalendarHeader() {
           <span className="eyebrow">{t("pEyebrow")}</span>
           <DomNode node={headSync()} />
         </div>
-        <div className={"weeknav" + (week ? " updown" : "")}>
+        <div className={"weeknav" + (week && PHONE.matches ? " updown" : "")}>
           <button
             className="iconbtn"
             title="‹"

@@ -1,5 +1,5 @@
 import { lang } from "../i18n/messages.js";
-import { state, save, _dnf, selectWeek, ui } from "../runtime.js";
+import { state, save, _dnf, ui } from "../runtime.js";
 import { render } from "../shell/render.js";
 import {
   fmin,
@@ -11,8 +11,7 @@ import {
 import { znow, today, mondayOf, dow, addDays } from "../shared/dates.js";
 import { addMonths, eventsOn } from "../calendar/events.js";
 import { planOf, fixedLeft } from "../finance/planning.js";
-import { curWeek } from "../store/planner.js";
-import { openDay } from "../tasks/week.js";
+import { showDay } from "../tasks/week.js";
 import { setBoard } from "../shell/navigation.js";
 
 /* ---------- Обзор (Dashboard 1.3a): только отображает посчитанное, своих данных не хранит ---------- */
@@ -581,9 +580,7 @@ export function navCounts() {
 /* ----- переходы ----- */
 export function dashGo(k, o) {
   if (k === "work") {
-    var w = o && o.w ? o.w : curWeek().id;
-    selectWeek(w);
-    if (o && o.d) openDay(o.d);
+    showDay((o && o.d) || today());
     setBoard("work");
   } else if (k === "personal") {
     ui.pSel = today();

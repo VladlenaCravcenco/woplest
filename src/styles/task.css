@@ -30,7 +30,7 @@
 #app .sh-task .sh-b {
   padding: 24px 28px 0;
 }
-#app .sh-task .linkbtn {
+#app :is(.sh-task, .tpane) .linkbtn {
   min-height: 44px;
 }
 #app .sh .tfull {
@@ -549,9 +549,6 @@
 :is(.tgo svg, .dopen) {
   width: 14px;
   height: 14px;
-}
-.grid.cols .tgo {
-  display: none;
 }
 #app .dash .dprow .dopen {
   align-self: center;

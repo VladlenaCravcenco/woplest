@@ -1,11 +1,13 @@
 import { pageY } from "./pageScroll.js";
-import { ui, viewWeek, selectWeek } from "../runtime.js";
+import { ui, PHONE } from "../runtime.js";
+import { showDay } from "../tasks/week.js";
+import { tap } from "./haptic.js";
 import { render } from "../shell/render.js";
-import { addDays, mondayOf, today } from "./dates.js";
+import { addDays, today } from "./dates.js";
 import { addMonths } from "../calendar/events.js";
 
-/* Лента календаря и рабочих недель: прошлый, текущий и следующий период стоят рядом.
-   Неделя листается вверх и вниз, месяц влево и вправо. Когда лента
+/* Лента календаря и рабочих дней: прошлый, текущий и следующий период стоят рядом.
+   Рабочий день, а на телефоне и неделя, листаются вверх и вниз, остальное влево и вправо. Когда лента
    остановилась на соседнем периоде, он становится текущим, и лента
    снова собирается вокруг него, поэтому листать можно бесконечно. */
 export function stepDate(n) {
@@ -18,21 +20,28 @@ export function calStep(n) {
   ui.calOff = 0;
   render();
 }
-/* в «Рабочем» можно уйти и на неделю, которой ещё нет: её создаст первая задача */
-export function weekStep(n, off = 0) {
-  const id = addDays(viewWeek, 7 * n);
-  selectWeek(id);
-  ui.viewFree = id;
-  ui.open = null;
+/* в «Рабочем» дни идут без конца: неделю, которой ещё нет, создаст первая задача */
+function dayStep(n, off = 0) {
+  showDay(addDays(ui.wDay, n));
   ui.calOff = off;
+  ui.confirmDel = null;
   render();
 }
-export function weekToday() {
-  selectWeek(mondayOf(today()));
-  ui.viewFree = viewWeek;
-  ui.wDay = today();
-  ui.calOff = 0;
+export function dayToday() {
+  showDay(today());
   render();
+}
+let turn = null,
+  heading = 0;
+/** Кнопка соседнего дня: лента доезжает до него сама. */
+export function turnDay(n) {
+  /* нажали ещё раз, пока лента едет: предыдущий шаг засчитываем сразу */
+  if (ui.calMove) {
+    ui.calMove = 0;
+    dayStep(heading);
+  }
+  if (turn) turn(n);
+  else dayStep(n);
 }
 /* пока лента едет, перерисовка ждёт: иначе она сбросила бы прокрутку */
 export function calBusy() {
@@ -41,17 +50,19 @@ export function calBusy() {
   return true;
 }
 export function mountStrip() {
-  const box = document.querySelector(".calview, .weekview");
+  const box = document.querySelector(".calview, .dayview");
+  turn = null;
+  heading = 0;
   if (!box) {
     ui.calMove = 0;
     return;
   }
-  const work = box.classList.contains("weekview"),
-    week = work || ui.pView === "week",
-    pos = week ? "scrollTop" : "scrollLeft",
-    size = week ? "clientHeight" : "clientWidth",
-    start = (el) => (week ? el.offsetTop : el.offsetLeft),
-    length = (el) => (week ? el.offsetHeight : el.offsetWidth),
+  const work = box.classList.contains("dayview"),
+    down = work || (ui.pView === "week" && PHONE.matches),
+    pos = down ? "scrollTop" : "scrollLeft",
+    size = down ? "clientHeight" : "clientWidth",
+    start = (el) => (down ? el.offsetTop : el.offsetLeft),
+    length = (el) => (down ? el.offsetHeight : el.offsetWidth),
     pages = [...box.children],
     cur = pages[1];
   let timer = 0,
@@ -60,36 +71,45 @@ export function mountStrip() {
     dragged = false,
     wheelAt = 0;
 
-  /* длинная неделя прокручивается внутри, а лента целиком видна на экране */
-  if (work)
-    box.style.setProperty(
+  if (work) {
+    /* день и задача занимают экран до низа и прокручиваются внутри */
+    const frame = box.closest(".workday");
+    frame.style.setProperty(
       "--top",
-      Math.round(box.getBoundingClientRect().top + pageY()) + "px",
+      Math.round(frame.getBoundingClientRect().top + pageY()) + "px",
     );
-  box.style.height = cur.offsetHeight + "px";
-  /* соседняя неделя не ниже окна, иначе до её начала не долистать */
-  if (week)
-    pages.forEach((p) => {
-      p.style.minHeight = box.clientHeight + "px";
-    });
+  } else {
+    box.style.height = cur.offsetHeight + "px";
+    /* соседняя неделя не ниже окна, иначе до её начала не долистать */
+    if (down)
+      pages.forEach((p) => {
+        p.style.minHeight = box.clientHeight + "px";
+      });
+  }
   box[pos] = start(cur) + (ui.calOff || 0);
-  let last = box[pos];
+  let last = box[pos],
+    near = 1;
+
+  /* какой период сейчас посередине окна */
+  function middle() {
+    const at = box[pos] + box[size] / 2;
+    return Math.max(
+      0,
+      pages.findLastIndex((p) => start(p) <= at),
+    );
+  }
 
   function settle() {
     timer = 0;
     if (touching || drag) return;
-    const middle = box[pos] + box[size] / 2,
-      i = Math.max(
-        0,
-        pages.findLastIndex((p) => start(p) <= middle),
-      );
+    const i = middle();
     ui.calMove = 0;
     if (!box.isConnected) {
       if (ui.calPending) render();
       return;
     }
-    /* длинная неделя прокручивается и внутри себя: место запоминается */
-    const off = week
+    /* длинный список прокручивается и внутри себя: место запоминается */
+    const off = down
       ? Math.max(
           0,
           Math.min(box[pos] - start(pages[i]), length(pages[i]) - box[size]),
@@ -97,7 +117,7 @@ export function mountStrip() {
       : 0;
     ui.calOff = off;
     if (i !== 1 && work) {
-      weekStep(i - 1, off);
+      dayStep(i - 1, off);
       return;
     }
     if (i !== 1) ui.pAnchor = stepDate(i - 1);
@@ -109,19 +129,26 @@ export function mountStrip() {
   }
   function go(n) {
     const page = pages[1 + n];
+    heading = n;
     box.scrollTo({
-      [week ? "top" : "left"]: start(page),
+      [down ? "top" : "left"]: start(page),
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth",
     });
   }
   ui.calPending = false;
+  if (work && box.scrollTo) turn = go;
 
   box.addEventListener("scroll", () => {
     if (Math.abs(box[pos] - last) < 1) return;
     last = box[pos];
     ui.calMove = Date.now();
+    const i = middle();
+    if (i !== near) {
+      near = i;
+      tap();
+    }
     wait();
   });
   box.addEventListener(
@@ -138,21 +165,21 @@ export function mountStrip() {
     }),
   );
 
-  /* щелчок колеса мыши листает на неделю; тачпад прокручивает сам */
-  if (week)
+  /* щелчок колеса мыши листает на период; тачпад прокручивает сам */
+  if (down)
     box.addEventListener(
       "wheel",
       (e) => {
         if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         if (e.deltaMode === 0 && Math.abs(e.deltaY) < 50) return;
-        const down = e.deltaY > 0,
+        const fwd = e.deltaY > 0,
           at = box[pos] - start(cur),
-          inside = down ? at + box[size] < length(cur) - 2 : at > 2;
+          inside = fwd ? at + box[size] < length(cur) - 2 : at > 2;
         if (inside) return;
         e.preventDefault();
         if (Date.now() - wheelAt < 400) return;
         wheelAt = Date.now();
-        go(down ? 1 : -1);
+        go(fwd ? 1 : -1);
       },
       { passive: false },
     );
@@ -163,14 +190,14 @@ export function mountStrip() {
     /* в «Рабочем» мышью перетаскивают сами задачи */
     if (work || e.pointerType !== "mouse" || e.button !== 0) return;
     drag = {
-      at: week ? e.clientY : e.clientX,
+      at: down ? e.clientY : e.clientX,
       from: box[pos],
       id: e.pointerId,
     };
   });
   box.addEventListener("pointermove", (e) => {
     if (!drag) return;
-    const d = (week ? e.clientY : e.clientX) - drag.at;
+    const d = (down ? e.clientY : e.clientX) - drag.at;
     if (!dragged) {
       if (Math.abs(d) < 8) return;
       dragged = true;

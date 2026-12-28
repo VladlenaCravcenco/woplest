@@ -1,5 +1,12 @@
-import { ui, state, save, dl, db, uid } from "../runtime.js";
-import { today, fullDay } from "../shared/dates.js";
+import { ui, state, save, dl, db, uid, selectWeek } from "../runtime.js";
+import {
+  today,
+  fullDay,
+  dow,
+  inWeek,
+  mondayOf,
+  parse,
+} from "../shared/dates.js";
 import { findTask, moveTask } from "./actions.js";
 import { render } from "../shell/render.js";
 import { lang, t, D } from "../i18n/messages.js";
@@ -15,21 +22,46 @@ import {
 } from "../reports/summary.js";
 import { pubRow } from "../reports/team.js";
 
-export function openDay(d) {
-  ui.openDays[d] = true;
+/** День, открытый в «Рабочем»; его неделя становится текущей, даже если её ещё нет. */
+export function showDay(d) {
+  const id = mondayOf(d);
+  selectWeek(id);
+  ui.viewFree = id;
   ui.wDay = d;
+  ui.calOff = 0;
 }
-export function isOpenDay(date) {
-  return ui.openDays[date] !== undefined ? ui.openDays[date] : date === today();
+/** Сегодня, вчера, послезавтра; дальше просто день недели. */
+export function relDay(d, L) {
+  const n = Math.round((parse(d) - parse(today())) / 864e5);
+  if (Math.abs(n) > 2) return D[L].full[dow(d)];
+  const s = new Intl.RelativeTimeFormat(L, { numeric: "auto" }).format(
+    n,
+    "day",
+  );
+  return s[0].toUpperCase() + s.slice(1);
 }
-export function canDrop(w, date) {
-  var f = ui.dragId && findTask(ui.dragId);
-  if (!f || f.w.id !== w.id || f.t.day === date) return false;
-  return true;
+/** Задачи дня. Сделанное сегодня стоит в сегодняшнем дне, как и на Главной. */
+export function tasksOn(date) {
+  const td = today(),
+    out = [];
+  for (const w of state.weeks)
+    for (const x of w.tasks)
+      if ((x.status === "done" && x.doneOn === td ? td : x.day) === date)
+        out.push({ x, w });
+  return out.sort(
+    (a, b) =>
+      (a.x.status === "done") - (b.x.status === "done") ||
+      !!b.x.urgent - !!a.x.urgent,
+  );
 }
-export function dropTask(w, id, date) {
+/* задача живёт в своей неделе, поэтому переносится только внутри неё */
+export function canDrop(date) {
+  const f = ui.dragId && findTask(ui.dragId);
+  return !!f && inWeek(f.w, date) && f.t.day !== date;
+}
+export function dropTask(id, date) {
   ui.dragId = id;
-  var ok = canDrop(w, date);
+  const ok = canDrop(date);
   ui.dragId = null;
   if (ok) moveTask(id, date);
   if (ui.dragPending && !ok) {
@@ -152,15 +184,25 @@ export function reportPanel(w) {
         },
         t("repNotes"),
       ),
-      h("button", {
-        class: "btn primary",
-        type: "button",
-        onclick() {
-          const doc = document.implementation.createHTMLDocument(repTitle(w, L));
-          doc.head.prepend(h("meta", { charset: "utf-8" }), h("meta", { name: "viewport", content: "width=device-width, initial-scale=1" }));
-          doc.documentElement.lang = L;
-          const style = doc.createElement("style");
-          style.textContent = `
+      h(
+        "button",
+        {
+          class: "btn primary",
+          type: "button",
+          onclick() {
+            const doc = document.implementation.createHTMLDocument(
+              repTitle(w, L),
+            );
+            doc.head.prepend(
+              h("meta", { charset: "utf-8" }),
+              h("meta", {
+                name: "viewport",
+                content: "width=device-width, initial-scale=1",
+              }),
+            );
+            doc.documentElement.lang = L;
+            const style = doc.createElement("style");
+            style.textContent = `
             body{max-width:820px;margin:auto;padding:5%;font:16px/1.55 system-ui;color:#17263d;overflow-wrap:anywhere}
             header,.rep-day{font-weight:700;color:#295ac0}
             h1{font-size:26px;border-bottom:2px solid #295ac0;padding-bottom:16px}
@@ -169,18 +211,28 @@ export function reportPanel(w) {
             .u{color:#b23642}.rep-day{break-after:avoid}
             @media print{body{padding:0}h3{border-bottom:1px solid #ccd6e6}}
           `;
-          doc.head.append(style);
-          doc.body.append(h("header", {}, "Woplest"), h("h1", {}, repTitle(w, L)), body.cloneNode(true));
-          const url = URL.createObjectURL(new Blob(["<!doctype html>", doc.documentElement.outerHTML], { type: "text/html;charset=utf-8" }));
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = "Woplest-" + (w.month || w.id) + ".html";
-          document.body.append(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 30000);
+            doc.head.append(style);
+            doc.body.append(
+              h("header", {}, "Woplest"),
+              h("h1", {}, repTitle(w, L)),
+              body.cloneNode(true),
+            );
+            const url = URL.createObjectURL(
+              new Blob(["<!doctype html>", doc.documentElement.outerHTML], {
+                type: "text/html;charset=utf-8",
+              }),
+            );
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "Woplest-" + (w.month || w.id) + ".html";
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+          },
         },
-      }, lang() === "en" ? "Download report (HTML)" : "Скачать отчёт (HTML)"),
+        lang() === "en" ? "Download report (HTML)" : "Скачать отчёт (HTML)",
+      ),
       dl &&
         h(
           "button",

@@ -62,18 +62,32 @@ export function setSound(patch) {
   save();
   render();
 }
+/* Разрешение даёт браузер, отозвать его отсюда нельзя: выключатель свой, на этом устройстве. */
+const NOTIFY = "woplest.notify";
+/** "none" — браузер не умеет, "denied" — запрещены в браузере, "on" или "off". */
+export function notifyState() {
+  if (typeof Notification === "undefined") return "none";
+  if (Notification.permission === "denied") return "denied";
+  let off = false;
+  try {
+    off = localStorage.getItem(NOTIFY) === "off";
+  } catch {}
+  return Notification.permission === "granted" && !off ? "on" : "off";
+}
+export function setNotify(on) {
+  try {
+    if (on) localStorage.removeItem(NOTIFY);
+    else localStorage.setItem(NOTIFY, "off");
+    if (on && Notification.permission === "default")
+      Notification.requestPermission().then(render, render);
+  } catch {}
+  render();
+}
 export function sysNotify(x) {
   try {
-    if (
-      typeof Notification !== "undefined" &&
-      Notification.permission === "granted"
-    )
+    if (notifyState() === "on")
       new Notification(
-      x.kind === "ev"
-        ? t("evK")
-        : x.kind === "mp"
-          ? t("mK")
-          : t("sysTitle"),
+        x.kind === "ev" ? t("evK") : x.kind === "mp" ? t("mK") : t("sysTitle"),
         { body: x.title, tag: x.id },
       );
   } catch (e) {}
