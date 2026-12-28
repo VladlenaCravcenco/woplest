@@ -10,6 +10,8 @@ export interface Task {
   status: "todo" | "doing" | "done";
   urgent: boolean;
   pin: boolean;
+  every?: "month";
+  dom?: number;
   notes: string;
   remind: string;
   repeat?: string;

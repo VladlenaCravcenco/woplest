@@ -283,13 +283,18 @@ export var D = {
     attLocal:
       "Файлы хранятся на этом устройстве, на других видно только название.",
     attAway: "Прикреплён на другом устройстве",
-    saveSelf: "Всё сохраняется само",
     stepNext: "Дальше: ",
     stepCnt: function (d, n) {
       return d + " из " + n;
     },
     stepEdit: "Изменить шаг",
-    remNone: "Нет",
+    remNone: "Напомнить",
+    repL: "Повтор",
+    repNo: "Не повторять",
+    repW: "Еженедельно",
+    repM: "Ежемесячно",
+    todayL: "Сегодня",
+    openSteps: "Сначала закрой шаги",
     remOff: "Убрать напоминание",
     remH: "Часы",
     remM: "Минуты",
@@ -850,13 +855,18 @@ export var D = {
     attLocal:
       "Files are kept on this device; other devices only show the name.",
     attAway: "Attached on another device",
-    saveSelf: "Everything saves by itself",
     stepNext: "Next: ",
     stepCnt: function (d, n) {
       return d + " of " + n;
     },
     stepEdit: "Edit step",
-    remNone: "None",
+    remNone: "Remind",
+    repL: "Repeat",
+    repNo: "Don’t repeat",
+    repW: "Weekly",
+    repM: "Monthly",
+    todayL: "Today",
+    openSteps: "Finish the steps first",
     remOff: "Remove reminder",
     remH: "Hours",
     remM: "Minutes",
@@ -1141,4 +1151,3 @@ export function tr(L, k) {
 export function t(k, ...args) {
   return tr.apply(null, [lang(), k, ...args]);
 }
-

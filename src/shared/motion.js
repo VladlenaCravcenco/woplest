@@ -238,7 +238,8 @@ document.addEventListener(
   "click",
   (e) => {
     const el = e.target.closest?.(CHECKS);
-    if (!el || el.getAttribute("aria-pressed") !== "false") return;
+    if (!el || el.dataset.steps) return; /* откроются шаги, праздновать рано */
+    if (el.getAttribute("aria-pressed") !== "false") return;
     const r = el.getBoundingClientRect();
     ticked = {
       x: r.left + r.width / 2,

@@ -1,7 +1,7 @@
 import { loadPlan } from "./settings/plan.js";
 import { render, showErr } from "./shell/render.js";
 import { checkReminders, soundCfg, play } from "./tasks/reminders.js";
-import { mondayOf, today, inWeek, addDays, dow } from "./shared/dates.js";
+import { mondayOf, today, inWeek, addDays, dow, nextMonth } from "./shared/dates.js";
 import { weeksSorted, normalize, loadLocal } from "./store/planner.js";
 import { merge3, canon, same } from "./services/merge.js";
 import { setSync } from "./services/storage.js";
@@ -20,7 +20,7 @@ import {
   pushLoop,
 } from "./services/sync.js";
 import { lang, t } from "./i18n/messages.js";
-import { lastWeek, nextStart, recurring } from "./tasks/actions.js";
+import { lastWeek, nextStart, recurring, seriesId } from "./tasks/actions.js";
 import { qaClose, qaOpen } from "./quick-add/form.js";
 import { qaHinted, qaFab } from "./quick-add/create.js";
 import { qaParse } from "./quick-add/parser.js";
@@ -548,10 +548,32 @@ function repeatInto(week, prev) {
     )
       return;
     /* id выводим из прежнего: два устройства не создадут один повтор дважды */
-    var id = x.id.replace(/\.\d{4}-\d\d-\d\d$/, "") + "." + week.id;
+    var id = seriesId(x.id) + "." + week.id;
     week.tasks.push(recurTask(x, addDays(week.id, dow(x.from || x.day)), id));
   });
+  monthlyInto(week);
   return true;
+}
+/* Ежемесячные: смотрим последнюю задачу каждого ряда. Если она закрыта и срок следующей
+   наступает на этой неделе или уже прошёл, добавляем одну. */
+function monthlyInto(week) {
+  var last = {};
+  state.weeks.concat(state.weeks.includes(week) ? [] : week).forEach((w) =>
+    w.tasks.forEach((x) => {
+      var k = seriesId(x.id);
+      if (!last[k] || (x.from || x.day) > (last[k].from || last[k].day))
+        last[k] = x;
+    }),
+  );
+  Object.keys(last).forEach((k) => {
+    var x = last[k];
+    if (!x.pin || x.every !== "month" || x.status !== "done") return;
+    var due = nextMonth(x.from || x.day, x.dom);
+    if (due > addDays(week.id, 6)) return;
+    var task = recurTask(x, due, k + "." + week.id);
+    if (due < week.id) task.day = week.id;
+    week.tasks.push(task);
+  });
 }
 function recurTask(x, d, id) {
   return {
@@ -562,6 +584,7 @@ function recurTask(x, d, id) {
     status: "todo",
     urgent: !!x.urgent,
     pin: true,
+    ...(x.every === "month" ? { every: "month", dom: x.dom } : {}),
     notes: x.notes || "",
     remind: x.remind || "",
     firedOn: "",

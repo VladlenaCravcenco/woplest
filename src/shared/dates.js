@@ -58,6 +58,13 @@ export function mondayOf(s) {
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return iso(d);
 }
+/** Тот же день следующего месяца, а в коротком месяце последний. */
+export function nextMonth(s, day) {
+  var y = +s.slice(0, 4),
+    m = +s.slice(5, 7),
+    max = new Date(y, m + 1, 0).getDate();
+  return iso(new Date(y, m, Math.min(day || +s.slice(8), max)));
+}
 export function dow(s) {
   return (parse(s).getDay() + 6) % 7;
 }

@@ -30,9 +30,6 @@ export function addSub(id, text) {
   text = text.trim();
   var f = findTask(id);
   if (!f || !text) return;
-  subsOf(f.t).forEach(function (i) {
-    delete i.auto;
-  });
   f.t.subs = subsOf(f.t).concat([{ id: newId(), text: text, done: false }]);
   if (f.t.status === "done") applyStatus(f, "doing");
   save();
@@ -46,10 +43,6 @@ export function toggleSub(id, sid) {
   })[0];
   if (!sb) return;
   sb.done = !sb.done;
-  /* дальше шаги отмечены уже руками */
-  subsOf(f.t).forEach(function (i) {
-    delete i.auto;
-  });
   syncStatus(f);
   save();
   render();

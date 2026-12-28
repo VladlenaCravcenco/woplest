@@ -143,15 +143,16 @@ export function Reminder({ task: x }: { task: Task }) {
   const [h, m] = (time || "09:00").split(":").map(Number);
   return (
     <>
-      <div className={"tprop trem" + (open ? " open" : "")}>
+      <div
+        className={"tprop trem" + (time ? " set" : "") + (open ? " open" : "")}
+      >
         <Icon name="bell" />
-        <span className="tk">{t("remindL")}</span>
         <button
           type="button"
           className="tv"
           data-fid={"rem-" + x.id}
           aria-expanded={open}
-          aria-label={t("remindL") + ": " + (time || t("remNone"))}
+          aria-label={t("remindL") + (time ? ": " + time : "")}
           onClick={() => {
             if (!time) {
               /* как в телефоне: сразу ближайший целый час */

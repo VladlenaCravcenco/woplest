@@ -49,26 +49,48 @@ export function addTask(w, date, title) {
   save();
   render();
 }
-/* Главная отметка закрывает и шаги. Если её снять, вернутся только те шаги,
-   что она закрыла сама. */
+/* Пока есть открытые шаги, кружок не закрывает задачу, а ведёт к ним.
+   Закрытую задачу с шагами тоже возвращают в работу изнутри. */
+export function stepsRule(x) {
+  var subs = x.subs || [];
+  return (
+    subs.length > 0 &&
+    (x.status === "done" ||
+      subs.some(function (s) {
+        return !s.done;
+      }))
+  );
+}
+export function openTask(id) {
+  ui.open = id;
+  ui.confirmDel = null;
+  render();
+}
+export function pressCheck(x) {
+  if (stepsRule(x)) openTask(x.id);
+  else setStatus(x.id, x.status === "done" ? "todo" : "done");
+}
+/** every: "" — не повторять, "week" или "month". */
+export function setRepeat(id, every) {
+  var f = findTask(id);
+  if (!f) return;
+  f.t.pin = !!every;
+  delete f.t.every;
+  delete f.t.dom;
+  if (every === "month") {
+    f.t.every = "month";
+    f.t.dom = +(f.t.from || f.t.day).slice(8);
+  }
+  save();
+  render();
+}
+/** Повторы одной задачи: id копии выведен из первого. */
+export function seriesId(id) {
+  return id.replace(/\.\d{4}-\d\d-\d\d$/, "");
+}
 export function setStatus(id, st) {
   var f = findTask(id);
   if (!f) return;
-  var subs = f.t.subs || [];
-  subs.forEach(function (s) {
-    if (st === "done" && !s.done) s.done = s.auto = true;
-    else if (st !== "done" && s.auto) {
-      s.done = false;
-      delete s.auto;
-    }
-  });
-  if (
-    st === "todo" &&
-    subs.some(function (s) {
-      return s.done;
-    })
-  )
-    st = "doing";
   applyStatus(f, st);
   save();
   render();
@@ -138,6 +160,7 @@ export function moveTask(id, date) {
   if (!f) return;
   f.t.day = date;
   f.t.from = date;
+  if (f.t.dom) f.t.dom = +date.slice(8);
   f.t.firedOn = "";
   if (f.t.status !== "done" && date < today()) f.t.stay = date;
   else delete f.t.stay;
@@ -153,6 +176,13 @@ export function deleteTask(id) {
   });
   if (pp) pp.taskId = "";
   dropFiles(f.t);
+  /* удалённая ежемесячная задача не должна вернуться из прошлых повторов */
+  if (f.t.every === "month")
+    state.weeks.forEach(function (w) {
+      w.tasks.forEach(function (x) {
+        if (seriesId(x.id) === seriesId(id)) x.pin = false;
+      });
+    });
   f.w.tasks = f.w.tasks.filter(function (x) {
     return x.id !== id;
   });
@@ -183,7 +213,7 @@ export function nextStart() {
 }
 export function recurring(w) {
   return w.tasks.filter(function (x) {
-    return x.pin && x.status === "done";
+    return x.pin && x.every !== "month" && x.status === "done";
   });
 }
 export function setLang(L) {

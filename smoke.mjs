@@ -204,16 +204,13 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     addStep("Third step");
     assert.equal(saved().status, "doing");
     assert.equal(saved().doneOn, "");
-    /* главная отметка закрывает остаток, а снятая возвращает его */
-    document.querySelector(".sh-b .thead .tchk").click();
-    assert.equal(saved().status, "done");
-    assert(saved().subs.every((s) => s.done));
+    /* пока шаг открыт, кружок не закрывает задачу ни внутри, ни в списке */
     document.querySelector(".sh-b .thead .tchk").click();
     assert.equal(saved().status, "doing");
-    assert.deepEqual(
-      saved().subs.map((s) => s.done),
-      [true, true, false],
-    );
+    document.querySelector(".sh-h button").click();
+    document.querySelector(".task .tchk").click();
+    assert(document.querySelector(".sh-b .tfull"));
+    assert.equal(saved().status, "doing");
     steps()[0].click();
     steps()[1].click();
     assert.equal(saved().status, "todo");
@@ -236,8 +233,8 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     await wait(600);
     assert.equal(saved().remind, "");
     assert(!document.querySelector(".sh-b .wheel"));
+    for (const el of [0, 1, 2]) steps()[el].click();
     document.querySelector(".sh-h button").click();
-    document.querySelector(".task .tchk").click();
     assert.equal(saved().status, "done");
   }
   if (k === "personal") {
@@ -445,7 +442,7 @@ assert.equal(tennis().stay, "2026-12-21");
 document.querySelector(monday + " .tchk").click();
 assert.equal(tennis().doneOn, "2026-12-21");
 const deleteControl = (selector) =>
-  document.querySelector(".sh-b .tfoot " + selector).click();
+  document.querySelector(".sh-b .tdel " + selector).click();
 document.querySelector(monday + " .topen").click();
 deleteControl(".delbtn");
 deleteControl(".linkbtn");
@@ -540,6 +537,46 @@ nextWeek.tasks = nextWeek.tasks.filter((task) => task.title !== "Weekly run");
 loadState(removed);
 nextDay(new Date(2026, 11, 28, 10));
 assert.equal(repeats().length, 0);
+// Monthly task: skips the weeks in between and keeps the 31st through a short month.
+const untouched = JSON.stringify(stored());
+const monthly = stored();
+monthly.weeks
+  .find((week) => week.id === "2026-12-28")
+  .tasks.push({
+    ...base,
+    id: "mo",
+    title: "Monthly bill",
+    day: "2026-12-31",
+    from: "2026-12-31",
+    status: "done",
+    doneOn: "2026-12-31",
+    pin: true,
+    every: "month",
+    dom: 31,
+  });
+loadState(monthly);
+const bills = () =>
+  stored()
+    .weeks.flatMap((week) => week.tasks)
+    .filter((task) => task.title === "Monthly bill");
+nextDay(new Date(2027, 0, 5, 9));
+assert.equal(bills().length, 1);
+nextDay(new Date(2027, 0, 26, 9));
+assert.deepEqual(
+  bills().map((task) => [task.day, task.status]),
+  [
+    ["2026-12-31", "done"],
+    ["2027-01-31", "todo"],
+  ],
+);
+const paid = stored();
+for (const task of paid.weeks.flatMap((week) => week.tasks))
+  if (task.title === "Monthly bill") task.status = "done";
+loadState(paid);
+nextDay(new Date(2027, 1, 23, 9));
+assert.equal(bills().at(-1).day, "2027-02-28");
+clock = new Date(2026, 11, 28, 10);
+loadState(JSON.parse(untouched));
 assert(row("Leave open"));
 const newest = stored().weeks.find((week) => week.id === "2026-12-28");
 assert.equal(

@@ -12,7 +12,6 @@ import {
 } from "./stats.js";
 import { fmin, outCats, catName } from "../finance/transactions.js";
 import { ui, PHONE } from "../runtime.js";
-import { plannerUI } from "../store/plannerUI";
 
 import { goalList, gt, goalStat } from "../finance/goals.js";
 import { setBoard } from "../shell/navigation.js";
@@ -20,9 +19,8 @@ import { openLimits } from "../settings/home.js";
 import { dm } from "../shared/dates.js";
 import type { Step, Task } from "../tasks/types";
 import { lang, t } from "../i18n/messages.js";
-import { setStatus } from "../tasks/actions.js";
+import { openTask, pressCheck, stepsRule } from "../tasks/actions.js";
 import { subStats, subsOf } from "../tasks/views.js";
-import { render } from "../shell/render.js";
 
 /* ----- виджеты ----- */
 export function dcard(
@@ -465,13 +463,6 @@ export function wTimeline(S: Stats) {
   );
 }
 const PRIO_ROWS = 6;
-/** Задача открывается прямо здесь, без перехода в другой раздел. */
-function openTask(id: string) {
-  const p = plannerUI();
-  p.open = id;
-  p.confirmDel = null;
-  render();
-}
 /** Что внутри задачи: сколько шагов готово, какой следующий, есть ли файлы и заметка. */
 function TaskPeek({ x }: { x: Task }) {
   const s = subStats(x),
@@ -526,18 +517,27 @@ export function wPriority(S: Stats) {
           {list.map(function (o) {
             const x = o.x,
               done = isDone(o),
-              act = done ? dt("undoAct") : dt("doneAct");
+              act = stepsRule(x)
+                ? t("openSteps")
+                : done
+                  ? dt("undoAct")
+                  : dt("doneAct");
             return (
-              <li key={x.id} className={"dprow" + (done ? " done" : "")}>
+              <li
+                key={x.id}
+                className={
+                  "dprow" +
+                  (done ? " done" : x.status === "doing" ? " doing" : "")
+                }
+              >
                 <button
                   type="button"
                   className="dchk"
                   title={act}
                   aria-label={act + ": " + x.title}
                   aria-pressed={done}
-                  onClick={function () {
-                    setStatus(x.id, done ? "todo" : "done");
-                  }}
+                  data-steps={stepsRule(x) || undefined}
+                  onClick={() => pressCheck(x)}
                 />
                 <button
                   type="button"

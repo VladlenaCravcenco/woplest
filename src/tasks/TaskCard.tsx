@@ -7,11 +7,14 @@ import { lang, t, D } from "../i18n/messages.js";
 import { micBtn, queueNoteSave, assets } from "../runtime.js";
 
 import { render } from "../shell/render.js";
-import { addDays, dm } from "../shared/dates.js";
+import { addDays, dm, dow, today } from "../shared/dates.js";
 
 import {
   commitEdit,
-  setStatus,
+  openTask,
+  pressCheck,
+  setRepeat,
+  stepsRule,
   toggle,
   moveTask,
   deleteTask,
@@ -38,7 +41,7 @@ export function TaskCard({ task: x, week: w }: CardProps) {
     files = (x.files || []).length,
     note = !!(x.notes && x.notes.trim()),
     carried = carriedLabel(x, w),
-    act = done ? t("undoT") : t("doneT");
+    act = stepsRule(x) ? t("openSteps") : done ? t("undoT") : t("doneT");
   return (
     <div
       className={"task tcard s-" + x.status + (x.urgent ? " urgent" : "")}
@@ -70,18 +73,15 @@ export function TaskCard({ task: x, week: w }: CardProps) {
         aria-pressed={done}
         title={act}
         aria-label={act + ": " + x.title}
-        onClick={() => setStatus(x.id, done ? "todo" : "done")}
+        data-steps={stepsRule(x) || undefined}
+        onClick={() => pressCheck(x)}
       />
       <button
         type="button"
         className="topen"
         aria-haspopup="dialog"
         data-fid={"task-" + x.id}
-        onClick={() => {
-          ui.open = x.id;
-          ui.confirmDel = null;
-          render();
-        }}
+        onClick={() => openTask(x.id)}
       >
         <span className="tname">{x.title}</span>
         <span className="tinfo">
@@ -110,8 +110,11 @@ export function TaskCard({ task: x, week: w }: CardProps) {
             </span>
           ) : null}
           {x.pin ? (
-            <span role="img" aria-label={t("pin")}>
-              <Icon name="pin" />
+            <span
+              role="img"
+              aria-label={t(x.every === "month" ? "repM" : "repW")}
+            >
+              <Icon name="repeat" />
             </span>
           ) : null}
           {carried ? <span className="tcar">{"↻ " + carried}</span> : null}
@@ -144,7 +147,10 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
     carried = carriedLabel(x, w),
     steps = subStats(x),
     subs: Step[] = subsOf(x),
-    act = done ? t("undoT") : t("doneT");
+    act = done ? t("undoT") : t("doneT"),
+    locked = stepsRule(x),
+    lead = locked ? t("openSteps") : act,
+    every = x.pin ? x.every || "week" : "";
   /* Enter сохраняет, Esc отменяет только правку, а не закрывает окно */
   const editKeys =
     (save: (v: string) => void, cancel: () => void) =>
@@ -236,19 +242,20 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
       </button>
     </li>
   );
-  const flag = (field: "urgent" | "pin", icon: "flag" | "pin", cls: string) => (
-    <button
-      type="button"
-      className={"tprop " + cls}
-      data-fid={"p-" + field}
-      aria-pressed={!!x[field]}
-      onClick={() => toggle(x.id, field)}
-    >
-      <Icon name={icon} />
-      <span className="tk">{t(field)}</span>
-      <i className="tsw" aria-hidden="true" />
-    </button>
-  );
+  /* кружок с открытыми шагами не закрывает задачу, а показывает, что осталось */
+  const showStep = (root: Element | null) => {
+    const row = root?.querySelector(".srow:not(.done)");
+    row?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      row?.animate?.(
+        [
+          { transform: "none" },
+          { transform: "translateX(6px)" },
+          { transform: "none" },
+        ],
+        { duration: 700, easing: "ease-in-out" },
+      );
+  };
   return (
     <div className={"task tfull s-" + x.status}>
       <div className="thead">
@@ -257,148 +264,162 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
           className="tchk"
           data-fid={"main-" + x.id}
           aria-pressed={done}
-          title={act}
-          aria-label={act + ": " + x.title}
-          onClick={() => setStatus(x.id, done ? "todo" : "done")}
+          title={lead}
+          aria-label={lead + ": " + x.title}
+          data-steps={locked || undefined}
+          onClick={(e) =>
+            locked ? showStep(e.currentTarget.closest(".tfull")) : pressCheck(x)
+          }
         />
         <div className="tmain">
           {title}
           <div className="tline">
-            <span className="tstate">
-              <Icon name={x.status} />
-              {D[L].st[x.status]}
-            </span>
-            {carried ? <span>{"↻ " + carried}</span> : null}
+            <span>{D[L].st[x.status]}</span>
+            {steps.n ? <span>{t("stepCnt", steps.d, steps.n)}</span> : null}
+            {carried ? <span>{carried}</span> : null}
+            <div className="tdel">
+              {sure ? (
+                <button
+                  type="button"
+                  className="linkbtn"
+                  onClick={() => {
+                    ui.confirmDel = null;
+                    render();
+                  }}
+                >
+                  {t("cancel")}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className={sure ? "delbtn sure" : "delbtn"}
+                data-fid={"del-" + x.id}
+                title={t("del")}
+                aria-label={sure ? t("delSure") : t("del")}
+                onClick={() => {
+                  if (sure) return deleteTask(x.id);
+                  ui.confirmDel = x.id;
+                  render();
+                }}
+              >
+                <Icon name="trash" />
+                {sure ? t("delSure") : null}
+              </button>
+            </div>
           </div>
         </div>
       </div>
-      <div className="tcols">
-        <div className="tleft">
-          <section className="tsec">
-            <h3>
-              {t("stepsL")}
-              {steps.n ? <span>{t("stepCnt", steps.d, steps.n)}</span> : null}
-            </h3>
-            {steps.n ? (
-              <div className="pbar" aria-hidden="true">
-                <i style={{ width: (steps.d / steps.n) * 100 + "%" }} />
-              </div>
-            ) : null}
-            <ul className="steps">{subs.map(stepRow)}</ul>
-            <form
-              className="add"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const v = ui.subDrafts[x.id] || "";
-                ui.subDrafts[x.id] = "";
-                ui.focus = "sub-" + x.id;
-                addSub(x.id, v);
-              }}
-            >
-              <input
-                type="text"
-                data-fid={"sub-" + x.id}
-                maxLength={200}
-                placeholder={t("stepPh")}
-                defaultValue={ui.subDrafts[x.id] || ""}
-                aria-label={t("stepPh")}
-                onInput={(e) => {
-                  ui.subDrafts[x.id] = e.currentTarget.value;
-                }}
-              />
-              <DomNode
-                node={micBtn(
-                  "sub-" + x.id,
-                  () => ui.subDrafts[x.id] || "",
-                  (v: string) => {
-                    ui.subDrafts[x.id] = v;
-                  },
-                )}
-              />
-              <button type="submit" title={t("add")} aria-label={t("add")}>
-                <Icon name="plus" />
-              </button>
-            </form>
-          </section>
-          {assets || (x.files || []).length ? (
-            <section className="tsec">
-              <h3>
-                {t("filesL")}
-                {(x.files || []).length ? (
-                  <span>{(x.files || []).length}</span>
-                ) : null}
-              </h3>
-              <DomNode node={filesEl("task", x)} />
-            </section>
-          ) : null}
-          <section className="tsec">
-            <h3>{t("notesL")}</h3>
-            <textarea
-              className="notes"
-              data-fid={"note-" + x.id}
-              maxLength={2000}
-              defaultValue={x.notes || ""}
-              placeholder={t("notesPh")}
-              aria-label={t("notesL")}
-              onInput={(e) => {
-                x.notes = e.currentTarget.value;
-                queueNoteSave();
-              }}
-            />
-          </section>
-        </div>
-        <div className="tprops">
-          <label className="tprop">
-            <Icon name="cal" />
-            <span className="tk">{t("dayL")}</span>
-            <select
-              value={x.day}
-              data-fid={"day-" + x.id}
-              aria-label={t("dayA")}
-              onChange={(e) => moveTask(x.id, e.currentTarget.value)}
-            >
-              {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-                const d = addDays(w.id, i);
-                return (
-                  <option value={d} key={d}>
-                    {D[L].days[i] + ", " + dm(d, L)}
-                  </option>
-                );
-              })}
-            </select>
-          </label>
-          <Reminder task={x} />
-          {flag("urgent", "flag", "urg")}
-          {flag("pin", "pin", "rep")}
-        </div>
-      </div>
-      <div className="tfoot">
-        <span className="small">{t("saveSelf")}</span>
-        {sure ? (
-          <button
-            type="button"
-            className="linkbtn"
-            onClick={() => {
-              ui.confirmDel = null;
-              render();
-            }}
-          >
-            {t("cancel")}
-          </button>
+      <section className="tsec" aria-label={t("stepsL")}>
+        {steps.n ? (
+          <div className="pbar" aria-hidden="true">
+            <i style={{ width: (steps.d / steps.n) * 100 + "%" }} />
+          </div>
         ) : null}
-        <button
-          type="button"
-          className={sure ? "delbtn sure" : "delbtn"}
-          data-fid={"del-" + x.id}
-          onClick={() => {
-            if (sure) return deleteTask(x.id);
-            ui.confirmDel = x.id;
-            render();
+        <ul className="steps">{subs.map(stepRow)}</ul>
+        <form
+          className="add"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const v = ui.subDrafts[x.id] || "";
+            ui.subDrafts[x.id] = "";
+            ui.focus = "sub-" + x.id;
+            addSub(x.id, v);
           }}
         >
-          <Icon name="trash" />
-          {sure ? t("delSure") : t("del")}
+          <button type="submit" title={t("add")} aria-label={t("add")}>
+            <Icon name="plus" />
+          </button>
+          <input
+            type="text"
+            data-fid={"sub-" + x.id}
+            maxLength={200}
+            placeholder={t("stepPh")}
+            defaultValue={ui.subDrafts[x.id] || ""}
+            aria-label={t("stepPh")}
+            onInput={(e) => {
+              ui.subDrafts[x.id] = e.currentTarget.value;
+            }}
+          />
+          <DomNode
+            node={micBtn(
+              "sub-" + x.id,
+              () => ui.subDrafts[x.id] || "",
+              (v: string) => {
+                ui.subDrafts[x.id] = v;
+              },
+            )}
+          />
+        </form>
+      </section>
+      {assets || (x.files || []).length ? (
+        <section className="tsec" aria-label={t("filesL")}>
+          <DomNode node={filesEl("task", x)} />
+        </section>
+      ) : null}
+      <textarea
+        className="notes"
+        data-fid={"note-" + x.id}
+        maxLength={2000}
+        defaultValue={x.notes || ""}
+        placeholder={t("notesPh")}
+        aria-label={t("notesL")}
+        onInput={(e) => {
+          x.notes = e.currentTarget.value;
+          queueNoteSave();
+        }}
+      />
+      {/* настройки задачи: одна тихая строка внизу */}
+      <div className="tbar">
+        <label className="tprop">
+          <Icon name="cal" />
+          <span>
+            {x.day === today()
+              ? t("todayL")
+              : D[L].days[dow(x.day)] + ", " + dm(x.day, L)}
+          </span>
+          <select
+            value={x.day}
+            data-fid={"day-" + x.id}
+            aria-label={t("dayA")}
+            onChange={(e) => moveTask(x.id, e.currentTarget.value)}
+          >
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+              const d = addDays(w.id, i);
+              return (
+                <option value={d} key={d}>
+                  {D[L].days[i] + ", " + dm(d, L)}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+        <Reminder task={x} />
+        <button
+          type="button"
+          className="tprop urg"
+          data-fid="p-urgent"
+          aria-pressed={!!x.urgent}
+          onClick={() => toggle(x.id, "urgent")}
+        >
+          <Icon name="flag" />
+          <span>{t("urgent")}</span>
         </button>
+        <label className={"tprop rep" + (every ? " set" : "")}>
+          <Icon name="repeat" />
+          <span>
+            {t(every ? (every === "month" ? "repM" : "repW") : "repL")}
+          </span>
+          <select
+            value={every}
+            data-fid={"every-" + x.id}
+            aria-label={t("repL")}
+            onChange={(e) => setRepeat(x.id, e.currentTarget.value)}
+          >
+            <option value="">{t("repNo")}</option>
+            <option value="week">{t("repW")}</option>
+            <option value="month">{t("repM")}</option>
+          </select>
+        </label>
       </div>
     </div>
   );

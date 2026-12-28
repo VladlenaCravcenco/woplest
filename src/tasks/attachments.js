@@ -214,7 +214,7 @@ export function filesEl(kind, o) {
           ),
           h(
             "span",
-            { class: "small" },
+            { class: "small" + (files.length ? "" : " hint") },
             files.length && assets.local
               ? t("attLocal")
               : t(matchMedia("(hover: hover)").matches ? "attDrop" : "attNone"),

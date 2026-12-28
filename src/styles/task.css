@@ -1,35 +1,47 @@
-/* Окно задачи: слева содержимое, справа свойства. На телефоне свойства идут сеткой под названием. */
+/* Окно задачи: сначала содержимое, настройки одной тихой строкой внизу. */
 .sh-task {
   --tone-grad: linear-gradient(110deg, #2f5cb8, #4573d2);
-  width: min(820px, 100%);
+  width: min(600px, 100%);
 }
+/* шапки нет, крестик висит в углу */
 #app .sh-task .sh-h {
-  padding: 16px 20px 4px 28px;
+  z-index: 3;
+  height: 0;
+  padding: 0 12px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  background: none;
 }
 #app .sh-task .sh-h h2 {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink-3);
-}
-#app .sh-task .sh-b {
-  padding: 0 28px 24px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 #app .sh-task .sh-h .ib {
+  flex: none;
   width: 44px;
   height: 44px;
+  margin-top: 12px;
+  border-radius: 22px;
+  background: var(--surface);
+}
+#app .sh-task .sh-b {
+  padding: 24px 28px 0;
 }
 #app .sh-task .linkbtn {
   min-height: 44px;
 }
 #app .sh .tfull {
   align-items: stretch;
-  gap: 24px;
+  gap: 20px;
 }
 .thead {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin-left: -10px;
+  gap: 4px;
+  margin: -12px 40px 0 -11px;
 }
 .tmain {
   flex: 1;
@@ -38,14 +50,14 @@
 #app .tfull :is(.ttitle, .thead .tinput) {
   width: 100%;
   min-height: 44px;
-  padding: 4px 8px;
+  padding: 6px 8px;
   border: 0;
   border-radius: 12px;
   color: var(--ink);
   background: none;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.35;
   letter-spacing: -0.02em;
   text-align: left;
   overflow-wrap: anywhere;
@@ -56,11 +68,16 @@
   background: var(--surface-2);
 }
 .ttitle svg {
-  width: 15px;
-  height: 15px;
-  margin-left: 10px;
+  width: 14px;
+  height: 14px;
+  margin-left: 8px;
   color: var(--ink-3);
   vertical-align: baseline;
+}
+@media (hover: hover) {
+  .ttitle:not(:hover, :focus-visible) svg {
+    opacity: 0;
+  }
 }
 .s-done .ttitle {
   color: var(--ink-3);
@@ -69,69 +86,29 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
-  padding: 4px 8px 0;
+  min-height: 32px;
+  padding: 0 8px;
   font-size: 13px;
   color: var(--ink-3);
 }
-.tstate {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px 0 9px;
-  border-radius: 14px;
-  color: var(--ink-2);
-  background: var(--surface-2);
+.tline span + span:before {
+  content: "·";
+  margin: 0 6px;
 }
-.tstate svg {
-  width: 14px;
-  height: 14px;
-}
-.s-doing .tstate {
-  color: #fff;
-  background: var(--tone-grad);
-}
-.s-done .tstate {
-  color: var(--surface);
-  background: var(--ink);
-}
-.tcols {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 264px;
-  align-items: start;
-  gap: 24px 32px;
-}
-.tleft {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
+.tsec {
   min-width: 0;
 }
-.tsec h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 10px;
-  font-size: 16px;
-  font-weight: 500;
-}
-.tsec h3 span {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--ink-3);
-}
 #app .tsec .pbar {
-  height: 6px;
-  margin-bottom: 8px;
-  border-radius: 3px;
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: 2px;
   overflow: hidden;
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 #app .tsec .pbar i {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--tone-grad);
 }
 
@@ -218,34 +195,38 @@
     opacity: 1;
   }
 }
+/* новый шаг продолжает список: плюс стоит там, где у шагов отметка */
 #app .tfull .add {
   position: relative;
   display: flex;
-  gap: 6px;
-  margin-top: 6px;
+  gap: 0;
+  margin: 0 0 0 -11px;
 }
 #app .tfull .add input {
   flex: 1;
   min-width: 0;
-  height: 48px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 16px;
-  background: var(--surface-2);
+  border-radius: 12px;
+  background: none;
   font-size: 15px;
+}
+#app .tfull .add input:focus {
+  outline: 0;
+  background: var(--surface-2);
 }
 #app .tfull .add button {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border: 0;
-  border-radius: 16px;
-  color: var(--ink);
-  background: var(--surface-2);
+  border-radius: 12px;
+  color: var(--ink-3);
+  background: none;
 }
 #app .tfull .add button[type="submit"]:hover {
-  color: var(--surface);
-  background: var(--ink);
+  color: var(--ink);
 }
 
 /* файлы */
@@ -297,137 +278,177 @@
 #app .fchip .delbtn {
   height: 44px;
 }
-.fadd {
+.files .fadd {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  padding: 8px 14px 8px 8px;
-  border: 1.5px dashed color-mix(in srgb, var(--ink) 18%, transparent);
-  border-radius: 18px;
+  gap: 4px 12px;
+  border: 1.5px dashed transparent;
+  border-radius: 14px;
 }
 #app .fadd .btn {
   flex: none;
   min-height: 44px;
 }
+/* в окне задачи это такая же тихая строка, как «Новый шаг» */
+#app .tfull .fadd {
+  margin-left: -2px;
+}
+#app .tfull .fadd .btn {
+  gap: 19px;
+  padding: 0 8px 0 5px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink-3);
+  background: none;
+  font-size: 15px;
+  font-weight: 400;
+}
+#app .tfull .fadd .btn:hover {
+  color: var(--ink);
+}
+.tfull .fadd .small:not(.hint) {
+  flex: 0 0 100%;
+  padding-left: 35px;
+}
+.tfull .fadd .hint {
+  display: none;
+}
+.files.over .hint {
+  display: inline;
+}
 #app .tfull .notes {
-  min-height: 112px;
+  min-height: 76px;
   padding: 12px 14px;
   border: 0;
   border-radius: 16px;
   background: var(--surface-2);
   font-size: 15px;
   line-height: 1.5;
+  field-sizing: content;
+  max-height: 260px;
 }
 
-/* свойства */
-.tprops {
-  display: grid;
-  gap: 8px;
+/* настройки задачи */
+.tbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -28px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
 }
 #app .tprop {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 52px;
+  gap: 6px;
+  width: auto;
+  height: 44px;
   margin: 0;
-  padding: 0 14px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 16px;
-  color: var(--ink);
-  background: var(--surface-2);
-  font-size: 14px;
-  text-align: left;
+  border-radius: 14px;
+  color: var(--ink-3);
+  background: none;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  #app .tprop:hover {
+    background: var(--surface-2);
+  }
 }
 .tprop > svg {
   flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--ink-3);
+  width: 15px;
+  height: 15px;
 }
-.tprop[aria-pressed="true"] > svg {
+/* заданное темнее, чем пустое */
+#app .tprop:is(.set, .open, :first-child, [aria-pressed="true"]) {
   color: var(--ink);
-  fill: currentColor;
 }
 .tprop.urg[aria-pressed="true"] > svg {
   color: var(--danger);
+  fill: currentColor;
 }
-.tk {
-  flex: 1;
-  min-width: 0;
+#app .tprop select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tprop:has(select:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 .trem .tv {
   padding: 0;
   border: 0;
-  color: var(--ink-2);
+  color: inherit;
   background: none;
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
-/* нажимается вся строка */
+/* нажимается вся плашка */
 .trem .tv:before {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 16px;
+  border-radius: 14px;
 }
-.trem.open .tv {
-  font-weight: 600;
-  color: var(--ink);
+#app .trem.open {
+  background: var(--surface-2);
 }
 #app .tprop .tclr {
   position: relative;
   flex: none;
-  width: 44px;
+  width: 32px;
   height: 44px;
-  margin: 0 -14px 0 -10px;
+  margin: 0 -10px 0 -4px;
   border: 0;
   color: var(--ink-3);
   background: none;
 }
 .tclr svg {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
-#app .tprop select {
-  width: auto;
-  min-width: 0;
-  max-width: 150px;
-  height: 44px;
-  padding: 0;
+.tdel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* корзина стоит под крестиком окна */
+  margin: -6px -48px -6px auto;
+}
+.tdel:has(.sure) {
+  margin-block: 4px 0;
+}
+#app .tdel .delbtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 0;
-  background: none;
-  color: var(--ink-2);
-  font-size: 14px;
-  text-align: right;
+  border-radius: 14px;
 }
-.tsw {
-  position: relative;
-  flex: none;
-  width: 40px;
-  height: 24px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ink) 22%, transparent);
-}
-.tsw:after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-}
-.tprop[aria-pressed="true"] .tsw {
-  background: var(--tone-grad);
-}
-.tprop[aria-pressed="true"] .tsw:after {
-  left: 19px;
+#app .tdel .delbtn:not(.sure, :hover) {
+  color: var(--ink-3);
 }
 /* часы и минуты: выбранная строка посередине */
 .wheels {
+  order: -1;
+  flex: 0 0 100%;
   display: grid;
   overflow: hidden;
   border-radius: 16px;
@@ -441,15 +462,15 @@
   justify-content: center;
   gap: 4px;
   min-height: 0;
-  height: 200px;
-  font-size: 22px;
+  height: 120px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
 }
 .wheels > div:before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 80px 12px;
+  inset: 40px 12px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
@@ -458,8 +479,8 @@
 }
 .wheel {
   width: 84px;
-  height: 200px;
-  padding: 80px 0;
+  height: 120px;
+  padding: 40px 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
@@ -467,7 +488,7 @@
   touch-action: pan-y;
   border-radius: 12px;
   cursor: pointer;
-  mask-image: linear-gradient(transparent, #000 45%, #000 55%, transparent);
+  mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
 }
 .wheel::-webkit-scrollbar {
   display: none;
@@ -506,19 +527,10 @@
     opacity: 1;
   }
 }
-.tfoot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.tfoot .small {
-  flex: 1;
-}
-#app .tfoot .delbtn {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 22px;
+/* начатая задача: кружок заполнен наполовину */
+.dash .dprow.doing .dchk:before {
+  border-color: var(--ink);
+  background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
 }
 
 /* задачу можно открыть: стрелка, краткое содержимое и мягкое нажатие */
@@ -668,55 +680,30 @@
 }
 
 @media (max-width: 767px) {
-  #app .sh-task .sh-h {
-    padding: 14px 12px 2px 20px;
+  #app .sh-task {
+    padding-bottom: 0;
   }
   #app .sh-task .sh-b {
-    padding: 0 20px 20px;
+    padding: 24px 20px 0;
   }
   #app .tfull :is(.ttitle, .thead .tinput) {
-    font-size: 21px;
+    font-size: 20px;
   }
-  .tcols {
-    grid-template-columns: minmax(0, 1fr);
+  .tbar {
+    gap: 0;
+    margin: 0 -20px;
+    padding: 6px 10px calc(6px + var(--sab));
   }
-  .tprops {
-    order: -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  #app .tprop {
+    padding: 0 8px;
   }
-  /* день и напоминание: подпись над значением, нажимается вся плитка */
-  #app .tprop:not(.urg, .rep) {
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 0 8px;
-    height: 64px;
-    padding: 10px 14px 0;
+  /* флажок понятен и без подписи */
+  .tprop.urg span {
+    display: none;
   }
-  .tprop:not(.urg, .rep) .tk {
-    flex: 1 1 60%;
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--ink-3);
-  }
-  .tprop .tv {
-    flex: 0 0 100%;
-    text-align: left;
-    font-size: 15px;
-    line-height: 24px;
-    color: var(--ink);
-  }
-  #app .tprop select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    padding: 30px 12px 10px 10px;
-    border-radius: 16px;
-    color: var(--ink);
-    font-size: 15px;
-    line-height: 24px;
-    text-align: left;
+  #app .tprop.urg {
+    justify-content: center;
+    min-width: 44px;
   }
   /* метки под названием, стрелка справа посередине */
   .dash .dprow .drow {
@@ -732,19 +719,5 @@
   }
   .dprow .dopen {
     grid-area: 1 / 2 / span 2;
-  }
-  #app .tprop .tclr {
-    position: absolute;
-    top: 20px;
-    right: 0;
-    margin: 0;
-  }
-  .wheels {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 359px) {
-  #app .tprop:is(.urg, .rep) {
-    grid-column: 1 / -1;
   }
 }
