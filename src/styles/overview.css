@@ -147,10 +147,7 @@
 }
 #app .dash .h-one,
 #app .dash button.h-one.go:hover {
-  background:
-    radial-gradient(ellipse 90% 110% at 100% 0, #6a63d2, transparent 75%),
-    radial-gradient(ellipse 100% 110% at 0 110%, #151837, transparent 80%),
-    #3f55ae;
+  background: var(--hero-grad);
 }
 #app .dash .h-two,
 #app .dash button.h-two.go:hover {

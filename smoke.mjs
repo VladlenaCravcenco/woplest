@@ -149,16 +149,20 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
       JSON.parse(localStorage.getItem("weekplanner.v1.test")).weeks.flatMap(
         (w) => w.tasks,
       )[0];
-    document.querySelector(".ttitle").click();
+    document.querySelector(".task .topen").click();
+    document.querySelector(".sh-b .ttitle").click();
     const edit = document.querySelector(".tinput");
     edit.value = "Edited task";
     edit.dispatchEvent(
       new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
     );
     assert.equal(saved().title, "Edited task");
-    document.querySelector(".task .ib.urg").click();
+    document.querySelector(".sh-h button").click();
+    document.querySelector(".task .tflag").click();
     assert(saved().urgent);
-    document.querySelector(".task .bell").click();
+    document.querySelector(".task .topen").click();
+    document.querySelector(".sh-b .st.doing").click();
+    assert.equal(saved().status, "doing");
     const step = document.querySelector(".sh-b .steps form input");
     step.value = "First step";
     step.dispatchEvent(new Event("input", { bubbles: true }));
@@ -167,7 +171,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     document.querySelector(".sh-b .chip").click();
     assert.equal(saved().remind, "09:00");
     document.querySelector(".sh-h button").click();
-    document.querySelector(".task .st.done").click();
+    document.querySelector(".task .tchk").click();
     assert.equal(saved().status, "done");
   }
   if (k === "personal") {
@@ -312,10 +316,10 @@ assert.equal(
 document.querySelector(".weeknav button:last-child").click();
 document.querySelector(".strip .sday:first-child").click();
 let scheduledPayment = Array.from(document.querySelectorAll(".task")).find(
-  (task) => task.querySelector(".ttitle").textContent.includes("Alex"),
+  (task) => task.querySelector(".tname").textContent.includes("Alex"),
 );
 assert(scheduledPayment);
-scheduledPayment.querySelector(".st.done").click();
+scheduledPayment.querySelector(".tchk").click();
 assert(quickState().pp.find((item) => item.id === payment.id).done);
 assert(!document.querySelector(".morebtn"));
 assert(document.querySelector(".top .actions"));
@@ -333,11 +337,14 @@ document.querySelector('[data-b="personal"]').click();
 assert(document.querySelector('.daypanel [data-fid="ev-title"]'));
 document.querySelector('[data-b="work"]').click();
 assert.equal(document.querySelectorAll(".grid.cols .day").length, 7);
+assert.equal(document.querySelectorAll(".grid.cols .day.wide").length, 1);
+document.querySelector(".day.slim .dpick").click();
+assert(document.querySelector(".day:first-child.wide"));
 assert.equal(document.querySelectorAll(".nav .btab span").length, 5);
 assert.equal(document.querySelectorAll("#sync").length, 1);
 assert(document.querySelector(".topbar .crumbs .here").textContent);
 assert.equal(document.querySelector(".acchip small").textContent, "Pro");
-assert.equal(document.querySelector(".ttitle").textContent, "Edited task");
+assert.equal(document.querySelector(".tname").textContent, "Edited task");
 const monday = ".grid.cols .day:first-child";
 const mondayInput = document.querySelector(monday + " form.add input");
 mondayInput.value = "Monday tennis";
@@ -345,7 +352,7 @@ mondayInput.dispatchEvent(new Event("input", { bubbles: true }));
 mondayInput.form.requestSubmit();
 document.dispatchEvent(new Event("visibilitychange"));
 assert.equal(
-  document.querySelector(monday + " .ttitle")?.textContent,
+  document.querySelector(monday + " .tname")?.textContent,
   "Monday tennis",
 );
 const tennis = () =>
@@ -354,17 +361,18 @@ const tennis = () =>
     .find((task) => task.title === "Monday tennis");
 assert.equal(tennis().day, "2026-12-21");
 assert.equal(tennis().stay, "2026-12-21");
-document.querySelector(monday + " .st.done").click();
+document.querySelector(monday + " .tchk").click();
 assert.equal(tennis().doneOn, "2026-12-21");
 const deleteControl = (selector) =>
-  document.querySelector(monday + " .task-delete " + selector).click();
-deleteControl(".ib");
+  document.querySelector(".sh-b .task-delete " + selector).click();
+document.querySelector(monday + " .topen").click();
+deleteControl(".delbtn");
 deleteControl(".linkbtn");
 assert(tennis());
-deleteControl(".ib");
+deleteControl(".delbtn");
 deleteControl(".sure");
 assert.equal(tennis(), undefined);
-assert.equal(document.querySelector(".ttitle").textContent, "Edited task");
+assert.equal(document.querySelector(".tname").textContent, "Edited task");
 // Priority list: a finished task stays until midnight, an open one moves to the next day and week.
 for (const title of ["Close today", "Leave open"]) {
   const field = document.querySelector(monday + " form.add input");

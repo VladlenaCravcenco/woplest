@@ -1,0 +1,502 @@
+/* Рабочий: одна цветная плашка с итогом недели, дни белые, у задачи на виду только главное. */
+#app .weeknav h1 {
+  font-size: clamp(22px, 2.6vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+#app .weeknav .badge {
+  color: var(--ink-2);
+  background: var(--surface);
+}
+
+/* итог недели */
+#app .summary {
+  gap: 14px 32px;
+  padding: 18px 24px;
+  border: 0;
+  border-radius: 28px;
+  color: #fff;
+  background: var(--hero-grad);
+  box-shadow: none;
+}
+#app .stats {
+  align-items: baseline;
+  gap: 8px 24px;
+}
+#app .stat,
+#app .stat.urg,
+#app .stat b {
+  color: inherit;
+}
+#app .stat b {
+  font-size: 18px;
+  font-weight: 500;
+}
+#app .stat.main b {
+  font-size: 34px;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.stat.urg svg {
+  align-self: center;
+  width: 14px;
+  height: 14px;
+}
+#app .summary .bar {
+  height: 6px;
+  background: #ffffff40;
+}
+.summary .bar .b-done {
+  background: #fff;
+}
+.summary .bar .b-doing {
+  background: #ffffff8c;
+}
+
+/* дни */
+#app .day,
+#app .day.today {
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: none;
+}
+#app .day.slim {
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+#app .day.dropok {
+  outline: 2px dashed var(--ink-2);
+  outline-offset: -2px;
+  background: var(--surface);
+}
+#app .dhead {
+  padding: 16px 18px 12px;
+  border-radius: 24px;
+}
+#app .dname {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  flex: none;
+}
+#app .day .dsum {
+  flex-basis: auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#app .day .dnum {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 15px;
+  font-size: 14px;
+  color: var(--ink-2);
+  background: var(--surface-2);
+}
+#app .day.today .dnum {
+  color: #fff;
+  background: var(--brand-grad);
+}
+#app .dbody {
+  gap: 10px;
+  padding: 0 12px 14px;
+}
+#app .day .list {
+  gap: 6px;
+}
+#app .day .empty {
+  padding: 4px 8px;
+}
+#app .day .add {
+  position: relative;
+  max-width: none;
+}
+#app .day .add input {
+  width: 100%;
+  height: 44px;
+  padding: 0 46px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: transparent;
+}
+#app .day .add input:focus-visible {
+  border-color: var(--ink);
+  outline: 0;
+}
+#app .day .add button[type="submit"] {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface-2);
+}
+#app .day .add button[type="submit"]:hover {
+  color: var(--surface);
+  background: var(--ink);
+}
+
+/* задача в списке */
+#app .day .tcard {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+  box-shadow: none;
+}
+#app .day .tcard:hover {
+  background: var(--surface-2);
+}
+/* видимый круг 22, зона нажатия 44 */
+.tchk {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tchk:before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border: 2px solid var(--ink-3);
+  border-radius: 50%;
+}
+.tchk:hover:before {
+  border-color: var(--ink);
+}
+.s-doing .tchk:before {
+  border-color: var(--ink);
+  background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+}
+.s-done .tchk:before {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.s-done .tchk:after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 15.5px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--surface);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.topen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 8px 11px 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink);
+  background: none;
+  text-align: left;
+}
+.tname {
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.s-done .tname {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.tinfo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.tinfo:empty {
+  display: none;
+}
+.tinfo span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tinfo svg {
+  width: 13px;
+  height: 13px;
+}
+.tflag {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+}
+.tflag:hover {
+  color: var(--danger);
+}
+.tflag[aria-pressed="true"] {
+  color: var(--danger);
+}
+.tflag[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+/* мышью флажок появляется при наведении, на сенсоре виден всегда */
+@media (hover: hover) {
+  .tflag[aria-pressed="false"] {
+    opacity: 0;
+  }
+  .tcard:hover .tflag,
+  .tflag:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* узкие колонки недели */
+#app .grid.cols {
+  gap: 8px;
+}
+#app .grid.cols .day {
+  min-height: 420px;
+}
+#app .grid.cols .dhead {
+  flex-wrap: nowrap;
+  padding: 14px 14px 10px;
+}
+#app .day.slim .dhead {
+  position: relative;
+  justify-content: space-between;
+}
+.dpick {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.dpick:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+}
+.day.slim .dhead:hover .dname {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#app .grid.cols .day.slim .dbody {
+  padding: 0 6px 10px;
+}
+#app .grid.cols .day.slim .add input {
+  padding: 0 10px;
+  font-size: 14px;
+}
+.day.slim .add button[type="submit"] {
+  opacity: 0;
+  pointer-events: none;
+}
+#app .day.slim .add:focus-within input {
+  padding-right: 42px;
+}
+.day.slim .add:focus-within button[type="submit"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+#app .day.slim .empty,
+.day.slim .tcar {
+  display: none;
+}
+/* круг и флажок сверху, название во всю ширину: слова не рвутся */
+#app .grid.cols .day.slim .tcard {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: var(--surface);
+}
+#app .grid.cols .day.slim .tcard:hover {
+  background: color-mix(in srgb, var(--surface) 60%, var(--surface-2));
+}
+.day.slim .tchk,
+.day.slim .tflag {
+  width: 40px;
+  height: 38px;
+}
+.day.slim .tchk:before {
+  inset: 9px 10px 9px 9px;
+}
+.day.slim .tchk:after {
+  left: 16px;
+  top: 13px;
+}
+#app .day.slim .topen {
+  order: 1;
+  flex: 1 1 100%;
+  min-height: 0;
+  padding: 0 10px 10px;
+}
+.day.slim .tname {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-size: 14px;
+  hyphens: auto;
+}
+
+/* выбор дня на телефоне */
+#app .strip {
+  gap: 2px;
+  padding: 6px;
+  border-radius: 24px;
+  box-shadow: none;
+}
+#app .sday {
+  min-height: 60px;
+  border-radius: 18px;
+}
+#app .sday b {
+  font-weight: 500;
+}
+#app .sday.today b {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+#app .sday.on {
+  background: var(--brand-grad);
+}
+#app .sday.on :is(b, .sc, .sd) {
+  color: #fff;
+  background: none;
+}
+
+/* шторка задачи */
+#app .tfull {
+  gap: 16px;
+}
+#app .tfull .ttitle {
+  min-height: 44px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+#app .tfull .right {
+  margin: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tst {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--surface-2);
+}
+#app .tst .st,
+.tgl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--ink-2);
+  background: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#app .tst .st[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 3px #0a192826;
+}
+#app .tst .st svg,
+.tgl svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.tgl {
+  border-radius: 22px;
+  background: var(--surface-2);
+}
+.tgl[aria-pressed="true"] {
+  color: var(--surface);
+  background: var(--ink);
+}
+.tgl.urg[aria-pressed="true"] {
+  color: #fff;
+  background: #b3261e;
+}
+.tgl[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+@media (max-width: 767px) {
+  #app .weeknav h1 {
+    font-size: clamp(18px, 5.8vw, 24px);
+    white-space: nowrap;
+  }
+  .tflag {
+    width: 44px;
+  }
+  #app .day .add button[type="submit"] {
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    background: none;
+  }
+  #app .summary {
+    padding: 16px 18px;
+    border-radius: 24px;
+  }
+  #app .dhead {
+    padding: 14px 16px 10px;
+  }
+  .tname {
+    font-size: 16px;
+  }
+  #app .tst .st {
+    gap: 6px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 374px) {
+  #app .tst .st svg {
+    display: none;
+  }
+}
+/* рядом с длинным названием дня места хватает только на срочные */
+@media (max-width: 374px), (min-width: 1100px) and (max-width: 1379px) {
+  .grid.cols .dsum span:not(.urgc),
+  .strip + .day .dsum span:not(.urgc) {
+    display: none;
+  }
+}

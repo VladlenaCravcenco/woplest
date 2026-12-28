@@ -920,6 +920,8 @@ export function tick() {
   var td = today(),
     dayChanged = td !== lastDay;
   lastDay = td;
+  if (dayChanged)
+    ui.wDay = null; /* открыть новый сегодняшний день, а не вчерашний */
   var ch = normalize();
   if (ch) save();
   if (!CL.on) settleWeek();

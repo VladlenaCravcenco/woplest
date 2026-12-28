@@ -57,6 +57,12 @@ export var D = {
     },
     st: { todo: "Не начат", doing: "В процессе", done: "Готово" },
     urgent: "Срочно",
+    doneT: "Отметить выполненной",
+    undoT: "Вернуть в работу",
+    statusL: "Состояние",
+    weekOf: function (a, b) {
+      return a + " из " + b;
+    },
     urgentOn: "Отметить как срочную",
     urgentOff: "Снять срочность",
     pin: "Каждую неделю",
@@ -598,6 +604,12 @@ export var D = {
     },
     st: { todo: "Not started", doing: "In progress", done: "Done" },
     urgent: "Urgent",
+    doneT: "Mark as done",
+    undoT: "Mark as not done",
+    statusL: "Status",
+    weekOf: function (a, b) {
+      return a + " of " + b;
+    },
     urgentOn: "Mark as urgent",
     urgentOff: "Remove urgent mark",
     pin: "Weekly",

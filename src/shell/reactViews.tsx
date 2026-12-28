@@ -2,7 +2,7 @@ import { DashboardSettings } from "../dashboard/DashboardSettings";
 import { WeekHeader } from "../tasks/WeekHeader";
 import { EventFields } from "../calendar/EventFields";
 import { Planner } from "../tasks/Planner";
-import { TaskCard } from "../tasks/TaskCard";
+import { TaskDetails } from "../tasks/TaskCard";
 import type { Week } from "../tasks/types";
 import { findTask } from "../tasks/actions.js";
 import { plannerUI } from "../store/plannerUI";
@@ -79,7 +79,7 @@ export function navigationNodes(
         {taskHost &&
           detail &&
           createPortal(
-            <TaskCard task={detail.t} week={detail.w} full />,
+            <TaskDetails task={detail.t} week={detail.w} />,
             taskHost,
           )}
         {phone &&

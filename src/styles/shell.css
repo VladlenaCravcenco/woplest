@@ -11,6 +11,10 @@
   --shell-ink: #f4f5f7;
   --shell-ink-2: #a9b0ba;
   --logo-ink: #0a1928;
+  --hero-grad:
+    radial-gradient(ellipse 90% 110% at 100% 0, #6a63d2, transparent 75%),
+    radial-gradient(ellipse 100% 110% at 0 110%, #151837, transparent 80%),
+    #3f55ae;
   --brand-grad: linear-gradient(110deg, #4660b6, #6a58bd);
 }
 :root[data-theme="dark"] {

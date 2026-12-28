@@ -21,10 +21,13 @@ export function Day({
   week: w,
   index: i,
   fixed = false,
+  column = "",
 }: {
   week: Week;
   index: number;
   fixed?: boolean;
+  /** колонка недели: выбранный день шире остальных */
+  column?: "" | "wide" | "slim";
 }) {
   const ui = plannerUI();
   var L: keyof typeof D = lang(),
@@ -61,7 +64,8 @@ export function Day({
             </span>
           ) : null,
           <span key="open">{cnt.length - nd + " " + t("dOpen")}</span>,
-          <span key="done">{nd + " " + t("dDone")}</span>,
+          /* в открытом дне выполненные и так видны в списке */
+          fixed ? null : <span key="done">{nd + " " + t("dDone")}</span>,
         ]
       ) : fixed ? null : (
         <span>{t("empty")}</span>
@@ -70,9 +74,27 @@ export function Day({
   );
   var head = fixed ? (
     <div className="dhead">
-      <h2 className="dname">{PHONE.matches ? D[L].full[i] : D[L].days[i]}</h2>
+      <h2 className="dname">
+        {column === "slim" ? (
+          <button
+            type="button"
+            className="dpick"
+            data-fid={"col-" + date}
+            aria-label={fullDay(date, L)}
+            onClick={() => {
+              ui.wDay = date;
+              ui.focus = "add-" + date;
+              render();
+            }}
+          >
+            {D[L].days[i]}
+          </button>
+        ) : (
+          D[L].full[i]
+        )}
+      </h2>
       <span className="dnum">{parse(date).getDate()}</span>
-      {sum}
+      {column === "slim" ? null : sum}
     </div>
   ) : (
     <button
@@ -98,7 +120,7 @@ export function Day({
       <input
         type="text"
         placeholder={
-          fixed && WIDE.matches ? (L === "en" ? "Task" : "Задача") : t("ph")
+          column === "slim" ? (L === "en" ? "Task" : "Задача") : t("ph")
         }
         data-fid={"add-" + date}
         maxLength={200}
@@ -158,6 +180,7 @@ export function Day({
         "day" +
         (isToday ? " today" : "") +
         (open ? " open" : "") +
+        (column ? " " + column : "") +
         (date < td && inWeek(w, td) ? " past" : "")
       }
       onDragOver={function (e) {
@@ -225,9 +248,9 @@ export function dayStrip(w: Week) {
 }
 export function Planner({ week: w }: { week: Week }) {
   const ui = plannerUI();
+  if ((PHONE.matches || WIDE.matches) && (!ui.wDay || !inWeek(w, ui.wDay)))
+    ui.wDay = inWeek(w, today()) ? today() : w.id;
   if (PHONE.matches) {
-    if (!ui.wDay || !inWeek(w, ui.wDay))
-      ui.wDay = inWeek(w, today()) ? today() : w.id;
     return (
       <>
         {dayStrip(w)}
@@ -240,9 +263,29 @@ export function Planner({ week: w }: { week: Week }) {
   if (WIDE.matches)
     return [
       summary(w),
-      <div key="grid" className="grid cols">
+      <div
+        key="grid"
+        className="grid cols"
+        style={{
+          gridTemplateColumns: all
+            .map((i) =>
+              addDays(w.id, i) === ui.wDay
+                ? "minmax(0, 2.1fr)"
+                : "minmax(0, 1fr)",
+            )
+            .join(" "),
+        }}
+      >
         {all.map(function (i) {
-          return <Day key={i} week={w} index={i} fixed />;
+          return (
+            <Day
+              key={i}
+              week={w}
+              index={i}
+              fixed
+              column={addDays(w.id, i) === ui.wDay ? "wide" : "slim"}
+            />
+          );
         })}
       </div>,
     ];
@@ -305,20 +348,19 @@ export function summary(w0: Week) {
   return (
     <div key="summary" className="summary">
       <div className="stats">
-        <div className="stat">
-          <b>{g.done.length}</b>
+        <div className="stat main">
+          <b>{t("weekOf", g.done.length, n)}</b>
           {t("sDone")}
         </div>
-        <div className="stat">
-          <b>{g.doing.length}</b>
-          {t("sDoing")}
-        </div>
-        <div className="stat">
-          <b>{g.todo.length}</b>
-          {t("sTodo")}
-        </div>
+        {g.doing.length ? (
+          <div className="stat">
+            <b>{g.doing.length}</b>
+            {t("sDoing")}
+          </div>
+        ) : null}
         {urg ? (
           <div className="stat urg">
+            <Icon name="flag" />
             <b>{urg}</b>
             {t("sUrg")}
           </div>
