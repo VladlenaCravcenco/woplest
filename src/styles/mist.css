@@ -408,7 +408,7 @@ body {
 :root[data-design="Pure"]:not([data-custom]) {
   --accent: #18191b;
   --accent-soft: #eaeaea;
-  --bg: #fff;
+  --bg: #e7e9ec;
   --line: #dedede;
   --ink: #141414;
 }
@@ -456,7 +456,7 @@ body {
 :root[data-design="Aurora"]:not([data-custom]) {
   --accent: #6237cf;
   --accent-soft: #ede7ff;
-  --bg: #f3f1ff;
+  --bg: #e7e9ec;
 }
 :root[data-design="Aurora"][data-theme="dark"]:not([data-custom]) {
   --accent: #c4afff;
@@ -502,7 +502,7 @@ body {
   font-weight: 650;
 }
 :root[data-design="Paper"]:not([data-custom]) {
-  --bg: #efe8dc;
+  --bg: #e7e9ec;
   --surface: #fffcf5;
   --accent: #974427;
   --accent-soft: #f7e5d9;
