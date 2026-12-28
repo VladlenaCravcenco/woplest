@@ -10,7 +10,7 @@ import {
   CURS,
   parseAmt,
 } from "../finance/transactions.js";
-import { today, parse, inWeek } from "../shared/dates.js";
+import { today, parse, inWeek, fullDay } from "../shared/dates.js";
 import { qaParse } from "./parser.js";
 import { h, icon } from "../shared/ui.js";
 import { curWeek } from "../store/planner.js";
@@ -23,6 +23,22 @@ export var QA_T = {
     ph: "Например: завтра в 19:00 теннис, 400 MDL",
     open: "Быстро добавить (клавиша Q)",
     fab: "Быстро добавить",
+    choose: "Что добавить?",
+    taskChoice: "Быстро добавить задачу",
+    taskChoiceTip: "Задача для работы или других дел с обязательной датой",
+    debtChoice: "Долг / обещание заплатить",
+    debtChoiceTip: "Кому, за что, сумма и дата платежа",
+    repeatReminder: "Напоминать регулярно",
+    repeat: "Повтор",
+    weekly: "Каждую неделю",
+    monthly: "Каждый месяц",
+    weekReminder: function (day) {
+      return "Напоминать каждый " + day;
+    },
+    monthReminder: function (day) {
+      return "Напоминать " + day + " числа каждого месяца";
+    },
+    back: "Назад",
     sugg: "Woplest предлагает",
     ex: "Попробуйте",
     urgent: "Важное",
@@ -80,6 +96,22 @@ export var QA_T = {
     ph: "E.g. tomorrow 7pm tennis, 400 MDL",
     open: "Quick add (press Q)",
     fab: "Quick add",
+    choose: "What would you like to add?",
+    taskChoice: "Add a task",
+    taskChoiceTip: "Work or personal task with a required date",
+    debtChoice: "Debt / promise to pay",
+    debtChoiceTip: "Who, what for, amount and payment date",
+    repeatReminder: "Repeat reminder",
+    repeat: "Repeat",
+    weekly: "Every week",
+    monthly: "Every month",
+    weekReminder: function (day) {
+      return "Remind me every " + day;
+    },
+    monthReminder: function (day) {
+      return "Remind me on day " + day + " of every month";
+    },
+    back: "Back",
     sugg: "Woplest suggests",
     ex: "Try",
     urgent: "Important",
@@ -200,6 +232,10 @@ export function qaBlank() {
     remind: false,
     urgent: false,
     pin: false,
+    who: "",
+    what: "",
+    note: "",
+    repeat: "weekly",
   };
 }
 export function qaCustomByName(ru, en) {
@@ -669,14 +705,208 @@ export function qaSync() {
 export function qaCanAdd() {
   var d = QA.d;
   if (!d) return false;
+  if (QA.kind === "task")
+    return !!(d.title.trim() && d.date);
+  if (QA.kind === "payment")
+    return !!((d.who.trim() || d.what.trim()) && d.date);
+  if (QA.kind === "choose") return false;
   var okT = d.title.trim().length > 0,
     amt = parseAmt(d.amount);
   return !!((d.useEvent && okT) || (d.useTask && okT) || (d.useMoney && amt));
 }
+function qaSetKind(kind) {
+  QA.kind = kind;
+  QA.text = "";
+  QA.touched = {};
+  QA.d = qaBlank();
+  QA.d.date = today();
+  QA.p = null;
+  qaBody();
+}
+function qaChoice(kind, title, description) {
+  return h(
+    "button",
+    {
+      type: "button",
+      class: "qa-choice",
+      onclick: function () {
+        qaSetKind(kind);
+      },
+    },
+    h("b", {}, title),
+    h("small", {}, description),
+  );
+}
+function qaStructuredBody() {
+  var d = QA.d,
+    isTask = QA.kind === "task",
+    isPay = QA.kind === "payment";
+  function textField(label, key, max) {
+    return qaField(
+      label,
+      h("input", {
+        type: "text",
+        value: d[key],
+        maxLength: max || 120,
+        oninput: function (e) {
+          d[key] = e.target.value;
+          qaSync();
+        },
+      }),
+    );
+  }
+  var fields = isTask
+    ? [
+        textField(qt("name"), "title", 200),
+        qaField(
+          qt("date"),
+          h("input", {
+            type: "date",
+            required: true,
+            value: d.date || today(),
+            onchange: function (e) {
+              d.date = e.target.value;
+              qaBody();
+            },
+          }),
+        ),
+      ]
+    : [
+        textField(isPay ? t("fWhoPay") : t("fWhoProm"), "who"),
+        textField(isPay ? t("fWhat") : t("fWhatProm"), "what", 200),
+        isPay ? textField(t("fAmount"), "amount", 40) : null,
+        qaField(
+          t("fDue"),
+          h("input", {
+            type: "date",
+            required: true,
+            value: d.date || today(),
+            onchange: function (e) {
+              d.date = e.target.value;
+              qaBody();
+            },
+          }),
+        ),
+        textField(t("fNote"), "note", 300),
+      ];
+  var reminder = isTask
+    ? null
+    : h(
+        "div",
+        { class: "qa-reminder" },
+        h(
+          "label",
+          { class: "qa-fk" },
+          h("input", {
+            type: "checkbox",
+            checked: !!d.remind,
+            onchange: function (e) {
+              d.remind = e.target.checked;
+              qaBody();
+            },
+          }),
+          h("span", {}, qt("repeatReminder")),
+        ),
+        d.remind
+          ? [
+              h(
+                "div",
+                { class: "qa-grid" },
+                qaField(
+                  qt("repeat"),
+                  h(
+                    "select",
+                    {
+                      value: d.repeat || "weekly",
+                      onchange: function (e) {
+                        d.repeat = e.target.value;
+                        qaBody();
+                      },
+                    },
+                    h("option", { value: "weekly" }, qt("weekly")),
+                    h("option", { value: "monthly" }, qt("monthly")),
+                  ),
+                ),
+                qaField(
+                  qt("time"),
+                  h("input", {
+                    type: "time",
+                    value: d.time || "09:00",
+                    onchange: function (e) {
+                      d.time = e.target.value;
+                    },
+                  }),
+                ),
+              ),
+              h(
+                "p",
+                { class: "qa-note" },
+                d.repeat === "monthly"
+                  ? qt("monthReminder")(parse(d.date || today()).getDate())
+                  : qt("weekReminder")(fullDay(d.date || today(), lang())),
+              ),
+            ]
+          : null,
+      );
+  return [
+    h(
+      "button",
+      {
+        type: "button",
+        class: "linkbtn",
+        onclick: function () {
+          QA.kind = "choose";
+          QA.d = qaBlank();
+          qaBody();
+        },
+      },
+      "← " + qt("back"),
+    ),
+    h("div", { class: "qa-grid" }, fields),
+    reminder,
+  ];
+}
 export function qaBody() {
   var box = document.getElementById("qa-body");
   if (!box) return;
+  var inp = document.getElementById("qa-in");
+  if (inp) inp.hidden = QA.kind !== "quick";
   var kids = [];
+  if (QA.kind === "choose") {
+    kids.push(
+      h("p", { class: "qa-intro" }, qt("choose")),
+      h(
+        "div",
+        { class: "qa-cards" },
+        qaChoice("task", qt("taskChoice"), qt("taskChoiceTip")),
+        qaChoice("payment", qt("debtChoice"), qt("debtChoiceTip")),
+      ),
+    );
+    box.replaceChildren.apply(box, kids);
+    qaSync();
+    return;
+  }
+  if (QA.kind !== "quick") {
+    box.replaceChildren.apply(box, qaStructuredBody());
+    qaSync();
+    return;
+  }
+  kids.push(
+    h(
+      "button",
+      {
+        type: "button",
+        class: "linkbtn",
+        onclick: function () {
+          QA.kind = "choose";
+          QA.text = "";
+          QA.d = qaBlank();
+          qaBody();
+        },
+      },
+      "← " + qt("back"),
+    ),
+  );
   if (!QA.text.trim()) {
     var hist = qaHist();
     if (!hist.length)
@@ -786,7 +1016,7 @@ export function qaBody() {
   box.replaceChildren.apply(box, kids);
   qaSync();
 }
-export function qaOpen(prefill) {
+export function qaOpen(prefill, startQuick) {
   if (QA.open) {
     var i0 = document.getElementById("qa-in");
     if (i0) i0.focus();
@@ -795,6 +1025,7 @@ export function qaOpen(prefill) {
   var sn0 = document.getElementById("qa-snack");
   if (sn0) sn0.remove();
   QA.open = true;
+  QA.kind = prefill || startQuick ? "quick" : "choose";
   QA.keys = {};
   QA.text = "";
   QA.touched = {};
@@ -882,7 +1113,11 @@ export function qaOpen(prefill) {
     qaOnText(prefill);
   }
   setTimeout(function () {
-    inp.focus();
+    if (QA.kind === "quick") inp.focus();
+    else {
+      var first = ov.querySelector(".qa-choice");
+      if (first) first.focus();
+    }
   }, 30);
 }
 export function qaClose() {

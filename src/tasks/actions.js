@@ -58,6 +58,13 @@ export function setStatus(id, st) {
       if (inWeek(f.w, td)) x.day = td;
     }
   } else x.doneOn = "";
+  var pp = state.pp.find(function (i) {
+    return i.taskId === x.id;
+  });
+  if (pp) {
+    pp.done = st === "done";
+    pp.doneOn = pp.done ? x.doneOn : "";
+  }
   dismissToast(id);
   save();
   render();
@@ -103,6 +110,10 @@ export function moveTask(id, date) {
 export function deleteTask(id) {
   var f = findTask(id);
   if (!f) return;
+  var pp = state.pp.find(function (i) {
+    return i.taskId === id;
+  });
+  if (pp) pp.taskId = "";
   dropFiles(f.t);
   f.w.tasks = f.w.tasks.filter(function (x) {
     return x.id !== id;

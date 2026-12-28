@@ -6,7 +6,7 @@ export function setBoard(b) {
     i = ord.indexOf(ui.board),
     j = ord.indexOf(b),
     was = !!ui.settings;
-  ui.report = ui.saved = ui.team = ui.sound = ui.pp = ui.more = false;
+  ui.report = ui.saved = ui.team = ui.sound = ui.pp = false;
   ui.settings = "";
   ui.sheet = null;
   ui.open = null;
@@ -19,7 +19,7 @@ export function setBoard(b) {
   render();
 }
 export function openScreen(n) {
-  ui.report = ui.saved = ui.team = ui.sound = ui.pp = ui.more = false;
+  ui.report = ui.saved = ui.team = ui.sound = ui.pp = false;
   ui.sheet = null;
   ui.open = null;
   ui.settings = n;

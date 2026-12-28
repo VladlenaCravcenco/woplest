@@ -1,7 +1,7 @@
 import { actx, state, save, ui, beep } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { t } from "../i18n/messages.js";
-import { znow, iso, zdate } from "../shared/dates.js";
+import { znow, iso, parse } from "../shared/dates.js";
 import {
   dueDate,
   fireMand,
@@ -11,7 +11,6 @@ import {
 import { firePersonal, toggleEv, snoozeEv } from "../calendar/events.js";
 import { findTask, setStatus } from "./actions.js";
 import { h } from "../shared/ui.js";
-import { openPanel } from "./saved.js";
 
 export function tone(a, freq, t0, dur, vol, type) {
   var o = a.createOscillator(),
@@ -70,13 +69,11 @@ export function sysNotify(x) {
       Notification.permission === "granted"
     )
       new Notification(
-        x.kind === "pay"
-          ? t("thuSys")
-          : x.kind === "ev"
-            ? t("evK")
-            : x.kind === "mp"
-              ? t("mK")
-              : t("sysTitle"),
+      x.kind === "ev"
+        ? t("evK")
+        : x.kind === "mp"
+          ? t("mK")
+          : t("sysTitle"),
         { body: x.title, tag: x.id },
       );
   } catch (e) {}
@@ -90,6 +87,16 @@ export function fire(x) {
     ui.toasts.push({ id: x.id, title: x.title });
   sysNotify(x);
   beep();
+}
+export function taskReminderDay(x, td) {
+  var anchor = x.repeatDate || x.day;
+  if (x.repeat !== "weekly" && x.repeat !== "monthly") return x.day === td;
+  if (td < anchor) return false;
+  var a = parse(anchor),
+    d = parse(td);
+  if (x.repeat === "weekly") return a.getDay() === d.getDay();
+  var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  return d.getDate() === Math.min(a.getDate(), last);
 }
 export function checkReminders() {
   var now = znow(),
@@ -108,7 +115,7 @@ export function checkReminders() {
         }
         return;
       }
-      if (x.remind && x.day === td && x.firedOn !== td) {
+      if (x.remind && taskReminderDay(x, td) && x.firedOn !== td) {
         var p = x.remind.split(":").map(Number);
         if (p[0] * 60 + p[1] <= nm) {
           x.firedOn = td;
@@ -153,55 +160,13 @@ export function checkReminders() {
       mfired.push(m);
     }
   });
-  var pc = payCfg(),
-    payFire = false;
-  if (pc.on && now.getDay() === 4 && pc.checkedOn !== td) {
-    var pm = pc.time.split(":").map(Number);
-    if (pc.snooze) {
-      if (ms >= pc.snooze && iso(zdate(pc.snooze)) === td) payFire = true;
-    } else if (pc.firedOn !== td && pm[0] * 60 + pm[1] <= nm) payFire = true;
-  }
-  if (payFire) state.pay = Object.assign({}, pc, { firedOn: td, snooze: 0 });
-  if (fired.length || payFire || pfired.length || mfired.length) {
+  if (fired.length || pfired.length || mfired.length) {
     fired.forEach(fire);
     pfired.forEach(firePersonal);
     mfired.forEach(fireMand);
-    if (payFire) firePay();
     save();
     render();
   }
-}
-export function payCfg() {
-  var c = (state && state.pay) || {};
-  return {
-    on: c.on !== false,
-    time: c.time || "09:00",
-    firedOn: c.firedOn || "",
-    checkedOn: c.checkedOn || "",
-    snooze: c.snooze || 0,
-  };
-}
-export function setPay(patch) {
-  state.pay = Object.assign({}, payCfg(), patch);
-  save();
-  render();
-}
-export function unpaidCount() {
-  return (state.pp || []).filter(function (i) {
-    return i.type === "payment" && !i.done;
-  }).length;
-}
-export function firePay() {
-  var n = unpaidCount(),
-    msg = n ? t("thuToast", n) : t("thuToastNone");
-  if (
-    !ui.toasts.some(function (y) {
-      return y.id === "pay-thu";
-    })
-  )
-    ui.toasts.push({ id: "pay-thu", kind: "pay", title: msg });
-  sysNotify({ id: "pay-thu", kind: "pay", title: msg });
-  beep();
 }
 export function dismissToast(id) {
   var n = ui.toasts.length;
@@ -293,52 +258,6 @@ export function renderToasts() {
               {
                 onclick: function () {
                   snoozeEv(y.evId, 30);
-                },
-              },
-              t("snooze"),
-            ),
-            h(
-              "button",
-              {
-                onclick: function () {
-                  dismissToast(y.id);
-                },
-              },
-              t("close"),
-            ),
-          ),
-        ),
-      );
-      return;
-    }
-    if (y.kind === "pay") {
-      box.append(
-        h(
-          "div",
-          { class: "toast", role: "alert" },
-          h("div", { class: "k" }, t("payK")),
-          h("div", { class: "t" }, y.title),
-          h(
-            "div",
-            { class: "row" },
-            h(
-              "button",
-              {
-                class: "main",
-                onclick: function () {
-                  dismissToast(y.id);
-                  ui.ppTab = "pay";
-                  openPanel("pp");
-                },
-              },
-              t("open"),
-            ),
-            h(
-              "button",
-              {
-                onclick: function () {
-                  dismissToast(y.id);
-                  setPay({ snooze: Date.now() + 30 * 60000 });
                 },
               },
               t("snooze"),

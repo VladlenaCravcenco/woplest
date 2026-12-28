@@ -13,7 +13,7 @@ import { financeHeader, finTabs } from "../finance/transactions.js";
 import { financeBody } from "../finance/planning.js";
 import { pInit } from "../calendar/events.js";
 import { dayPanel } from "../calendar/panels.js";
-import { endedBanner, payBanner, newWeekPanel } from "../tasks/banners.js";
+import { endedBanner, newWeekPanel } from "../tasks/banners.js";
 import { teamPanel } from "../reports/team.js";
 import { ppPanel } from "../finance/payments.js";
 import { curSheet } from "./sheets.js";
@@ -101,7 +101,6 @@ export function render0() {
                 : [
                     h("header", { class: "top" }),
                     endedBanner(w),
-                    payBanner(),
                     ui.confirmNew ? newWeekPanel() : null,
                     ui.team && db && uid ? teamPanel() : null,
                     ui.pp ? ppPanel() : null,

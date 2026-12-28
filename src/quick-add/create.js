@@ -18,7 +18,7 @@ import {
   catName,
   isAutoFx,
 } from "../finance/transactions.js";
-import { today, znow, newId, inWeek } from "../shared/dates.js";
+import { today, znow, newId, inWeek, mondayOf } from "../shared/dates.js";
 import { lang } from "../i18n/messages.js";
 import { syncEvCosts } from "../calendar/events.js";
 import { curWeek } from "../store/planner.js";
@@ -28,10 +28,98 @@ import { planOf } from "../finance/planning.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
 import { setBoard } from "../shell/navigation.js";
+import { addPP, linkPPTask } from "../finance/payments.js";
+
+function addScheduledTask(title, date) {
+  var weekId = mondayOf(date),
+    w = state.weeks.find(function (x) {
+      return x.id === weekId;
+    });
+  if (!w) {
+    w = { id: weekId, tasks: [] };
+    state.weeks.push(w);
+  }
+  var task = {
+    id: newId(),
+    title: title,
+    ...taskDates(date, today()),
+    status: "todo",
+    urgent: false,
+    pin: false,
+    notes: "",
+    remind: "",
+    firedOn: "",
+    snooze: 0,
+    doneOn: "",
+  };
+  w.tasks.push(task);
+  openDay(date);
+  return { week: w, task: task };
+}
+function qaFinish(made, nav, noRate, cur) {
+  qaRemember(QA.text);
+  save();
+  render();
+  qaClose();
+  var acts = h(
+    "span",
+    { class: "qa-sa" },
+    nav
+      ? h(
+          "button",
+          {
+            type: "button",
+            onclick: function () {
+              qaGo(nav);
+              var s = document.getElementById("qa-snack");
+              if (s) s.remove();
+            },
+          },
+          qt("show"),
+        )
+      : null,
+  );
+  qaSnack(
+    qt("added") +
+      ": " +
+      made.join("  ·  ") +
+      (noRate ? ". " + qt("noRate")(cur) : ""),
+    acts,
+  );
+}
 
 export function qaCreate() {
   var d = QA.d;
   if (!qaCanAdd()) return;
+  if (QA.kind !== "quick") {
+    var date = d.date || today(),
+      made = [],
+      nav;
+    if (QA.kind === "task") {
+      var task0 = addScheduledTask(d.title.trim().slice(0, 200), date);
+      made.push(task0.task.title + " · " + qaFmtDate(date));
+      nav = { k: "task", date: date, week: task0.week.id };
+    } else {
+      var values = {
+        who: d.who,
+        what: d.what,
+        amount: d.amount,
+        due: date,
+        note: d.note,
+        remind: d.remind,
+        repeat: d.repeat,
+        time: d.time,
+      };
+      var record = addPP("payment", values);
+      if (!record) return;
+      var linked = linkPPTask(record);
+      ui.ppTab = "pay";
+      made.push(linked.task.title + " · " + qaFmtDate(date));
+      nav = { k: "task", date: date, week: linked.week.id };
+    }
+    qaFinish(made, nav, false, "");
+    return;
+  }
   var f = fmin(),
     base = f.cur,
     td = today(),
@@ -153,35 +241,7 @@ export function qaCreate() {
   }
   if (cur !== base && fx > 0 && !f.rates[cur] && !isAutoFx(cur, fx))
     f.rates[cur] = fx;
-  qaRemember(QA.text);
-  save();
-  render();
-  qaClose();
-  var acts = h(
-    "span",
-    { class: "qa-sa" },
-    nav
-      ? h(
-          "button",
-          {
-            type: "button",
-            onclick: function () {
-              qaGo(nav);
-              var s = document.getElementById("qa-snack");
-              if (s) s.remove();
-            },
-          },
-          qt("show"),
-        )
-      : null,
-  );
-  qaSnack(
-    qt("added") +
-      ": " +
-      made.join("  ·  ") +
-      (noRate ? ". " + qt("noRate")(cur) : ""),
-    acts,
-  );
+  qaFinish(made, nav, noRate, cur);
 }
 export function qaGo(n) {
   if (n.k === "ev") {

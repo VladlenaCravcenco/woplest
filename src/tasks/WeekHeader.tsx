@@ -5,7 +5,6 @@ import { headSync } from "../shell/header.js";
 import { selectWeek, ui, PHONE, db, uid } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { togglePanel } from "./saved.js";
-import { unpaidCount } from "./reminders.js";
 import { Icon } from "../shared/Icon";
 import { DomNode } from "../shared/DomNode";
 import type { Week } from "./types";
@@ -14,8 +13,6 @@ export function WeekHeader({ week }: { week: Week }) {
   const index = weeks.findIndex((x) => x.id === week.id);
   const phone = PHONE.matches;
   const label = rangeLabel(week.id, lang());
-  const more = lang() === "en" ? "More" : "Ещё";
-  const count = unpaidCount();
   function step(delta: number) {
     const next = weeks[index + delta];
     if (!next) return;
@@ -23,10 +20,7 @@ export function WeekHeader({ week }: { week: Week }) {
     ui.open = null;
     render();
   }
-  const panels = [
-    ["team", "team", "teamBtn"],
-    ["pp", "wallet", "ppBtn"],
-  ] as const;
+  const panels = [["team", "team", "teamBtn"]] as const;
   return (
     <>
       <div>
@@ -60,58 +54,37 @@ export function WeekHeader({ week }: { week: Week }) {
           {!phone && inWeek(week, today()) && (
             <span className="badge">{t("cur")}</span>
           )}
-          {phone && (
-            <button
-              className="iconbtn morebtn"
-              type="button"
-              data-fid="work-more"
-              aria-expanded={!!ui.more}
-              title={more}
-              aria-label={more}
-              onClick={() => {
-                ui.more = !ui.more;
-                render();
-              }}
-            >
-              <Icon name="more" />
-            </button>
-          )}
         </div>
       </div>
-      {(!phone || ui.more) && (
-        <div className="actions">
-          {typeof Notification !== "undefined" &&
-            Notification.permission === "default" && (
-              <button
-                className="btn"
-                title={t("notifT")}
-                onClick={() => {
-                  try {
-                    Notification.requestPermission().then(render, render);
-                  } catch {}
-                }}
-              >
-                <Icon name="bell" />
-                {t("notif")}
-              </button>
-            )}
-          {panels.map(([id, icon, key]) =>
-            id === "team" && !(db && uid) ? null : (
-              <button
-                key={id}
-                className={"btn" + (ui[id] ? " on" : "")}
-                onClick={() => togglePanel(id)}
-              >
-                <Icon name={icon} />
-                {t(key)}
-                {id === "pp" && count > 0 && (
-                  <span className="cnt">{count}</span>
-                )}
-              </button>
-            ),
+      <div className="actions">
+        {typeof Notification !== "undefined" &&
+          Notification.permission === "default" && (
+            <button
+              className="btn"
+              title={t("notifT")}
+              onClick={() => {
+                try {
+                  Notification.requestPermission().then(render, render);
+                } catch {}
+              }}
+            >
+              <Icon name="bell" />
+              {t("notif")}
+            </button>
           )}
-        </div>
-      )}
+        {panels.map(([id, icon, key]) =>
+          id === "team" && !(db && uid) ? null : (
+            <button
+              key={id}
+              className={"btn" + (ui[id] ? " on" : "")}
+              onClick={() => togglePanel(id)}
+            >
+              <Icon name={icon} />
+              {t(key)}
+            </button>
+          ),
+        )}
+      </div>
     </>
   );
 }

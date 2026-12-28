@@ -1,52 +1,10 @@
-import { payCfg, unpaidCount, dismissToast, setPay } from "./reminders.js";
-import { znow, today, dm, addDays } from "../shared/dates.js";
+import { dm, today, addDays } from "../shared/dates.js";
 import { h } from "../shared/ui.js";
 import { t, lang } from "../i18n/messages.js";
-import { ui, newWeek } from "../runtime.js";
-import { openPanel } from "./saved.js";
+import { newWeek } from "../runtime.js";
 import { lastWeek, nextStart, recurring } from "./actions.js";
 import { render } from "../shell/render.js";
 
-export function payBanner() {
-  var pc = payCfg(),
-    now = znow();
-  if (!pc.on || now.getDay() !== 4 || pc.checkedOn === today()) return null;
-  var pm = pc.time.split(":").map(Number);
-  if (pm[0] * 60 + pm[1] > now.getHours() * 60 + now.getMinutes()) return null;
-  var n = unpaidCount();
-  return h(
-    "section",
-    { class: "panel warn" },
-    h("h2", {}, t("thuT")),
-    h("p", {}, n ? t("thuP", n) : t("thuPNone")),
-    h(
-      "div",
-      { class: "row" },
-      h(
-        "button",
-        {
-          class: "btn primary",
-          onclick: function () {
-            ui.ppTab = "pay";
-            openPanel("pp");
-          },
-        },
-        t("open"),
-      ),
-      h(
-        "button",
-        {
-          class: "btn",
-          onclick: function () {
-            dismissToast("pay-thu");
-            setPay({ checkedOn: today() });
-          },
-        },
-        t("checked"),
-      ),
-    ),
-  );
-}
 export function newWeekPanel() {
   var L = lang(),
     last = lastWeek(),

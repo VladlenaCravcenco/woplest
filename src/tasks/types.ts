@@ -12,6 +12,9 @@ export interface Task {
   pin: boolean;
   notes: string;
   remind: string;
+  repeat?: string;
+  repeatDate?: string;
+  ppId?: string;
   subs?: Step[];
   files?: unknown[];
 }

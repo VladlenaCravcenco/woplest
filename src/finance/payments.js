@@ -1,32 +1,107 @@
 import {
-  znow,
-  iso,
-  parse,
-  addDays,
   newId,
   today,
   dm,
-  fullDay,
+  mondayOf,
 } from "../shared/dates.js";
 import { ui, state, save } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { lang, t } from "../i18n/messages.js";
 import { h, icon } from "../shared/ui.js";
 import { linkify } from "../tasks/saved.js";
-import { payCfg, setPay } from "../tasks/reminders.js";
+import { taskDates } from "../tasks/actions.js";
+import { dropFiles } from "../tasks/attachments.js";
 
 /* ---------- promises & payments ---------- */
-export function nextThu(pc) {
-  var now = znow(),
-    td = iso(now),
-    k = (4 - parse(td).getDay() + 7) % 7;
-  var pm = pc.time.split(":").map(Number),
-    passed = pm[0] * 60 + pm[1] <= now.getHours() * 60 + now.getMinutes();
-  if (k === 0 && (passed || pc.checkedOn === td || pc.firedOn === td)) k = 7;
-  return addDays(td, k);
-}
 export function blankDraft() {
   return { id: "", who: "", what: "", amount: "", due: "", note: "" };
+}
+export function ppTaskTitle(it) {
+  var L = lang(),
+    prefix =
+      it.type === "payment"
+        ? L === "en"
+          ? "Payment"
+          : "Платёж"
+        : L === "en"
+          ? "Promise"
+          : "Обещание";
+  return [prefix, it.who, it.what, it.amount]
+    .filter(Boolean)
+    .join(" · ")
+    .slice(0, 200);
+}
+export function addPP(type, values) {
+  var who = values.who.trim(),
+    what = values.what.trim();
+  if (!who && !what) return null;
+  var it = Object.assign(
+    { id: newId(), done: false, doneOn: "" },
+    {
+      type: type,
+      who: who,
+      what: what,
+      amount: type === "payment" ? values.amount.trim() : "",
+      due: values.due || "",
+      note: values.note.trim(),
+      remind: !!values.remind,
+      repeat: values.remind ? values.repeat || "weekly" : "",
+      time: values.remind ? values.time || "09:00" : "",
+    },
+  );
+  state.pp.unshift(it);
+  return it;
+}
+export function linkPPTask(it) {
+  var date = it.due || today(),
+    weekId = mondayOf(date),
+    week = state.weeks.find(function (w) {
+      return w.id === weekId;
+    });
+  if (!week) {
+    week = { id: weekId, tasks: [] };
+    state.weeks.push(week);
+  }
+  var task = null;
+  state.weeks.forEach(function (w) {
+    var i = w.tasks.findIndex(function (x) {
+      return x.id === it.taskId;
+    });
+    if (i !== -1) {
+      task = w.tasks[i];
+      if (w !== week) w.tasks.splice(i, 1);
+    }
+  });
+  if (!task) {
+    task = {
+      id: newId(),
+      title: "",
+      ...taskDates(date),
+      status: "todo",
+      urgent: false,
+      pin: false,
+      notes: "",
+      remind: "",
+      firedOn: "",
+      snooze: 0,
+      doneOn: "",
+    };
+    week.tasks.push(task);
+  } else {
+    Object.assign(task, taskDates(date));
+    if (!week.tasks.includes(task)) week.tasks.push(task);
+  }
+  task.ppId = it.id;
+  task.title = ppTaskTitle(it);
+  task.status = it.done ? "done" : "todo";
+  task.doneOn = it.done ? it.doneOn || date : "";
+  task.remind = it.remind ? it.time || "09:00" : "";
+  task.repeat = it.remind ? it.repeat || "weekly" : "";
+  task.repeatDate = it.remind ? it.due : "";
+  task.firedOn = "";
+  task.snooze = 0;
+  it.taskId = task.id;
+  return { week: week, task: task };
 }
 export function savePP(type) {
   var d = ui.ppDraft[type],
@@ -45,11 +120,11 @@ export function savePP(type) {
     var it = state.pp.filter(function (i) {
       return i.id === d.id;
     })[0];
-    if (it) Object.assign(it, rec);
-  } else
-    state.pp.unshift(
-      Object.assign({ id: newId(), done: false, doneOn: "" }, rec),
-    );
+    if (it) {
+      Object.assign(it, rec);
+      if (it.taskId) linkPPTask(it);
+    }
+  } else addPP(type, d);
   ui.ppDraft[type] = blankDraft();
   ui.focus = "pp-who";
   save();
@@ -62,10 +137,22 @@ export function togglePP(id) {
   if (!it) return;
   it.done = !it.done;
   it.doneOn = it.done ? today() : "";
+  if (it.taskId) linkPPTask(it);
   save();
   render();
 }
 export function deletePP(id) {
+  var it = state.pp.find(function (i) {
+    return i.id === id;
+  });
+  if (it && it.taskId)
+    state.weeks.forEach(function (w) {
+      var task = w.tasks.find(function (x) {
+        return x.id === it.taskId;
+      });
+      if (task) dropFiles(task);
+      w.tasks = w.tasks.filter((x) => x.id !== it.taskId);
+    });
   state.pp = state.pp.filter(function (i) {
     return i.id !== id;
   });
@@ -192,7 +279,6 @@ export function ppPanel() {
   var L = lang(),
     isPay = ui.ppTab !== "prom",
     type = isPay ? "payment" : "promise",
-    pc = payCfg(),
     d = ui.ppDraft[type];
   var all = state.pp.filter(function (i) {
     return i.type === type;
@@ -322,37 +408,6 @@ export function ppPanel() {
         ),
       ),
     ),
-    isPay
-      ? h(
-          "div",
-          { class: "row" },
-          h(
-            "label",
-            { class: "row small", style: "gap:8px" },
-            h("input", {
-              type: "checkbox",
-              checked: pc.on,
-              onchange: function (e) {
-                setPay({ on: e.target.checked });
-              },
-            }),
-            t("thuOn"),
-          ),
-          h("input", {
-            type: "time",
-            value: pc.time,
-            "aria-label": t("thuAt"),
-            onchange: function (e) {
-              if (e.target.value) setPay({ time: e.target.value });
-            },
-          }),
-          h(
-            "span",
-            { class: "small" },
-            pc.on ? t("thuNext", fullDay(nextThu(pc), L)) : t("thuOff"),
-          ),
-        )
-      : null,
     form,
     open.length
       ? h("div", { class: "svlist" }, open.map(ppItem))

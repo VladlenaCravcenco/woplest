@@ -158,6 +158,29 @@ body.qa-lock {
   flex-direction: column;
   gap: 8px;
 }
+.qa-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 12px;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.qa-choice:hover,
+.qa-choice:focus-visible {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+.qa-choice small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
 .qa-card {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -198,6 +221,14 @@ body.qa-lock {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 10px;
   margin: 10px 0 2px 28px;
+}
+.qa-reminder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qa-reminder .qa-grid {
+  margin-top: 0;
 }
 .qa-f {
   display: flex;

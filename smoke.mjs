@@ -67,7 +67,8 @@ localStorage.setItem(
   JSON.stringify({ weeks: [], finance: { cur: "EUR" } }),
 );
 // Friday: tasks explicitly entered under Monday must stay there.
-Date.now = () => new Date(2026, 11, 25, 12).getTime();
+let clock = new Date(2026, 11, 25, 12);
+Date.now = () => clock.getTime();
 signIn("SIGNED_IN", { user: { id: "test" } });
 await wait();
 await wait();
@@ -210,9 +211,67 @@ assert.equal(
   "nav-add",
 );
 document.querySelector(".nav-add").click();
-assert(document.querySelector("#qa-in"));
-document.querySelector(".qa-ov button").click();
-assert(!document.querySelector("#qa-in"));
+assert.equal(document.querySelectorAll("#qa-ov .qa-choice").length, 2);
+assert(document.querySelector("#qa-in").hidden);
+document.querySelector("#qa-ov .qa-choice").click();
+let taskFields = document.querySelectorAll("#qa-ov .qa-grid input");
+taskFields[0].value = "Quick dated task";
+taskFields[0].dispatchEvent(new Event("input", { bubbles: true }));
+taskFields[1].value = "";
+taskFields[1].dispatchEvent(new Event("change", { bubbles: true }));
+assert(document.querySelector("#qa-go").disabled);
+taskFields = document.querySelectorAll("#qa-ov .qa-grid input");
+taskFields[1].value = "2026-12-27";
+taskFields[1].dispatchEvent(new Event("change", { bubbles: true }));
+document.querySelector("#qa-go").click();
+const quickState = () =>
+  JSON.parse(localStorage.getItem("weekplanner.v1.test"));
+let datedTask = quickState().weeks
+  .flatMap((week) => week.tasks)
+  .find((task) => task.title === "Quick dated task");
+assert.equal(datedTask.day, "2026-12-27");
+document.querySelector(".nav-add").click();
+document.querySelectorAll("#qa-ov .qa-choice")[1].click();
+let paymentFields = document.querySelectorAll("#qa-ov .qa-grid input");
+paymentFields[0].value = "Alex";
+paymentFields[0].dispatchEvent(new Event("input", { bubbles: true }));
+paymentFields[1].value = "Rent";
+paymentFields[1].dispatchEvent(new Event("input", { bubbles: true }));
+paymentFields[2].value = "500";
+paymentFields[2].dispatchEvent(new Event("input", { bubbles: true }));
+paymentFields[3].value = "2026-12-28";
+paymentFields[3].dispatchEvent(new Event("change", { bubbles: true }));
+let reminderSwitch = document.querySelector(
+  "#qa-ov .qa-reminder input[type=checkbox]",
+);
+reminderSwitch.checked = true;
+reminderSwitch.dispatchEvent(new Event("change", { bubbles: true }));
+let repeat = document.querySelector("#qa-ov .qa-reminder select");
+repeat.value = "monthly";
+repeat.dispatchEvent(new Event("change", { bubbles: true }));
+let reminderTime = document.querySelector("#qa-ov .qa-reminder input[type=time]");
+reminderTime.value = "08:15";
+reminderTime.dispatchEvent(new Event("change", { bubbles: true }));
+document.querySelector("#qa-go").click();
+let payment = quickState().pp[0];
+assert.equal(payment.type, "payment");
+assert.equal(payment.due, "2026-12-28");
+assert(payment.remind);
+assert.equal(payment.repeat, "monthly");
+assert.equal(payment.time, "08:15");
+let paymentTask = quickState().weeks
+  .flatMap((week) => week.tasks)
+  .find((task) => task.id === payment.taskId);
+assert.equal(paymentTask.day, payment.due);
+assert.equal(paymentTask.ppId, payment.id);
+assert.equal(paymentTask.repeat, "monthly");
+assert.equal(paymentTask.repeatDate, payment.due);
+clock = new Date(2027, 0, 28, 12);
+document.dispatchEvent(new Event("visibilitychange"));
+assert(document.querySelector("#toasts .toast"));
+document.querySelector("#toasts .toast button:last-child").click();
+clock = new Date(2026, 11, 25, 12);
+document.dispatchEvent(new Event("visibilitychange"));
 document.querySelector('.nav [data-b="account"]').click();
 document.querySelector('[data-fid="to-settings"]').click();
 await wait();
@@ -225,8 +284,24 @@ assert.equal(
   document.querySelector(".strip .sday").getAttribute("aria-pressed"),
   "true",
 );
-document.querySelector(".morebtn").click();
+document.querySelector(".weeknav button:last-child").click();
+document.querySelector(".strip .sday:first-child").click();
+let scheduledPayment = Array.from(document.querySelectorAll(".task")).find(
+  (task) => task.querySelector(".ttitle").textContent.includes("Alex"),
+);
+assert(scheduledPayment);
+scheduledPayment.querySelector(".st.done").click();
+assert(quickState().pp.find((item) => item.id === payment.id).done);
+assert(!document.querySelector(".morebtn"));
 assert(document.querySelector(".top .actions"));
+assert(
+  !Array.from(document.querySelectorAll(".top .actions button")).some(
+    (button) =>
+      button.textContent.includes("Promises & Payments") ||
+      button.textContent.includes("Обещания и платежи"),
+  ),
+);
+document.querySelector(".weeknav button:first-child").click();
 mobile = false;
 wide = true;
 document.querySelector('[data-b="personal"]').click();

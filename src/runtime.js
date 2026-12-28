@@ -103,7 +103,6 @@ export var state = null,
   viewWeek = null;
 export var ai = { s: null, img: null };
 export var ui = {
-  more: false,
   edit: null,
   open: null,
   confirmDel: null,
@@ -571,6 +570,7 @@ export function beep() {
 export var QA = {
   keys: {},
   open: false,
+  kind: "choose",
   text: "",
   d: null,
   touched: {},
@@ -623,7 +623,7 @@ document.addEventListener("keydown", function (e) {
       return;
     e.preventDefault();
     qaHinted();
-    qaOpen();
+    qaOpen("", true);
   }
 });
 window.WOPLEST_QA = { parse: qaParse };
