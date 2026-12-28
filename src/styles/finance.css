@@ -1,26 +1,27 @@
-/* Финансы: сначала цифры, формы открываются кнопкой. Цветные только баланс и расход. */
-.fin {
+/* Финансы: сначала цифры, формы открываются кнопкой. Цветные только баланс и расход.
+   Класс .flat (кнопки, карточки, записи) общий с календарём. */
+.flat {
   --row: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
 }
-#app .fin .weeknav h1 {
+#app .flat .weeknav h1 {
   font-size: clamp(22px, 2.6vw, 36px);
   font-weight: 500;
   letter-spacing: -0.04em;
 }
-#app .fin :is(.panel, .foldb) {
+#app .flat :is(.panel, .foldb) {
   padding: 20px;
   border: 0;
   border-radius: 28px;
   background: var(--surface);
   box-shadow: none;
 }
-#app .fin :is(.panel h2, .foldb) {
+#app .flat :is(.panel h2, .foldb) {
   font-size: 18px;
   font-weight: 500;
   letter-spacing: -0.02em;
 }
 /* предупреждение о перерасходе */
-#app .fin div.panel {
+#app .flat div.panel {
   padding: 14px 20px;
   background: var(--danger-soft);
 }
@@ -33,14 +34,14 @@
   justify-content: space-between;
   gap: 12px;
 }
-#app .fin .seg {
+#app .flat .seg {
   gap: 2px;
   padding: 4px;
   border: 0;
   border-radius: 24px;
   background: var(--surface);
 }
-#app .fin .seg button {
+#app .flat .seg button {
   height: 40px;
   padding: 0 16px;
   border: 0;
@@ -50,14 +51,14 @@
   font-size: 14px;
   font-weight: 500;
 }
-#app .fin .seg button:hover {
+#app .flat .seg button:hover {
   color: var(--ink);
 }
-#app .fin .seg button[aria-pressed="true"] {
+#app .flat .seg button[aria-pressed="true"] {
   color: var(--surface);
   background: var(--ink);
 }
-#app .fin :is(.btn, .awrap select) {
+#app .flat :is(.btn, .awrap select) {
   height: 44px;
   padding-inline: 18px;
   border: 0;
@@ -66,30 +67,30 @@
   background: var(--surface);
   font-weight: 500;
 }
-#app .fin .panel .btn {
+#app .flat .panel .btn {
   background: var(--surface-2);
 }
-#app .fin .btn:hover {
+#app .flat .btn:hover {
   background: color-mix(in srgb, var(--ink) 10%, var(--surface));
 }
-#app .fin .btn.primary,
+#app .flat .btn.primary,
 #app .sh .btn.primary {
   border: 0;
   color: var(--surface);
   background: var(--ink);
 }
-#app .fin .btn.primary:hover,
+#app .flat .btn.primary:hover,
 #app .sh .btn.primary:hover {
   color: var(--surface);
   background: color-mix(in srgb, var(--ink) 82%, var(--surface));
 }
 
 /* итоги */
-#app .fin .kpis {
+#app .flat .kpis {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
 }
-#app .fin .kpi {
+#app .flat .kpi {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -101,13 +102,13 @@
   border-radius: 28px;
   box-shadow: none;
 }
-#app .fin .kpi .l {
+#app .flat .kpi .l {
   font-size: 14px;
   letter-spacing: normal;
   text-transform: none;
   color: var(--ink-2);
 }
-#app .fin .kpi .v {
+#app .flat .kpi .v {
   margin: 0;
   font-size: clamp(20px, 1.9vw, 28px);
   font-weight: 500;
@@ -115,16 +116,16 @@
   line-height: 1.1;
   color: var(--ink);
 }
-#app .fin .kpi.out .v {
+#app .flat .kpi.out .v {
   color: var(--danger);
 }
-#app .fin .kpi.one {
+#app .flat .kpi.one {
   background: var(--hero-grad);
 }
-#app .fin .kpi.two {
+#app .flat .kpi.two {
   background: var(--hero-grad-2);
 }
-#app .fin .kpi:is(.one, .two) :is(.l, .v) {
+#app .flat .kpi:is(.one, .two) :is(.l, .v) {
   color: #fff;
 }
 
@@ -145,27 +146,27 @@
 }
 
 /* записи: одна строка, правка и удаление справа */
-#app .fin .svlist {
+#app .flat .svlist {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
-#app .fin .sv {
+#app .flat .sv {
   padding: 10px 10px 10px 16px;
   border: 0;
   border-radius: 18px;
   background: var(--row);
   box-shadow: none;
 }
-#app .fin .sv .ib {
+#app .flat .sv .ib {
   border: 0;
   background: none;
 }
-#app .fin .sv .ib:hover {
+#app .flat .sv .ib:hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
-#app .fin .ib.chk {
+#app .flat .ib.chk {
   flex: none;
   width: 26px;
   height: 26px;
@@ -173,110 +174,110 @@
   border-radius: 50%;
   color: transparent;
 }
-#app .fin .ib.chk.ok {
+#app .flat .ib.chk.ok {
   border-color: var(--ink);
   color: var(--surface);
   background: var(--ink);
 }
-.fin .svlabel {
+.flat .svlabel {
   font-weight: 500;
 }
-.fin .svlist .amt {
+.flat .svlist .amt {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-#app .fin .svlist .amt.out {
+#app .flat .svlist .amt.out {
   color: var(--ink);
 }
-.fin .sv .meta {
+.flat .sv .meta {
   gap: 2px 10px;
   font-size: 13px;
   color: var(--ink-3);
 }
-#app .fin .sv .tag.pin {
+#app .flat .sv .tag.pin {
   color: var(--ink-2);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 @media (min-width: 768px) {
-  .fin .txlist .sv {
+  .flat .txlist .sv {
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 2px 14px;
   }
-  .fin .txlist :is(.amt, .right) {
+  .flat .txlist :is(.amt, .right) {
     grid-row: 1 / 3;
   }
-  .fin .txlist .right {
+  .flat .txlist .right {
     grid-column: 3;
   }
 }
 
 /* полосы и график */
-#app .fin .btrack,
-#app .fin .dbar {
+#app .flat .btrack,
+#app .flat .dbar {
   height: 6px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
-#app .fin .dbar:not(.t-bad) i {
+#app .flat .dbar:not(.t-bad) i {
   background: var(--ink);
 }
-.fin .bars {
+.flat .bars {
   gap: 14px;
 }
-.fin .brow,
-#app .fin .brow .bv {
+.flat .brow,
+#app .flat .brow .bv {
   font-size: 14px;
 }
-.fin .tcol i {
+.flat .tcol i {
   border-radius: 4px 4px 0 0;
   background: var(--ink);
   opacity: 1;
 }
-.fin .tcol.z i {
+.flat .tcol.z i {
   opacity: 0.15;
 }
-.fin .tlab span {
+.flat .tlab span {
   font-size: 12px;
   overflow: visible;
 }
 
 /* цели */
-#app .fin .gcard {
+#app .flat .gcard {
   gap: 10px;
   padding: 16px;
   border: 0;
   border-radius: 20px;
   background: var(--row);
 }
-.fin .gname {
+.flat .gname {
   font-weight: 500;
 }
-.fin .gpct {
+.flat .gpct {
   font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.03em;
 }
-.fin .gact {
+.flat .gact {
   margin-top: auto;
 }
-#app .fin .gact .btn {
+#app .flat .gact .btn {
   background: var(--surface);
 }
-#app .fin .gact .ib {
+#app .flat .gact .ib {
   width: 44px;
   height: 44px;
   border: 0;
   border-radius: 50%;
   background: none;
 }
-#app .fin .gact .ib:hover {
+#app .flat .gact .ib:hover {
   background: var(--surface);
 }
 .gact .gstar {
   margin-left: auto;
   font-size: 18px;
 }
-#app .fin .gstar[aria-pressed="true"] {
+#app .flat .gstar[aria-pressed="true"] {
   color: var(--ink);
 }
 
@@ -310,95 +311,95 @@
 }
 
 @media (max-width: 767px) {
-  #app .fin :is(.panel, .foldb) {
+  #app .flat :is(.panel, .foldb) {
     padding: 16px;
     border-radius: 24px;
   }
   .finbar > * {
     width: 100%;
   }
-  #app .fin .finbar .btn {
+  #app .flat .finbar .btn {
     justify-content: center;
   }
-  #app .fin .seg button {
+  #app .flat .seg button {
     height: 44px;
     padding: 0 6px;
   }
-  #app .fin .awrap .seg button {
+  #app .flat .awrap .seg button {
     font-size: 13px;
   }
-  #app .fin .kpis {
+  #app .flat .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  #app .fin .kpi {
+  #app .flat .kpi {
     gap: 10px;
     min-height: 88px;
     padding: 14px 16px;
     border-radius: 24px;
   }
-  #app .fin .kpi:not(.one, .two) {
+  #app .flat .kpi:not(.one, .two) {
     min-height: 72px;
   }
-  #app .fin .kpi .l {
+  #app .flat .kpi .l {
     font-size: 13px;
   }
-  #app .fin .kpi .v {
+  #app .flat .kpi .v {
     font-size: clamp(17px, 5.4vw, 22px);
   }
-  #app .fin .sv {
+  #app .flat .sv {
     padding: 8px 6px 4px 14px;
   }
 }
 
 /* суммы всегда у правого края, метки без синего */
-.fin .svtop > .amt {
+.flat .svtop > .amt {
   margin-left: auto;
   white-space: nowrap;
 }
-.fin .svtop > .amt + .right {
+.flat .svtop > .amt + .right {
   margin-left: 0;
 }
-#app .fin .tag.pin {
+#app .flat .tag.pin {
   color: var(--ink-2);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
-#app .fin .gact {
+#app .flat .gact {
   flex-wrap: nowrap;
   gap: 4px;
 }
-#app .fin .gact .btn {
+#app .flat .gact .btn {
   padding-inline: 14px;
 }
-#app .fin .gact .ib {
+#app .flat .gact .ib {
   flex: none;
   width: 36px;
 }
 /* кружок маленький, зона нажатия 44px */
-#app .fin .ib.chk {
+#app .flat .ib.chk {
   position: relative;
 }
-#app .fin .ib.chk::after {
+#app .flat .ib.chk::after {
   content: "";
   position: absolute;
   inset: -11px;
 }
 @media (max-width: 767px) {
-  #app .fin .top .weeknav {
+  #app .flat .top .weeknav {
     gap: 2px;
     min-width: 0;
   }
-  #app .fin .top .btn {
+  #app .flat .top .btn {
     padding-inline: 12px;
   }
-  #app .fin .weeknav h1 {
+  #app .flat .weeknav h1 {
     font-size: clamp(18px, 5.6vw, 22px);
   }
-  #app .fin .awrap .seg {
+  #app .flat .awrap .seg {
     width: 100%;
     min-width: 0;
   }
-  #app .fin .awrap .seg button {
+  #app .flat .awrap .seg button {
     flex: 1 1 auto;
     min-width: 0;
     padding: 0 4px;
@@ -406,22 +407,22 @@
   }
 }
 @media (max-width: 767px) {
-  #app .fin .gact .btn {
+  #app .flat .gact .btn {
     padding-inline: 12px;
   }
-  .fin .gact .btn svg {
+  .flat .gact .btn svg {
     display: none;
   }
 }
 @media (max-width: 359px) {
-  #app .fin .gact {
+  #app .flat .gact {
     flex-wrap: wrap;
   }
-  #app .fin .top .btn {
+  #app .flat .top .btn {
     padding-inline: 8px;
     font-size: 13px;
   }
-  #app .fin .weeknav h1 {
+  #app .flat .weeknav h1 {
     font-size: 16px;
   }
 }

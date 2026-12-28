@@ -192,6 +192,11 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
         .title,
       "Calendar test",
     );
+    // Event costs have their own form: the event fields must not leak into it.
+    document.querySelector(".daypanel .ib[aria-expanded]").click();
+    assert(document.querySelector('.daypanel [data-fid="cost-name"]'));
+    assert(!document.querySelector('.daypanel [data-fid="ev-title"]'));
+    document.querySelector(".daypanel .ib[aria-expanded]").click();
     document.querySelector(".top .seg button:last-child").click();
     assert(document.querySelectorAll(".cal .cell").length >= 28);
   }
@@ -334,7 +339,12 @@ document.querySelector(".weeknav button:first-child").click();
 mobile = false;
 wide = true;
 document.querySelector('[data-b="personal"]').click();
-assert(document.querySelector('.daypanel [data-fid="ev-title"]'));
+// The event form opens from the day plate, on a wide screen too.
+assert(!document.querySelector('[data-fid="ev-title"]'));
+document.querySelector('.daypanel [data-fid="open-ev"]').click();
+assert(document.querySelector('.sh [data-fid="ev-title"]'));
+document.querySelector(".sh-h button").click();
+assert(!document.querySelector(".sh"));
 document.querySelector('[data-b="work"]').click();
 assert.equal(document.querySelectorAll(".grid.cols .day").length, 7);
 assert.equal(document.querySelectorAll(".grid.cols .day.wide").length, 1);

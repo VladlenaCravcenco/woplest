@@ -17,7 +17,7 @@ import {
 } from "./events.js";
 import { fileBtn, fileTag, filesEl } from "../tasks/attachments.js";
 import { render } from "../shell/render.js";
-import { dm, fullDay, today, newId } from "../shared/dates.js";
+import { dm, fullDay, today, newId, znow } from "../shared/dates.js";
 import { money, noRate, conv } from "../finance/transactions.js";
 import { hostForm, addBtn } from "../shell/sheets.js";
 import { dishBlock } from "../finance/analysis.js";
@@ -142,7 +142,7 @@ export function dayPanel() {
     d = ui.pDraft,
     evs = eventsOn(ui.pSel);
   var form = h("form", {
-    class: "ppform",
+    class: "ppform evform",
     onsubmit: function (e) {
       e.preventDefault();
       saveEv();
@@ -155,27 +155,53 @@ export function dayPanel() {
         : "Изменить событие"
       : en
         ? "New event"
-        : "Новое событие",
-    inl = hostForm("ev", ti, form);
+        : "Новое событие";
+  hostForm("ev", ti, form);
+  /* ближайшее незакрытое событие дня; для сегодня прошедшие не считаются */
+  var now = znow(),
+    hm =
+      ("0" + now.getHours()).slice(-2) +
+      ":" +
+      ("0" + now.getMinutes()).slice(-2),
+    next = evs.filter(function (e) {
+      return !e.done && e.time && (ui.pSel !== today() || e.time >= hm);
+    })[0];
   return h(
-    "section",
-    { class: "panel daypanel" },
+    "div",
+    { class: "daypanel" },
     h(
-      "div",
-      { class: "row phead" },
+      "section",
+      { class: "dayhero" },
       h("h2", {}, fullDay(ui.pSel, L)),
+      h(
+        "p",
+        {},
+        evs.length
+          ? (en ? "Events: " : "Событий: ") + evs.length
+          : t("evEmpty"),
+      ),
+      next
+        ? h(
+            "p",
+            {},
+            (en ? "Next: " : "Дальше: ") + next.time + " · " + next.title,
+          )
+        : null,
       addBtn("ev", en ? "Event" : "Событие"),
     ),
     evs.length
       ? h(
-          "div",
-          { class: "svlist" },
-          evs.map(function (e) {
-            return evCard(e);
-          }),
+          "section",
+          { class: "panel" },
+          h(
+            "div",
+            { class: "svlist" },
+            evs.map(function (e) {
+              return evCard(e);
+            }),
+          ),
         )
-      : h("p", {}, t("evEmpty")),
-    inl ? h("div", { class: "subform" }, h("h3", {}, ti), inl) : null,
+      : null,
   );
 }
 export function kindEvents(k) {

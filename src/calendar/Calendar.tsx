@@ -110,7 +110,10 @@ export function evChip(e: CalendarEvent, week: boolean) {
       title={(e.time ? e.time + " · " : "") + e.title + (cn ? " · " + cn : "")}
     >
       <i />
-      {(e.time ? e.time + " " : "") + e.title + (week && cn ? " · " + cn : "")}
+      <span>
+        {week && e.time ? <b>{e.time} </b> : null}
+        {e.title}
+      </span>
     </span>
   );
 }
@@ -141,6 +144,8 @@ export function CalendarGrid() {
         <button
           type="button"
           key={date}
+          aria-pressed={date === ui.pSel}
+          aria-current={date === td ? "date" : undefined}
           className={
             "cell" +
             (date === td ? " today" : "") +
@@ -153,7 +158,8 @@ export function CalendarGrid() {
           }}
         >
           <span className="dn">
-            {parse(date).getDate() + (week ? " " + D[L].days[k % 7] : "")}
+            <b>{parse(date).getDate()}</b>
+            {week ? " " + D[L].days[k % 7] : ""}
           </span>
           <div className="chips">
             {evs.slice(0, week ? 30 : 3).map(function (e: CalendarEvent) {

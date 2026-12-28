@@ -1,4 +1,4 @@
-import { WIDE, FORMS, ui } from "../runtime.js";
+import { FORMS, ui } from "../runtime.js";
 import { h, icon } from "../shared/ui.js";
 import { render } from "./render.js";
 import { blankEv } from "../calendar/events.js";
@@ -6,31 +6,24 @@ import { welcomeDone, welcomeBody } from "./header.js";
 import { lang } from "../i18n/messages.js";
 import { findTask } from "../tasks/actions.js";
 
-/* форма события на широком экране стоит рядом с календарём, остальные открываются в шторке */
-function beside(k) {
-  return k === "ev" && WIDE.matches;
-}
+/* формы открываются в шторке по кнопке */
 export function hostForm(k, title, form) {
-  if (beside(k)) return form;
   FORMS[k] = { t: title, n: form };
-  return null;
 }
 export function addBtn(k, label) {
-  return beside(k)
-    ? null
-    : h(
-        "button",
-        {
-          class: "btn primary addbtn",
-          type: "button",
-          fid: "open-" + k,
-          onclick: function () {
-            sheetOpen(k);
-          },
-        },
-        icon("plus"),
-        label,
-      );
+  return h(
+    "button",
+    {
+      class: "btn primary addbtn",
+      type: "button",
+      fid: "open-" + k,
+      onclick: function () {
+        sheetOpen(k);
+      },
+    },
+    icon("plus"),
+    label,
+  );
 }
 export function sheetOpen(k) {
   ui.focus =
@@ -47,11 +40,9 @@ export function sheetOpen(k) {
   render();
 }
 export function sheetEdit(k) {
-  if (!beside(k)) {
-    ui.sheet = k;
-    ui.sheetNew = true;
-    ui.sheetEd = true;
-  }
+  ui.sheet = k;
+  ui.sheetNew = true;
+  ui.sheetEd = true;
 }
 export function formDone(k) {
   if (ui.sheet === k) {

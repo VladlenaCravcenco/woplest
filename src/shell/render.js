@@ -113,8 +113,8 @@ export function render0() {
           {
             class:
               "wrap" +
-              (body.length && ui.board === "finance" && !ui.settings
-                ? " fin"
+              (!ui.settings && ["finance", "personal"].includes(ui.board)
+                ? " flat"
                 : ""),
             id: "main",
           },
@@ -139,10 +139,7 @@ export function render0() {
         container: main,
         week: planner ? w : null,
         panel,
-        eventForm: calendar
-          ? panel.querySelector("form.ppform") ||
-            sheet?.querySelector("form.ppform")
-          : null,
+        eventForm: sheet?.querySelector("form.evform"),
         taskHost: ui.open ? sheet?.querySelector(".sh-b") : null,
       },
     ),

@@ -908,7 +908,6 @@ export var WIDE = matchMedia("(min-width:1100px)"),
   FORMS = {};
 [WIDE, PHONE].forEach(function (m) {
   m.addEventListener("change", function () {
-    if (WIDE.matches && ui.sheet === "ev") ui.sheet = null;
     render();
   });
 });
