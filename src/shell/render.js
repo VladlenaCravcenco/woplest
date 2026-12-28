@@ -21,6 +21,7 @@ import { curSheet } from "./sheets.js";
 import { routeSync } from "./navigation.js";
 import { animate } from "../shared/motion.js";
 import "./liquidNav.js";
+import { pageY, setPageY } from "../shared/pageScroll.js";
 
 export function showErr(e) {
   var m = (e && (e.stack || e.message)) || String(e);
@@ -58,7 +59,7 @@ export function render() {
   if (typeof qaFabSync === "function") qaFabSync();
 }
 export function render0() {
-  var sy = window.scrollY,
+  var sy = pageY(),
     ae = document.activeElement,
     fid = null,
     ss = 0,
@@ -201,8 +202,8 @@ export function render0() {
   }
   if (ui.toTop) {
     ui.toTop = false;
-    window.scrollTo({ top: 0, behavior: "instant" });
-  } else window.scrollTo({ top: sy, behavior: "instant" });
+    setPageY(0);
+  } else setPageY(sy);
   /* после прокрутки: появляются те блоки, что видны на экране */
   animate(
     main,

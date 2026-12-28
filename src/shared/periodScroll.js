@@ -1,3 +1,4 @@
+import { pageY } from "./pageScroll.js";
 import { ui, viewWeek, selectWeek } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { addDays, mondayOf, today } from "./dates.js";
@@ -63,7 +64,7 @@ export function mountStrip() {
   if (work)
     box.style.setProperty(
       "--top",
-      Math.round(box.getBoundingClientRect().top + window.scrollY) + "px",
+      Math.round(box.getBoundingClientRect().top + pageY()) + "px",
     );
   box.style.height = cur.offsetHeight + "px";
   /* соседняя неделя не ниже окна, иначе до её начала не долистать */

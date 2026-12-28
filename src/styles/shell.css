@@ -465,7 +465,8 @@ body {
   --fade-top: 92px;
   --fade-end: 40px;
 }
-html {
+html,
+body {
   scroll-padding-top: calc(var(--fade-top) + env(safe-area-inset-top, 0px));
 }
 .topbar,
@@ -522,11 +523,39 @@ body::after {
     --fade-top: 84px;
     --fade-end: calc(var(--barh) + var(--sab) + 28px);
   }
-  html {
+  html,
+  body {
     scroll-padding-bottom: var(--fade-end);
   }
   #app .phtop ~ main.wrap:not(.dash) {
     padding-top: 20px;
+  }
+}
+/* Safari на iPhone рисует страницу и под «бровью», и под строкой поиска, а закреплённые
+   элементы туда не пускает. Поэтому на сенсорных экранах прокручивается body ровно
+   в границах окна: за панелями браузера остаётся только фон html. */
+@media screen and (max-width: 767px),
+  screen and (hover: none) and (pointer: coarse) {
+  html {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  body {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* поле по краям, которое раньше давал сам body */
+  #app {
+    margin: 8px;
+  }
+  /* открыто окно: полосы за панелями темнеют вместе с экраном */
+  html:has(> body:is(.sheet-lock, .qa-lock)) {
+    background: color-mix(in srgb, var(--bg) 57%, #0d1016);
   }
 }
 @media print {
