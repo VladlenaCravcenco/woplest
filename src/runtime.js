@@ -1,3 +1,4 @@
+import { loadPlan } from "./settings/plan.js";
 import { render, showErr } from "./shell/render.js";
 import { checkReminders, soundCfg, play } from "./tasks/reminders.js";
 import {
@@ -373,6 +374,7 @@ export function adoptMerged(merged) {
 export async function initCloud() {
   var A = ACC();
   if (!A) return;
+  loadPlan(A);
   CL.pending = true;
   try {
     baseJson = localStorage.getItem(storeKey + ".base") || "";

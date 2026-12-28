@@ -566,6 +566,11 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
             .trim()
             .split(/\s+/)[0] || "",
         email: u.email || "",
+        avatar: /^https:/.test(
+          (u.user_metadata && u.user_metadata.avatar_url) || "",
+        )
+          ? u.user_metadata.avatar_url
+          : "",
         signOut: signOut,
         offline: !!offline,
         sb: sb,

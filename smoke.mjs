@@ -41,6 +41,14 @@ let signIn;
 w.supabase = {
   createClient: () => ({
     rpc: async () => ({ data: [] }),
+    from() {
+      const q = {
+        select: () => q,
+        eq: () => q,
+        limit: async () => ({ data: [{ plan_id: "pro", status: "active" }] }),
+      };
+      return q;
+    },
     auth: {
       getSession: async () => ({ data: { session: null } }),
       onAuthStateChange(fn) {
@@ -87,7 +95,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
   );
   assert(
     document.querySelector(
-      '[data-b="' + (k === "settings" ? "account" : k) + '"][aria-current]',
+      '[data-b="' + k + '"][aria-current]',
     ),
   );
   if (k === "today") {
@@ -310,6 +318,8 @@ document.querySelector('[data-b="work"]').click();
 assert.equal(document.querySelectorAll(".grid.cols .day").length, 7);
 assert.equal(document.querySelectorAll(".nav .btab span").length, 5);
 assert.equal(document.querySelectorAll("#sync").length, 1);
+assert(document.querySelector(".topbar .crumbs .here").textContent);
+assert.equal(document.querySelector(".acchip small").textContent, "Pro");
 assert.equal(document.querySelector(".ttitle").textContent, "Edited task");
 const monday = ".grid.cols .day:first-child";
 const mondayInput = document.querySelector(monday + " form.add input");

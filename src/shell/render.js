@@ -117,6 +117,7 @@ export function render0() {
   const children = [
     ...navigationNodes(
       phone,
+      ui.settings || ui.board,
       ui.sync,
       syncText(ui.sync),
       {

@@ -12,7 +12,7 @@ const boards = [
   ["finance", "wallet", "boardFin"],
 ] as const;
 type Board = (typeof boards)[number][0];
-type Screen = Board | "settings" | "account";
+export type Screen = Board | "settings" | "account";
 interface Props {
   active: Screen;
   account: boolean;
@@ -86,9 +86,7 @@ export function Navigation({
       </div>
       {boards.map(([id, icon, key]) => tab(id, icon, t(key)))}
       <div className="navsp" />
-      {account
-        ? tab("account", "user", acctLabel())
-        : tab("settings", "sliders", t("setBtn"))}
+      {tab("settings", "sliders", t("setBtn"))}
       <div className="navsync">
         <SyncStatus sync={sync} label={syncLabel} />
       </div>

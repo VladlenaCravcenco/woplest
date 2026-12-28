@@ -11,12 +11,15 @@ import { createRoot, type Root } from "react-dom/client";
 import { flushSync, createPortal } from "react-dom";
 import { Dashboard } from "../dashboard/Dashboard";
 import { Navigation, SyncStatus } from "./BoardTabs";
+import { AccountChip, Crumbs } from "./TopBar";
 import { lang } from "../i18n/messages.js";
 import type { ComponentProps } from "react";
 
 // Keep React event delegation on stable nodes while other screens still use DOM.
 const phoneBar = document.createElement("header");
 phoneBar.className = "phtop";
+const topBar = document.createElement("header");
+topBar.className = "topbar";
 const nav = document.createElement("nav");
 nav.className = "btabs nav";
 const navRoot = createRoot(nav);
@@ -25,6 +28,7 @@ main.id = "main";
 let dashboard: Root | undefined;
 export function navigationNodes(
   phone: boolean,
+  screen: string,
   sync: string,
   label: string,
   props: Omit<ComponentProps<typeof Navigation>, "phone" | "sync" | "label">,
@@ -79,11 +83,25 @@ export function navigationNodes(
             taskHost,
           )}
         {phone &&
-          createPortal(<SyncStatus sync={sync} label={label} />, phoneBar)}
+          createPortal(
+            <>
+              <SyncStatus sync={sync} label={label} />
+              <AccountChip active={props.active} />
+            </>,
+            phoneBar,
+          )}
+        {!phone &&
+          createPortal(
+            <>
+              <Crumbs screen={screen} />
+              <AccountChip active={props.active} />
+            </>,
+            topBar,
+          )}
       </>,
     ),
   );
-  return phone ? [phoneBar, nav] : [nav];
+  return phone ? [phoneBar, nav] : [nav, topBar];
 }
 export function dashboardMain(settings = false) {
   main.className = "wrap";
