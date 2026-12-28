@@ -6,6 +6,7 @@ Node.js 22.24+, npm. Запуск: `npm ci`, затем `npm run dev` и отк�
 - `npm test` — проверка TypeScript, сборка и тест интерфейса в jsdom с имитацией Supabase.
 - `npm run build` — собрать сайт в dist. Для локальной проверки сборки: `npm run preview`.
 - Cloudflare Pages: Build command — `npm run build`, Output directory — `dist`. Для Wrangler сначала выполнить сборку. Не публиковать корень проекта.
+- GitHub Pages: личная копия https://vladlenacravcenco.github.io/woplest/app/, собирается через `npm run build:pages` после каждого push в main ([workflow](.github/workflows/pages.yml)). [pages.mjs](pages.mjs) добавляет к путям `/woplest/`.
 
 ## Структура
 

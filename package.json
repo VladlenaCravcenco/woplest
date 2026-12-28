@@ -6,6 +6,7 @@
     "test": "npm run build && node smoke.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:pages": "tsc && vite build --base=/woplest/ && node pages.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
