@@ -460,3 +460,80 @@ body {
     font-size: 16px;
   }
 }
+
+/* Верхняя строка и меню закреплены. Под ними содержимое мягко размывается
+   и тает в цвет фона, поэтому не спорит с кнопками. */
+:root {
+  --fade-top: 92px;
+  --fade-end: 40px;
+}
+html {
+  scroll-padding-top: calc(var(--fade-top) + env(safe-area-inset-top, 0px));
+}
+.topbar,
+.phtop {
+  position: sticky;
+  top: 8px; /* там же, где строка стоит до прокрутки */
+  z-index: 11;
+  /* пустое место строки не мешает нажимать на то, что под ней */
+  pointer-events: none;
+}
+:is(.topbar, .phtop) > * {
+  pointer-events: auto;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+body::before {
+  top: 0;
+  height: calc(var(--fade-top) + env(safe-area-inset-top, 0px));
+  background: linear-gradient(
+    var(--bg),
+    color-mix(in srgb, var(--bg) 88%, transparent) 50%,
+    color-mix(in srgb, var(--bg) 60%, transparent) 75%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+body::after {
+  bottom: 0;
+  height: var(--fade-end);
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--bg) 60%, transparent) 25%,
+    color-mix(in srgb, var(--bg) 88%, transparent) 50%,
+    var(--bg)
+  );
+  -webkit-mask-image: linear-gradient(transparent, #000 30%);
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+.acchip {
+  background: color-mix(in srgb, var(--surface) 70%, var(--bg));
+}
+@media (max-width: 767px) {
+  :root {
+    --fade-top: 84px;
+    --fade-end: calc(var(--barh) + var(--sab) + 28px);
+  }
+  html {
+    scroll-padding-bottom: var(--fade-end);
+  }
+  #app .phtop ~ main.wrap:not(.dash) {
+    padding-top: 20px;
+  }
+}
+@media print {
+  body::before,
+  body::after {
+    display: none;
+  }
+}
