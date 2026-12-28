@@ -93,11 +93,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     !document.querySelector("#errbox"),
     document.querySelector("#errbox")?.textContent,
   );
-  assert(
-    document.querySelector(
-      '[data-b="' + k + '"][aria-current]',
-    ),
-  );
+  assert(document.querySelector('[data-b="' + k + '"][aria-current]'));
   if (k === "today") {
     const tabs = document.querySelector("nav.btabs");
     assert.equal(document.querySelectorAll(".dgrid .dcell").length, 8);
@@ -238,8 +234,8 @@ taskFields[1].dispatchEvent(new Event("change", { bubbles: true }));
 document.querySelector("#qa-go").click();
 const quickState = () =>
   JSON.parse(localStorage.getItem("weekplanner.v1.test"));
-let datedTask = quickState().weeks
-  .flatMap((week) => week.tasks)
+let datedTask = quickState()
+  .weeks.flatMap((week) => week.tasks)
   .find((task) => task.title === "Quick dated task");
 assert.equal(datedTask.day, "2026-12-27");
 document.querySelector(".nav-add").click();
@@ -261,7 +257,9 @@ reminderSwitch.dispatchEvent(new Event("change", { bubbles: true }));
 let repeat = document.querySelector("#qa-ov .qa-reminder select");
 repeat.value = "monthly";
 repeat.dispatchEvent(new Event("change", { bubbles: true }));
-let reminderTime = document.querySelector("#qa-ov .qa-reminder input[type=time]");
+let reminderTime = document.querySelector(
+  "#qa-ov .qa-reminder input[type=time]",
+);
 reminderTime.value = "08:15";
 reminderTime.dispatchEvent(new Event("change", { bubbles: true }));
 document.querySelector("#qa-go").click();
@@ -271,21 +269,23 @@ assert.equal(payment.due, "2026-12-28");
 assert(payment.remind);
 assert.equal(payment.repeat, "monthly");
 assert.equal(payment.time, "08:15");
-let paymentTask = quickState().weeks
-  .flatMap((week) => week.tasks)
+let paymentTask = quickState()
+  .weeks.flatMap((week) => week.tasks)
   .find((task) => task.id === payment.taskId);
 assert.equal(paymentTask.day, payment.due);
 assert.equal(paymentTask.ppId, payment.id);
 assert.equal(paymentTask.repeat, "monthly");
 assert.equal(paymentTask.repeatDate, payment.due);
 // Another tab's copy arrives as is; also lets a test undo a jump in time.
-const loadState = (value) =>
+const loadState = (value) => {
+  localStorage.setItem("weekplanner.v1.test", JSON.stringify(value));
   w.dispatchEvent(
     Object.assign(new Event("storage"), {
       key: "weekplanner.v1.test",
       newValue: JSON.stringify(value),
     }),
   );
+};
 const beforeJump = quickState();
 clock = new Date(2027, 0, 28, 12);
 document.dispatchEvent(new Event("visibilitychange"));
@@ -407,7 +407,58 @@ const nextDay = (date) => {
 nextDay(new Date(2026, 11, 26, 9));
 assert(!row("Close today"));
 assert(row("Leave open"));
+// Weekly task finished on Saturday comes back once on its own weekday, steps cleared.
+const weekly = stored();
+const base = {
+  urgent: false,
+  notes: "",
+  remind: "",
+  status: "todo",
+  day: "2026-12-26",
+};
+weekly.weeks[0].tasks.push({
+  ...base,
+  id: "wk",
+  title: "Weekly run",
+  from: "2026-12-24",
+  pin: true,
+  subs: [{ id: "s", text: "Warm up", done: true }],
+});
+// A task planned ahead has already created next week.
+weekly.weeks = weekly.weeks.filter((week) => week.id !== "2026-12-28");
+weekly.weeks.push({
+  id: "2026-12-28",
+  tasks: [
+    {
+      ...base,
+      id: "ahead",
+      title: "Planned ahead",
+      day: "2026-12-30",
+      from: "2026-12-30",
+      pin: false,
+    },
+  ],
+});
+loadState(weekly);
+row("Weekly run").querySelector(".dchk").click();
+assert(row("Weekly run").classList.contains("done"));
+const repeats = () =>
+  stored()
+    .weeks.find((week) => week.id === "2026-12-28")
+    .tasks.filter((task) => task.title === "Weekly run");
 nextDay(new Date(2026, 11, 28, 9));
+assert.equal(repeats().length, 1);
+assert.deepEqual(
+  [repeats()[0].day, repeats()[0].status, repeats()[0].subs[0].done],
+  ["2026-12-31", "todo", false],
+);
+// Deleted by the person: must not come back on the next tick.
+const removed = stored();
+const nextWeek = removed.weeks.find((week) => week.id === "2026-12-28");
+nextWeek.tasks = nextWeek.tasks.filter((task) => task.title !== "Weekly run");
+loadState(removed);
+nextDay(new Date(2026, 11, 28, 10));
+assert.equal(repeats().length, 0);
 assert(row("Leave open"));
 const newest = stored().weeks.find((week) => week.id === "2026-12-28");
 assert.equal(

@@ -50,7 +50,6 @@ export function setStatus(id, st) {
   var x = f.t,
     td = today();
   x.status = st;
-  if (st === "done") x.pin = false;
   if (st === "done") {
     if (x.stay && x.stay === x.day && x.day < td) x.doneOn = x.day;
     else {

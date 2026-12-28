@@ -7,7 +7,6 @@ import {
   inWeek,
   addDays,
   dow,
-  newId,
 } from "./shared/dates.js";
 import { weeksSorted, normalize, loadLocal } from "./store/planner.js";
 import { merge3, canon, same } from "./services/merge.js";
@@ -510,15 +509,11 @@ export function rollWeek() {
   if (!prev) return false;
   if (!cur) {
     cur = { id: start, tasks: [] };
-    /* id выводим из прежнего: два устройства не создадут один повтор дважды */
-    recurring(prev).forEach(function (x) {
-      var d = addDays(start, dow(x.from || x.day));
-      cur.tasks.push(recurTask(x, d, x.id + "." + start));
-    });
     state.weeks.push(cur);
     viewWeek = start;
     ch = true;
   }
+  if (repeatInto(cur, prev)) ch = true;
   prev.tasks = prev.tasks.filter(function (x) {
     if (x.status === "done" || x.stay === x.day) return true;
     x.day = td;
@@ -541,6 +536,24 @@ export function settleWeek() {
   save();
   render();
 }
+/* Повторы добавляем один раз на неделю, даже если её уже создала задача «на потом»:
+   отметка rec не даёт вернуть повтор, который человек удалил. */
+function repeatInto(week, prev) {
+  if (week.rec) return false;
+  week.rec = true;
+  recurring(prev).forEach(function (x) {
+    if (
+      week.tasks.some(function (y) {
+        return y.pin && y.title === x.title;
+      })
+    )
+      return;
+    /* id выводим из прежнего: два устройства не создадут один повтор дважды */
+    var id = x.id.replace(/\.\d{4}-\d\d-\d\d$/, "") + "." + week.id;
+    week.tasks.push(recurTask(x, addDays(week.id, dow(x.from || x.day)), id));
+  });
+  return true;
+}
 function recurTask(x, d, id) {
   return {
     id: id,
@@ -555,6 +568,9 @@ function recurTask(x, d, id) {
     firedOn: "",
     snooze: 0,
     doneOn: "",
+    subs: (x.subs || []).map(function (s) {
+      return { id: s.id, text: s.text, done: false };
+    }),
   };
 }
 export function newWeek() {
@@ -563,7 +579,6 @@ export function newWeek() {
   var carry = last.tasks.filter(function (x) {
     return x.status !== "done";
   });
-  var recur = recurring(last);
   last.tasks = last.tasks.filter(function (x) {
     return x.status === "done";
   });
@@ -573,11 +588,9 @@ export function newWeek() {
     x.snooze = 0;
     return x;
   });
-  recur.forEach(function (x) {
-    var d = addDays(start, dow(x.from || x.day));
-    tasks.push(recurTask(x, d, newId()));
-  });
-  state.weeks.push({ id: start, tasks: tasks });
+  var week = { id: start, tasks: tasks };
+  repeatInto(week, last);
+  state.weeks.push(week);
   normalize();
   viewWeek = start;
   ui.confirmNew = false;

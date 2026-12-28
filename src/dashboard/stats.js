@@ -376,7 +376,7 @@ export function dashStats() {
   var all = [];
   state.weeks.forEach(function (w) {
     w.tasks.forEach(function (x) {
-      if (!x.pin) all.push({ x: x, w: w });
+      all.push({ x: x, w: w });
     });
   });
   S.all = all;
@@ -549,7 +549,7 @@ export function navCounts() {
     n = 0;
   state.weeks.forEach(function (w) {
     w.tasks.forEach(function (x) {
-      if (!x.pin && x.day === td && x.status !== "done") n++;
+      if (x.day === td && x.status !== "done") n++;
     });
   });
   return {

@@ -328,13 +328,7 @@ export function dayTools(w: Week) {
     </div>
   );
 }
-export function summary(w0: Week) {
-  var w = {
-    id: w0.id,
-    tasks: w0.tasks.filter(function (x) {
-      return !x.pin;
-    }),
-  };
+export function summary(w: Week) {
   var g = groups(w),
     n = w.tasks.length;
   var urg = w.tasks.filter(function (x) {
