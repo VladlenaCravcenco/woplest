@@ -260,7 +260,6 @@ export function qaGo(n) {
 export function qaFabSync() {
   var b = document.getElementById("qa-fab");
   if (!b) return;
-  b.title = qt("open");
   b.setAttribute("aria-label", qt("open"));
   var l = b.querySelector(".qa-fl");
   if (l && l.textContent !== qt("fab")) l.textContent = qt("fab");

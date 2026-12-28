@@ -167,6 +167,75 @@ body {
     background: #f58a8a;
   }
 }
+/* узкая панель: название раздела вытягивается из меню каплей */
+@media (min-width: 768px) and (width < 1280px) {
+  #app .nav .btab span,
+  #qa-fab .qa-fl {
+    position: absolute;
+    left: calc(100% + 12px); /* край меню */
+    top: calc(50% - 22px);
+    width: max-content;
+    max-width: none;
+    height: 44px;
+    overflow: visible;
+    margin: 0 0 0 36px;
+    padding: 0 20px 0 2px;
+    border-radius: 0 22px 22px 0;
+    background: var(--shell);
+    color: transparent;
+    font: 500 14px/44px var(--font-body);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 1;
+    visibility: hidden;
+    transform: scaleX(0);
+    transform-origin: -36px 50%;
+    transition:
+      transform 0.2s ease-in,
+      color 0.08s,
+      visibility 0s 0.2s;
+  }
+  /* перемычка: широкая у меню, тонкая посередине, дальше сама капля */
+  #app .nav .btab span::before,
+  #qa-fab .qa-fl::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -37px;
+    width: 38px;
+    height: 44px;
+    background: inherit;
+    clip-path: path(
+      "M0 3 H1 C2 9 7 12 13 12 C22 12 24 0 38 0 V44 C24 44 22 32 13 32 C7 32 2 35 1 41 H0 Z"
+    );
+  }
+  #app .nav .btab:focus-visible span,
+  #qa-fab:focus-visible .qa-fl {
+    visibility: visible;
+    color: var(--shell-ink);
+    transform: none;
+    transition:
+      transform 0.45s cubic-bezier(0.34, 1.45, 0.64, 1),
+      color 0.2s 0.12s;
+  }
+  @media (hover: hover) {
+    #app .nav .btab:hover span,
+    #qa-fab:hover .qa-fl {
+      visibility: visible;
+      color: var(--shell-ink);
+      transform: none;
+      transition:
+        transform 0.45s cubic-bezier(0.34, 1.45, 0.64, 1),
+        color 0.2s 0.12s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #app .nav .btab span,
+    #qa-fab .qa-fl {
+      transition: none !important;
+    }
+  }
+}
 @media (min-width: 1280px) {
   :root {
     --navw: 252px;
@@ -191,14 +260,10 @@ body {
   }
   #app .nav .btab span,
   #qa-fab .qa-fl {
-    position: static;
-    transform: none;
-    visibility: visible;
+    max-width: none;
+    margin: 0;
     opacity: 1;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-    color: inherit;
+    white-space: nowrap;
     font: inherit;
     transition: none;
   }
