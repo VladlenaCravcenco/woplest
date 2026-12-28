@@ -38,10 +38,6 @@
 #app .week .cal {
   flex: none;
 }
-/* у недели стрелки смотрят вверх и вниз, как она листается */
-.weeknav.updown .iconbtn svg {
-  transform: rotate(90deg);
-}
 #app .calh {
   padding: 2px 0 6px;
   font-size: 13px;

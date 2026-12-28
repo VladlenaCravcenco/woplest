@@ -13,11 +13,22 @@ export function weeksSorted() {
     return a.id < b.id ? -1 : 1;
   });
 }
+/* Неделя для показа: пока в ней нет задач, в данные она не попадает. */
+export function blankWeek(id) {
+  return { id: id, tasks: [] };
+}
+export function weekOn(id) {
+  return (
+    state.weeks.find(function (w) {
+      return w.id === id;
+    }) || blankWeek(id)
+  );
+}
 export function curWeek() {
   return (
     state.weeks.filter(function (w) {
       return w.id === viewWeek;
-    })[0] || weeksSorted()[0]
+    })[0] || (viewWeek ? blankWeek(viewWeek) : weeksSorted()[0])
   );
 }
 

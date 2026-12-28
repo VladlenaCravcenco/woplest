@@ -11,6 +11,7 @@ export function setBoard(b) {
   ui.sheet = null;
   ui.open = null;
   if (b !== ui.board || was) ui.toTop = true;
+  if (b !== ui.board) ui.calOff = 0;
   if (b !== ui.board) ui.swap = j > i ? "r" : "l";
   ui.board = b;
   try {

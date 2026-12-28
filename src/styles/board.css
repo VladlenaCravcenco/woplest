@@ -496,7 +496,49 @@
 /* рядом с длинным названием дня места хватает только на срочные */
 @media (max-width: 374px), (min-width: 1100px) and (max-width: 1379px) {
   .grid.cols .dsum span:not(.urgc),
-  .strip + .day .dsum span:not(.urgc) {
+  .weekview + .day .dsum span:not(.urgc) {
     display: none;
+  }
+}
+
+/* недели листаются вверх и вниз */
+.weekview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden auto;
+  overscroll-behavior: auto contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  max-height: max(440px, calc(100vh - var(--top, 0px) - 16px));
+  max-height: max(440px, calc(100svh - var(--top, 0px) - 16px));
+  border-radius: 24px;
+}
+.weekview::-webkit-scrollbar {
+  display: none;
+}
+#app .weekview > * {
+  flex: none;
+  box-sizing: border-box;
+  margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* у недели стрелки смотрят вверх и вниз, как она листается */
+.weeknav.updown .iconbtn svg {
+  transform: rotate(90deg);
+}
+#app .weeknav > .btn {
+  height: 44px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 22px;
+  font-weight: 500;
+}
+@media (max-width: 767px) {
+  #app .weeknav > .btn {
+    padding-inline: 12px;
   }
 }

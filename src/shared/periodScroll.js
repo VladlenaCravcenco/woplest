@@ -1,9 +1,9 @@
-import { ui } from "../runtime.js";
+import { ui, viewWeek, selectWeek } from "../runtime.js";
 import { render } from "../shell/render.js";
-import { addDays } from "../shared/dates.js";
-import { addMonths } from "./events.js";
+import { addDays, mondayOf, today } from "./dates.js";
+import { addMonths } from "../calendar/events.js";
 
-/* Лента календаря: прошлый, текущий и следующий период стоят рядом.
+/* Лента календаря и рабочих недель: прошлый, текущий и следующий период стоят рядом.
    Неделя листается вверх и вниз, месяц влево и вправо. Когда лента
    остановилась на соседнем периоде, он становится текущим, и лента
    снова собирается вокруг него, поэтому листать можно бесконечно. */
@@ -17,6 +17,22 @@ export function calStep(n) {
   ui.calOff = 0;
   render();
 }
+/* в «Рабочем» можно уйти и на неделю, которой ещё нет: её создаст первая задача */
+export function weekStep(n, off = 0) {
+  const id = addDays(viewWeek, 7 * n);
+  selectWeek(id);
+  ui.viewFree = id;
+  ui.open = null;
+  ui.calOff = off;
+  render();
+}
+export function weekToday() {
+  selectWeek(mondayOf(today()));
+  ui.viewFree = viewWeek;
+  ui.wDay = today();
+  ui.calOff = 0;
+  render();
+}
 /* пока лента едет, перерисовка ждёт: иначе она сбросила бы прокрутку */
 export function calBusy() {
   if (Date.now() - (ui.calMove || 0) > 1500) return false;
@@ -24,12 +40,13 @@ export function calBusy() {
   return true;
 }
 export function mountStrip() {
-  const box = document.querySelector(".calview");
+  const box = document.querySelector(".calview, .weekview");
   if (!box) {
     ui.calMove = 0;
     return;
   }
-  const week = ui.pView === "week",
+  const work = box.classList.contains("weekview"),
+    week = work || ui.pView === "week",
     pos = week ? "scrollTop" : "scrollLeft",
     size = week ? "clientHeight" : "clientWidth",
     start = (el) => (week ? el.offsetTop : el.offsetLeft),
@@ -42,6 +59,12 @@ export function mountStrip() {
     dragged = false,
     wheelAt = 0;
 
+  /* длинная неделя прокручивается внутри, а лента целиком видна на экране */
+  if (work)
+    box.style.setProperty(
+      "--top",
+      Math.round(box.getBoundingClientRect().top + window.scrollY) + "px",
+    );
   box.style.height = cur.offsetHeight + "px";
   /* соседняя неделя не ниже окна, иначе до её начала не долистать */
   if (week)
@@ -65,12 +88,17 @@ export function mountStrip() {
       return;
     }
     /* длинная неделя прокручивается и внутри себя: место запоминается */
-    ui.calOff = week
+    const off = week
       ? Math.max(
           0,
           Math.min(box[pos] - start(pages[i]), length(pages[i]) - box[size]),
         )
       : 0;
+    ui.calOff = off;
+    if (i !== 1 && work) {
+      weekStep(i - 1, off);
+      return;
+    }
     if (i !== 1) ui.pAnchor = stepDate(i - 1);
     if (i !== 1 || ui.calPending) render();
   }
@@ -131,7 +159,8 @@ export function mountStrip() {
   /* мышью ленту можно тянуть, как пальцем */
   box.addEventListener("pointerdown", (e) => {
     dragged = false;
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    /* в «Рабочем» мышью перетаскивают сами задачи */
+    if (work || e.pointerType !== "mouse" || e.button !== 0) return;
     drag = {
       at: week ? e.clientY : e.clientX,
       from: box[pos],

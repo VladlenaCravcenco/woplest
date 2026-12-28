@@ -28,6 +28,11 @@ export function taskDates(day, td = today()) {
 export function addTask(w, date, title) {
   title = title.trim();
   if (!title) return;
+  var known = state.weeks.find(function (x) {
+    return x.id === w.id;
+  });
+  if (known) w = known;
+  else state.weeks.push(w);
   w.tasks.push({
     id: newId(),
     title: title,

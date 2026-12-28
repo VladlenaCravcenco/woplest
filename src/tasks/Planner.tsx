@@ -1,3 +1,5 @@
+import { Fragment, type ReactNode } from "react";
+import { weekOn } from "../store/planner.js";
 import { Icon } from "../shared/Icon";
 import { DomNode } from "../shared/DomNode";
 import { plannerUI } from "../store/plannerUI";
@@ -208,13 +210,14 @@ export function Day({
     </section>
   );
 }
-export function dayStrip(w: Week) {
+export function dayStrip(w: Week, side = false) {
   const ui = plannerUI();
   var L: keyof typeof D = lang(),
     td = today();
   return (
     <div
-      className="strip"
+      className={"strip" + (side ? "" : " cur")}
+      inert={side}
       role="group"
       aria-label={L === "en" ? "Day of the week" : "День недели"}
     >
@@ -246,58 +249,71 @@ export function dayStrip(w: Week) {
     </div>
   );
 }
+/* день, который раскрыт, когда неделя открывается */
+function firstDay(w: Week) {
+  return inWeek(w, today()) ? today() : w.id;
+}
+/* прошлая, текущая и следующая неделя; листает их shared/periodScroll.js */
+function weekScroll(w: Week, show: (w: Week, side: boolean) => ReactNode) {
+  return (
+    <div key="weeks" className="weekview">
+      {[-7, 0, 7].map((n) => (
+        <Fragment key={n}>
+          {show(n ? weekOn(addDays(w.id, n)) : w, !!n)}
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+const ALL = [0, 1, 2, 3, 4, 5, 6];
+function weekColumns(w: Week, side: boolean) {
+  const picked = side ? firstDay(w) : plannerUI().wDay;
+  return (
+    <div
+      className={"grid cols" + (side ? "" : " cur")}
+      inert={side}
+      style={{
+        gridTemplateColumns: ALL.map((i) =>
+          addDays(w.id, i) === picked ? "minmax(0, 2.1fr)" : "minmax(0, 1fr)",
+        ).join(" "),
+      }}
+    >
+      {ALL.map((i) => (
+        <Day
+          key={i}
+          week={w}
+          index={i}
+          fixed
+          column={addDays(w.id, i) === picked ? "wide" : "slim"}
+        />
+      ))}
+    </div>
+  );
+}
+function weekList(w: Week, side: boolean) {
+  return (
+    <div className={"grid" + (side ? "" : " cur")} inert={side}>
+      {ALL.map((i) => (
+        <Day key={i} week={w} index={i} />
+      ))}
+    </div>
+  );
+}
 export function Planner({ week: w }: { week: Week }) {
   const ui = plannerUI();
   if ((PHONE.matches || WIDE.matches) && (!ui.wDay || !inWeek(w, ui.wDay)))
-    ui.wDay = inWeek(w, today()) ? today() : w.id;
+    ui.wDay = firstDay(w);
   if (PHONE.matches) {
     return (
       <>
-        {dayStrip(w)}
+        {weekScroll(w, dayStrip)}
         <Day week={w} index={dow(ui.wDay)} fixed />
         {summary(w)}
       </>
     );
   }
-  var all = [0, 1, 2, 3, 4, 5, 6];
-  if (WIDE.matches)
-    return [
-      summary(w),
-      <div
-        key="grid"
-        className="grid cols"
-        style={{
-          gridTemplateColumns: all
-            .map((i) =>
-              addDays(w.id, i) === ui.wDay
-                ? "minmax(0, 2.1fr)"
-                : "minmax(0, 1fr)",
-            )
-            .join(" "),
-        }}
-      >
-        {all.map(function (i) {
-          return (
-            <Day
-              key={i}
-              week={w}
-              index={i}
-              fixed
-              column={addDays(w.id, i) === ui.wDay ? "wide" : "slim"}
-            />
-          );
-        })}
-      </div>,
-    ];
-  return [
-    summary(w),
-    dayTools(w),
-    <div key="grid" className="grid">
-      {all.map(function (i) {
-        return <Day key={i} week={w} index={i} />;
-      })}
-    </div>,
-  ];
+  if (WIDE.matches) return [summary(w), weekScroll(w, weekColumns)];
+  return [summary(w), dayTools(w), weekScroll(w, weekList)];
 }
 export function dayTools(w: Week) {
   const ui = plannerUI();

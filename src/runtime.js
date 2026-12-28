@@ -1,13 +1,7 @@
 import { loadPlan } from "./settings/plan.js";
 import { render, showErr } from "./shell/render.js";
 import { checkReminders, soundCfg, play } from "./tasks/reminders.js";
-import {
-  mondayOf,
-  today,
-  inWeek,
-  addDays,
-  dow,
-} from "./shared/dates.js";
+import { mondayOf, today, inWeek, addDays, dow } from "./shared/dates.js";
 import { weeksSorted, normalize, loadLocal } from "./store/planner.js";
 import { merge3, canon, same } from "./services/merge.js";
 import { setSync } from "./services/storage.js";
@@ -239,9 +233,10 @@ export function fixView() {
     ws = weeksSorted();
   if (
     viewWeek &&
-    state.weeks.some(function (w) {
-      return w.id === viewWeek;
-    })
+    (ui.viewFree === viewWeek ||
+      state.weeks.some(function (w) {
+        return w.id === viewWeek;
+      }))
   )
     return;
   var cur = ws.filter(function (w) {

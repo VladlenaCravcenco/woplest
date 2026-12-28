@@ -2,7 +2,7 @@ import { Icon } from "../shared/Icon";
 import { DomNode } from "../shared/DomNode";
 import { plannerUI } from "../store/plannerUI";
 import { monthLabel, addMonths, eventsOn } from "./events.js";
-import { calStep, stepDate } from "./scroll.js";
+import { calStep, stepDate } from "../shared/periodScroll.js";
 import { headSync } from "../shell/header.js";
 import { render } from "../shell/render.js";
 import { lang, t, D } from "../i18n/messages.js";

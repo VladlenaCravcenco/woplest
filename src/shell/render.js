@@ -12,7 +12,7 @@ import { dashboardMain, closeDashboard, navigationNodes } from "./reactViews";
 import { financeHeader, finTabs } from "../finance/transactions.js";
 import { financeBody } from "../finance/planning.js";
 import { pInit } from "../calendar/events.js";
-import { calBusy, mountStrip } from "../calendar/scroll.js";
+import { calBusy, mountStrip } from "../shared/periodScroll.js";
 import { dayPanel } from "../calendar/panels.js";
 import { endedBanner, newWeekPanel } from "../tasks/banners.js";
 import { teamPanel } from "../reports/team.js";

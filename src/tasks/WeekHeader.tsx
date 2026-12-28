@@ -1,25 +1,16 @@
 import { lang, t } from "../i18n/messages.js";
-import { weeksSorted } from "../store/planner.js";
+import { weekStep, weekToday } from "../shared/periodScroll.js";
 import { inWeek, today, rangeLabel } from "../shared/dates.js";
 import { headSync } from "../shell/header.js";
-import { selectWeek, ui, PHONE, db, uid } from "../runtime.js";
+import { ui, PHONE, db, uid } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { togglePanel } from "./saved.js";
 import { Icon } from "../shared/Icon";
 import { DomNode } from "../shared/DomNode";
 import type { Week } from "./types";
 export function WeekHeader({ week }: { week: Week }) {
-  const weeks: Week[] = weeksSorted();
-  const index = weeks.findIndex((x) => x.id === week.id);
   const phone = PHONE.matches;
   const label = rangeLabel(week.id, lang());
-  function step(delta: number) {
-    const next = weeks[index + delta];
-    if (!next) return;
-    selectWeek(next.id);
-    ui.open = null;
-    render();
-  }
   const panels = [["team", "team", "teamBtn"]] as const;
   return (
     <>
@@ -31,28 +22,30 @@ export function WeekHeader({ week }: { week: Week }) {
           <span className="eyebrow">{t("app")}</span>
           <DomNode node={headSync()} />
         </div>
-        <div className="weeknav">
+        <div className="weeknav updown">
           <button
             className="iconbtn"
-            disabled={index <= 0}
             title={t("prevW")}
             aria-label={t("prevW")}
-            onClick={() => step(-1)}
+            onClick={() => weekStep(-1)}
           >
             <Icon name="prev" />
           </button>
           <h1>{phone ? label.replace(/,?\s*\d{4}$/, "") : label}</h1>
           <button
             className="iconbtn"
-            disabled={index >= weeks.length - 1}
             title={t("nextW")}
             aria-label={t("nextW")}
-            onClick={() => step(1)}
+            onClick={() => weekStep(1)}
           >
             <Icon name="next" />
           </button>
-          {!phone && inWeek(week, today()) && (
-            <span className="badge">{t("cur")}</span>
+          {inWeek(week, today()) ? (
+            !phone && <span className="badge">{t("cur")}</span>
+          ) : (
+            <button className="btn" onClick={weekToday}>
+              {t("pToday")}
+            </button>
           )}
         </div>
       </div>

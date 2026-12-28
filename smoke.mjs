@@ -312,14 +312,14 @@ await wait();
 assert(document.querySelector('[data-b="account"][aria-current]'));
 assert(document.querySelector('[data-fid="to-account"]'));
 document.querySelector('[data-b="work"]').click();
-assert.equal(document.querySelectorAll(".strip .sday").length, 7);
-document.querySelector(".strip .sday").click();
+assert.equal(document.querySelectorAll(".strip.cur .sday").length, 7);
+document.querySelector(".strip.cur .sday").click();
 assert.equal(
-  document.querySelector(".strip .sday").getAttribute("aria-pressed"),
+  document.querySelector(".strip.cur .sday").getAttribute("aria-pressed"),
   "true",
 );
 document.querySelector(".weeknav button:last-child").click();
-document.querySelector(".strip .sday:first-child").click();
+document.querySelector(".strip.cur .sday:first-child").click();
 let scheduledPayment = Array.from(document.querySelectorAll(".task")).find(
   (task) => task.querySelector(".tname").textContent.includes("Alex"),
 );
@@ -346,16 +346,16 @@ assert(document.querySelector('.sh [data-fid="ev-title"]'));
 document.querySelector(".sh-h button").click();
 assert(!document.querySelector(".sh"));
 document.querySelector('[data-b="work"]').click();
-assert.equal(document.querySelectorAll(".grid.cols .day").length, 7);
-assert.equal(document.querySelectorAll(".grid.cols .day.wide").length, 1);
-document.querySelector(".day.slim .dpick").click();
-assert(document.querySelector(".day:first-child.wide"));
+assert.equal(document.querySelectorAll(".grid.cols.cur .day").length, 7);
+assert.equal(document.querySelectorAll(".grid.cols.cur .day.wide").length, 1);
+document.querySelector(".grid.cols.cur .day.slim .dpick").click();
+assert(document.querySelector(".grid.cols.cur .day:first-child.wide"));
 assert.equal(document.querySelectorAll(".nav .btab span").length, 5);
 assert.equal(document.querySelectorAll("#sync").length, 1);
 assert(document.querySelector(".topbar .crumbs .here").textContent);
 assert.equal(document.querySelector(".acchip small").textContent, "Pro");
 assert.equal(document.querySelector(".tname").textContent, "Edited task");
-const monday = ".grid.cols .day:first-child";
+const monday = ".grid.cols.cur .day:first-child";
 const mondayInput = document.querySelector(monday + " form.add input");
 mondayInput.value = "Monday tennis";
 mondayInput.dispatchEvent(new Event("input", { bubbles: true }));
@@ -482,6 +482,27 @@ assert.equal(
   1,
 );
 assert(!document.querySelector("#errbox"));
+// An empty future week can be opened; it is stored only once it has a task.
+document.querySelector('[data-b="work"]').click();
+for (let i = 0; i < 3; i++)
+  document.querySelector(".weeknav .iconbtn:nth-of-type(2)").click();
+const future = ".grid.cols.cur .day:first-child";
+const futureDay = document
+  .querySelector(future + " form.add input")
+  .dataset.fid.slice(4);
+assert(!stored().weeks.some((week) => week.id === futureDay));
+const futureInput = document.querySelector(future + " form.add input");
+futureInput.value = "Planned ahead";
+futureInput.dispatchEvent(new Event("input", { bubbles: true }));
+futureInput.form.requestSubmit();
+assert.deepEqual(
+  stored()
+    .weeks.find((week) => week.id === futureDay)
+    .tasks.map((task) => [task.title, task.day]),
+  [["Planned ahead", futureDay]],
+);
+document.querySelector(".weeknav .btn").click();
+assert(document.querySelector(".grid.cols.cur .day.today.wide"));
 console.log(
   "Login, dashboard, navigation, tasks, subtasks, reminders, calendar and responsive layouts OK",
 );
