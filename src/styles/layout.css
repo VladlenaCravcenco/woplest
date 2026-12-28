@@ -318,6 +318,9 @@ body.sheet-lock {
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(10, 20, 40, 0.3);
 }
+.sh-ghost {
+  pointer-events: none;
+}
 .sh-h {
   position: sticky;
   top: 0;
@@ -376,14 +379,14 @@ body.sheet-lock {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sh-new {
+  .sh-new:not(.sh-grow) {
     animation: qafade 0.2s ease-out both;
   }
-  .sh-new .sh {
+  .sh-new:not(.sh-grow) .sh {
     animation: qapop 0.45s cubic-bezier(0.25, 0.5, 0.25, 1) both;
   }
   @media (max-width: 767px) {
-    .sh-new .sh {
+    .sh-new:not(.sh-grow) .sh {
       animation: qasheet 0.5s cubic-bezier(0.25, 0.5, 0.25, 1) both;
     }
   }

@@ -22,6 +22,7 @@ import { curSheet } from "./sheets.js";
 import { routeSync } from "./navigation.js";
 import { animate } from "../shared/motion.js";
 import "./liquidNav.js";
+import { whileBuilding } from "../shared/press.js";
 import { pageY, setPageY } from "../shared/pageScroll.js";
 
 export function showErr(e) {
@@ -53,7 +54,7 @@ export function render() {
   }
   if (calBusy()) return;
   try {
-    render0();
+    whileBuilding(render0);
   } catch (e) {
     showErr(e);
   }

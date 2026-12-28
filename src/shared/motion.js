@@ -339,11 +339,101 @@ function welcomeTasks(main) {
   known = new Set(rows.map(id));
 }
 
+/* Задача раскрывается из своей строки в списке и складывается обратно в неё. */
+const OPEN = "cubic-bezier(0.3, 0.7, 0.2, 1)";
+const SHADE = [{ backgroundColor: "transparent" }, {}];
+function rowOf(id) {
+  for (const el of document.querySelectorAll(`#app [data-fid="task-${id}"]`)) {
+    if (el.closest(".day")?.inert) continue;
+    const row = (el.closest(".tcard, .dprow") || el).getBoundingClientRect();
+    if (row.height && row.bottom > 0 && row.top < innerHeight)
+      return { row, name: textAt(el.querySelector(".tname, .dtt") || el) };
+  }
+  return null;
+}
+/* начало первой строки текста */
+function textAt(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const r = range.getClientRects()[0] || el.getBoundingClientRect();
+  return { x: r.left, y: r.top + r.height / 2 };
+}
+/** Окно, сжатое до строки: названия совпадают, лишнее обрезано. */
+function asRow(el, { row, name }) {
+  const s = el.getBoundingClientRect(),
+    title = textAt(el.querySelector(".ttitle, .tinput") || el),
+    x = name.x - title.x,
+    y = name.y - title.y,
+    cut = [
+      row.top - s.top - y,
+      s.right + x - row.right,
+      s.bottom + y - row.bottom,
+      row.left - s.left - x,
+    ].map((n) => Math.max(0, n) + "px");
+  return {
+    transform: `translate(${x}px, ${y}px)`,
+    clipPath: `inset(${cut.join(" ")} round 18px)`,
+  };
+}
+function asSheet(el) {
+  return {
+    transform: "none",
+    clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(el).borderRadius})`,
+  };
+}
+function growSheet(sheet) {
+  const el = sheet.querySelector(".sh"),
+    from = sheet.dataset.task && el.animate && rowOf(sheet.dataset.task);
+  if (!from) return false;
+  sheet.classList.add("sh-grow");
+  const time = { duration: 560, easing: OPEN };
+  el.animate([asRow(el, from), asSheet(el)], time);
+  sheet.animate(SHADE, time);
+  return true;
+}
+/** Снимок окна до пересборки экрана; возвращает то, что нужно сделать после неё. */
+export function foldSheet(id) {
+  const old = document.querySelector("#app .sh-ov:not(.sh-ghost)");
+  if (!old?.animate || !moving()) return () => {};
+  const ghost = old.cloneNode(true),
+    at = old.querySelector(".sh").scrollTop,
+    notes = old.querySelector("textarea")?.value;
+  return () => {
+    ghost.className = "sh-ov sh-ghost";
+    ghost.inert = true;
+    for (const el of ghost.querySelectorAll("[id], [data-fid]")) {
+      el.removeAttribute("id");
+      delete el.dataset.fid;
+    }
+    if (notes != null) ghost.querySelector("textarea").value = notes;
+    document.getElementById("app").append(ghost);
+    const el = ghost.querySelector(".sh"),
+      to = rowOf(id),
+      time = { duration: 380, easing: OPEN, fill: "forwards" };
+    el.scrollTop = at;
+    el.animate(
+      to
+        ? [asSheet(el), asRow(el, to)]
+        : [{ transform: "none" }, { transform: "translateY(40px)" }],
+      time,
+    );
+    /* уже у самой строки окно растворяется в ней */
+    el.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 140,
+      delay: to ? 240 : 100,
+      fill: "forwards",
+    });
+    ghost.animate([...SHADE].reverse(), time);
+    setTimeout(() => ghost.remove(), 380);
+  };
+}
 function openSheet(sheet) {
   if (!sheet?.classList.contains("sh-new")) return;
   let body = sheet.querySelector(".sh-b");
   while (body?.children.length === 1) body = body.children[0];
-  const rows = [...(body?.children || [])].slice(0, 14);
+  let rows = [...(body?.children || [])].slice(0, 14);
+  /* название уже на месте: оно выросло из строки */
+  if (growSheet(sheet)) rows = rows.slice(1);
   if (rows.length)
     gsap.from(rows, {
       y: 7,

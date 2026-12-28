@@ -17,6 +17,7 @@ import { appear } from "../shared/motion.js";
 import { curWeek } from "../store/planner.js";
 import { qaCreate } from "./create.js";
 import { pour } from "./liquid.js";
+import { blank, leaving } from "../shared/press.js";
 
 /* ---------- Quick Add: интерфейс ---------- */
 export var QA_T = {
@@ -796,6 +797,16 @@ function qaStructuredBody() {
           d[key] = e.target.value;
           qaSync();
         },
+        /* галочка на клавиатуре, Enter или нажатие мимо сразу добавляют задачу */
+        onkeydown: function (e) {
+          if (!isTask || e.key !== "Enter" || e.isComposing) return;
+          e.preventDefault();
+          qaCreate();
+        },
+        onblur: function (e) {
+          if (isTask && QA.open && leaving(e, e.target.closest(".qa")))
+            qaCreate();
+        },
       }),
       wide,
     );
@@ -1085,7 +1096,9 @@ export function qaOpen(prefill, startQuick) {
       "aria-modal": "true",
       "aria-label": qt("title"),
       onmousedown: function (e) {
-        if (e.target === ov) qaClose();
+        if (!blank(e.target)) return;
+        if (QA.kind === "task" && qaCanAdd()) qaCreate();
+        else if (e.target === ov) qaClose();
       },
     },
     h(
@@ -1170,6 +1183,8 @@ export function qaOpen(prefill, startQuick) {
     }, 30);
 }
 export function qaClose() {
+  /* сразу: уход из поля после этого уже ничего не добавляет */
+  QA.open = false;
   var ov = document.getElementById("qa-ov");
   if (ov) {
     var red =
@@ -1188,7 +1203,6 @@ export function qaClose() {
     }
   }
   document.body.classList.remove("qa-lock");
-  QA.open = false;
   try {
     if (QA.prevFocus && QA.prevFocus.focus && document.contains(QA.prevFocus))
       QA.prevFocus.focus();

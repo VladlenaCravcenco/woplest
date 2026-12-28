@@ -30,7 +30,13 @@ export function addSub(id, text) {
   f.t.subs = subsOf(f.t).concat([{ id: newId(), text: text, done: false }]);
   if (f.t.status === "done") applyStatus(f, "doing");
   save();
-  render();
+  renderSoon();
+}
+/** Написанный шаг не ждёт «+»: сохраняется, когда из поля вышли. */
+export function takeSub(id) {
+  const v = ui.subDrafts[id] || "";
+  ui.subDrafts[id] = "";
+  addSub(id, v);
 }
 export function toggleSub(id, sid) {
   var f = findTask(id);

@@ -6,6 +6,8 @@ import { welcomeDone, welcomeBody } from "./header.js";
 import { noteBody, noteDone, noteTitle } from "../dashboard/notes.js";
 import { lang } from "../i18n/messages.js";
 import { findTask } from "../tasks/actions.js";
+import { takeSub } from "../tasks/views.js";
+import { foldSheet } from "../shared/motion.js";
 
 /* формы открываются в шторке по кнопке */
 export function hostForm(k, title, form) {
@@ -71,7 +73,10 @@ export function sheetClose() {
     ui.pop = null;
     ui.edit = null;
     ui.focus = "task-" + o;
+    takeSub(o);
+    const fold = foldSheet(o);
     render();
+    fold();
     return;
   }
   if (ui.sheetEd) {
@@ -199,7 +204,14 @@ export function curSheet() {
     }
     if (ui.openWas !== ui.open) isNew = true;
     ui.openWas = ui.open;
-    return sheetEl(lang() === "en" ? "Task" : "Задача", null, isNew, "sh-task");
+    const el = sheetEl(
+      lang() === "en" ? "Task" : "Задача",
+      null,
+      isNew,
+      "sh-task",
+    );
+    el.dataset.task = ui.open;
+    return el;
   }
   ui.openWas = null;
   if (ui.sheet === "welcome")

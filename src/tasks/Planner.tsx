@@ -17,6 +17,7 @@ import {
 } from "../shared/dates.js";
 import { turnDay } from "../shared/periodScroll.js";
 import { addTask } from "./actions.js";
+import { leaving, pressBlank, pressedIn } from "../shared/press.js";
 import { lang, t } from "../i18n/messages.js";
 
 type Item = { x: Task; w: Week };
@@ -39,6 +40,11 @@ function Day({
     L = lang(),
     left = items.filter((o) => !isDone(o)).length,
     urgent = items.filter(isUrgent).length;
+  const take = (keep: boolean) => {
+    const v = ui.drafts[date] || "";
+    ui.drafts[date] = "";
+    addTask(weekOn(mondayOf(date)), date, v, keep);
+  };
   return (
     <section
       data-date={date}
@@ -47,6 +53,7 @@ function Day({
       }
       inert={side}
       aria-label={fullDay(date, L)}
+      onClick={(e) => pressBlank(e, "form.add input")}
     >
       <div className="dhead">
         <h2 className="dname">{relDay(date, L)}</h2>
@@ -68,10 +75,8 @@ function Day({
           className="add"
           onSubmit={(e) => {
             e.preventDefault();
-            const v = ui.drafts[date] || "";
-            ui.drafts[date] = "";
             ui.focus = "add-" + date;
-            addTask(weekOn(mondayOf(date)), date, v);
+            take(false);
           }}
         >
           <input
@@ -83,6 +88,10 @@ function Day({
             aria-label={t("ph") + ", " + fullDay(date, L)}
             onInput={(e) => {
               ui.drafts[date] = e.currentTarget.value;
+            }}
+            onBlur={(e) => {
+              /* нажали внутри открытой задачи: справа остаётся она */
+              if (leaving(e, e.currentTarget.form!)) take(pressedIn(".tpane"));
             }}
           />
           <DomNode

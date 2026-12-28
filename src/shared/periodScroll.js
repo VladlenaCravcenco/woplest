@@ -71,7 +71,9 @@ export function mountStrip() {
     touching = false,
     drag = null,
     dragged = false,
-    wheelAt = 0;
+    wheelAt = 0,
+    /* листает только человек: сдвиг из-за смены высоты возвращаем на место */
+    moved = false;
 
   if (work) {
     /* день и задача занимают экран до низа и прокручиваются внутри */
@@ -110,6 +112,14 @@ export function mountStrip() {
       if (ui.calPending) render();
       return;
     }
+    if (i !== 1 && !moved) {
+      box.scrollTo?.({
+        [down ? "top" : "left"]: start(cur),
+        behavior: "instant",
+      });
+      if (ui.calPending) render();
+      return;
+    }
     /* длинный список прокручивается и внутри себя: место запоминается */
     const off = down
       ? Math.max(
@@ -132,6 +142,7 @@ export function mountStrip() {
   function go(n) {
     const page = pages[1 + n];
     heading = n;
+    moved = true;
     box.scrollTo({
       [down ? "top" : "left"]: start(page),
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -140,6 +151,10 @@ export function mountStrip() {
     });
   }
   ui.calPending = false;
+  if (work && typeof ResizeObserver === "function")
+    new ResizeObserver(() => {
+      if (!moved && !ui.calOff) box[pos] = start(cur);
+    }).observe(box);
   if (work && box.scrollTo) turn = go;
 
   box.addEventListener("scroll", () => {
@@ -149,10 +164,12 @@ export function mountStrip() {
     const i = middle();
     if (i !== near) {
       near = i;
-      tap();
+      if (moved) tap();
     }
     wait();
   });
+  for (const name of ["wheel", "keydown", "touchmove"])
+    box.addEventListener(name, () => (moved = true), { passive: true });
   box.addEventListener(
     "touchstart",
     () => {
@@ -202,7 +219,7 @@ export function mountStrip() {
     const d = (down ? e.clientY : e.clientX) - drag.at;
     if (!dragged) {
       if (Math.abs(d) < 8) return;
-      dragged = true;
+      dragged = moved = true;
       box.setPointerCapture(drag.id);
       box.classList.add("drag");
     }

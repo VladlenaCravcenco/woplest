@@ -22,9 +22,10 @@ import {
   toggleSub,
   renameSub,
   deleteSub,
-  addSub,
+  takeSub,
 } from "./views.js";
 import { filesEl } from "./attachments.js";
+import { leaving, pressBlank } from "../shared/press.js";
 import { TaskBar } from "./TaskBar";
 
 type CardProps = { task: Task; week: Week };
@@ -261,7 +262,10 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
       );
   };
   return (
-    <div className={"task tfull s-" + x.status}>
+    <div
+      className={"task tfull s-" + x.status}
+      onClick={(e) => pressBlank(e, "form.add input")}
+    >
       <div className="thead">
         <button
           type="button"
@@ -295,10 +299,8 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
           className="add"
           onSubmit={(e) => {
             e.preventDefault();
-            const v = ui.subDrafts[x.id] || "";
-            ui.subDrafts[x.id] = "";
             ui.focus = "sub-" + x.id;
-            addSub(x.id, v);
+            takeSub(x.id);
           }}
         >
           <button type="submit" title={t("add")} aria-label={t("add")}>
@@ -313,6 +315,9 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
             aria-label={t("stepPh")}
             onInput={(e) => {
               ui.subDrafts[x.id] = e.currentTarget.value;
+            }}
+            onBlur={(e) => {
+              if (leaving(e, e.currentTarget.form!)) takeSub(x.id);
             }}
           />
           <DomNode

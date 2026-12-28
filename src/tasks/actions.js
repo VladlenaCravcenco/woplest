@@ -26,7 +26,7 @@ export function findTask(id) {
 export function taskDates(day, td = today()) {
   return { day, from: day, ...(day < td ? { stay: day } : {}) };
 }
-export function addTask(w, date, title) {
+export function addTask(w, date, title, keep) {
   title = title.trim();
   if (!title) return;
   var known = state.weeks.find(function (x) {
@@ -35,9 +35,10 @@ export function addTask(w, date, title) {
   if (known) w = known;
   else state.weeks.push(w);
   /* справа сразу открывается новая задача */
-  ui.wTask = newId();
+  const id = newId();
+  if (!keep) ui.wTask = id;
   w.tasks.push({
-    id: ui.wTask,
+    id,
     title: title,
     ...taskDates(date),
     status: "todo",
@@ -50,7 +51,7 @@ export function addTask(w, date, title) {
     doneOn: "",
   });
   save();
-  render();
+  renderSoon();
 }
 /* Пока есть открытые шаги, кружок не закрывает задачу, а ведёт к ним.
    Закрытую задачу с шагами тоже возвращают в работу изнутри. */
