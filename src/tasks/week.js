@@ -1,13 +1,8 @@
 import { ui, state, save, dl, db, uid, selectWeek } from "../runtime.js";
-import {
-  today,
-  fullDay,
-  dow,
-  mondayOf,
-  parse,
-} from "../shared/dates.js";
+import { today, fullDay, dow, mondayOf, parse } from "../shared/dates.js";
 import { findTask, moveTask } from "./actions.js";
 import { render } from "../shell/render.js";
+import { setBoard } from "../shell/navigation.js";
 import { lang, t, D } from "../i18n/messages.js";
 import { h, langSeg } from "../shared/ui.js";
 import {
@@ -29,9 +24,18 @@ export function showDay(d) {
   ui.wDay = d;
   ui.calOff = 0;
 }
+const away = (d) => Math.round((parse(d) - parse(today())) / 864e5);
+/** «Рабочий» показывает четыре дня назад и четыре вперёд, остальное в календаре. */
+export function inReach(d) {
+  return Math.abs(away(d)) <= 4;
+}
+export function openCalendar(d) {
+  ui.pSel = ui.pAnchor = d;
+  setBoard("personal");
+}
 /** Сегодня, вчера, послезавтра; дальше просто день недели. */
 export function relDay(d, L) {
-  const n = Math.round((parse(d) - parse(today())) / 864e5);
+  const n = away(d);
   if (Math.abs(n) > 2) return D[L].full[dow(d)];
   const s = new Intl.RelativeTimeFormat(L, { numeric: "auto" }).format(
     n,

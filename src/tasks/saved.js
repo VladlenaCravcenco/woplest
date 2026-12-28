@@ -2,7 +2,13 @@ import { ui, unlockAudio } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
 import { t, lang, D } from "../i18n/messages.js";
-import { soundCfg, setSound, play, notifyState, setNotify } from "./reminders.js";
+import {
+  soundCfg,
+  setSound,
+  play,
+  notifyState,
+  setNotify,
+} from "./reminders.js";
 
 export function linkify(text) {
   return text

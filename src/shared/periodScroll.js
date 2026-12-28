@@ -1,6 +1,6 @@
 import { pageY } from "./pageScroll.js";
 import { ui, PHONE } from "../runtime.js";
-import { showDay } from "../tasks/week.js";
+import { inReach, showDay } from "../tasks/week.js";
 import { tap } from "./haptic.js";
 import { render } from "../shell/render.js";
 import { addDays, today } from "./dates.js";
@@ -10,9 +10,8 @@ import { addMonths } from "../calendar/events.js";
    Рабочий день, а на телефоне и неделя, листаются вверх и вниз, остальное влево и вправо. Когда лента
    остановилась на соседнем периоде, он становится текущим, и лента
    снова собирается вокруг него, поэтому листать можно бесконечно.
-   Под пальцем рабочий день прокручивается только внутри себя (board.css),
-   а соседние открывают кнопки: иначе длинный список перескакивает на другой день. */
-const touch = () => PHONE.matches || matchMedia("(pointer: coarse)").matches;
+   Рабочий день прокручивается только внутри себя (board.css), а соседние
+   открывают кнопки: иначе длинный список перескакивает на другой день. */
 export function stepDate(n) {
   return ui.pView === "week"
     ? addDays(ui.pAnchor, 7 * n)
@@ -23,10 +22,9 @@ export function calStep(n) {
   ui.calOff = 0;
   render();
 }
-/* в «Рабочем» дни идут без конца: неделю, которой ещё нет, создаст первая задача */
-function dayStep(n, off = 0) {
+/* неделю, которой ещё нет, создаст первая задача */
+function dayStep(n) {
   showDay(addDays(ui.wDay, n));
-  ui.calOff = off;
   render();
 }
 export function dayToday() {
@@ -42,6 +40,7 @@ export function turnDay(n) {
     ui.calMove = 0;
     dayStep(heading);
   }
+  if (!inReach(addDays(ui.wDay, n))) return;
   if (turn) turn(n);
   else dayStep(n);
 }
@@ -129,7 +128,7 @@ export function mountStrip() {
       : 0;
     ui.calOff = off;
     if (i !== 1 && work) {
-      dayStep(i - 1, off);
+      dayStep(i - 1);
       return;
     }
     if (i !== 1) ui.pAnchor = stepDate(i - 1);
@@ -168,7 +167,7 @@ export function mountStrip() {
     }
     wait();
   });
-  for (const name of ["wheel", "keydown", "touchmove"])
+  for (const name of work ? [] : ["wheel", "keydown", "touchmove"])
     box.addEventListener(name, () => (moved = true), { passive: true });
   box.addEventListener(
     "touchstart",
@@ -185,7 +184,7 @@ export function mountStrip() {
   );
 
   /* щелчок колеса мыши листает на период; тачпад прокручивает сам */
-  if (down && !(work && touch()))
+  if (down && !work)
     box.addEventListener(
       "wheel",
       (e) => {

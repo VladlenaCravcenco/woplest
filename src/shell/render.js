@@ -1,6 +1,7 @@
 import { syncText } from "../services/storage.js";
 import { ui, resetForms, PHONE, db, uid, stylePicker } from "../runtime.js";
 import { qaFabSync } from "../quick-add/create.js";
+import { inReach, showDay } from "../tasks/week.js";
 import { curWeek } from "../store/planner.js";
 import { h } from "../shared/ui.js";
 import { inWeek, today } from "../shared/dates.js";
@@ -98,6 +99,8 @@ export function render0() {
       se = ae.selectionEnd;
     } catch (e) {}
   }
+  /* день мог уйти за край вместе с календарной датой */
+  if (ui.wDay && !inReach(ui.wDay)) showDay(today());
   var w = curWeek();
   if (w && (!ui.wDay || !inWeek(w, ui.wDay)))
     ui.wDay = inWeek(w, today()) ? today() : w.id;

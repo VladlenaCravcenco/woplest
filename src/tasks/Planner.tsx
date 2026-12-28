@@ -5,7 +5,14 @@ import { plannerUI } from "../store/plannerUI";
 import { weekOn } from "../store/planner.js";
 import { TaskCard, TaskDetails } from "./TaskCard";
 import type { Task, Week } from "./types";
-import { canDrop, dropTask, relDay, tasksOn } from "./week.js";
+import {
+  canDrop,
+  dropTask,
+  inReach,
+  openCalendar,
+  relDay,
+  tasksOn,
+} from "./week.js";
 import { PHONE, micBtn } from "../runtime.js";
 import {
   today,
@@ -120,7 +127,7 @@ function Day({
     </section>
   );
 }
-/** Соседний день у края списка: показывает, куда ведёт прокрутка, и принимает задачи. */
+/** Соседний день у края списка: открывает его и принимает задачи. */
 function Edge({ n }: { n: 1 | -1 }) {
   const ui = plannerUI(),
     L = lang(),
@@ -130,6 +137,22 @@ function Edge({ n }: { n: 1 | -1 }) {
     left = (tasksOn(date) as Item[]).filter((o) => !isDone(o)).length,
     off = (e: DragEvent<HTMLElement>) =>
       e.currentTarget.classList.remove("dropok");
+  if (!inReach(date))
+    return (
+      <button
+        type="button"
+        className="dedge"
+        data-fid="day-calendar"
+        onClick={() => openCalendar(date)}
+      >
+        <Icon name="cal" />
+        <span>
+          {L === "en"
+            ? (n < 0 ? "Earlier" : "Later") + " days are in Calendar"
+            : (n < 0 ? "Раньше" : "Дальше") + " — в Календаре"}
+        </span>
+      </button>
+    );
   return (
     <button
       type="button"

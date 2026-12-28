@@ -15,6 +15,8 @@ import {
   delShop,
   clearShop,
 } from "./events.js";
+import { openTask, pressCheck, stepsRule } from "../tasks/actions.js";
+import { tasksOn } from "../tasks/week.js";
 import { fileBtn, fileTag, filesEl } from "../tasks/attachments.js";
 import { render } from "../shell/render.js";
 import { dm, fullDay, today, newId, znow } from "../shared/dates.js";
@@ -140,7 +142,8 @@ export function evCard(e, showDate) {
 export function dayPanel() {
   var L = lang(),
     d = ui.pDraft,
-    evs = eventsOn(ui.pSel);
+    evs = eventsOn(ui.pSel),
+    tasks = tasksOn(ui.pSel);
   var form = h("form", {
     class: "ppform evform",
     onsubmit: function (e) {
@@ -176,9 +179,12 @@ export function dayPanel() {
       h(
         "p",
         {},
-        evs.length
-          ? (en ? "Events: " : "Событий: ") + evs.length
-          : t("evEmpty"),
+        [
+          evs.length ? (en ? "Events: " : "Событий: ") + evs.length : "",
+          tasks.length ? (en ? "Tasks: " : "Задач: ") + tasks.length : "",
+        ]
+          .filter(Boolean)
+          .join(" · ") || t("evEmpty"),
       ),
       next
         ? h(
@@ -203,6 +209,42 @@ export function dayPanel() {
           ),
         )
       : null,
+    tasks.length
+      ? h(
+          "section",
+          { class: "panel ctasks", "aria-label": en ? "Tasks" : "Задачи" },
+          tasks.map(({ x }) => taskRow(x)),
+        )
+      : null,
+  );
+}
+/* задача дня: кружок отмечает, название открывает её окном */
+function taskRow(x) {
+  const done = x.status === "done";
+  return h(
+    "div",
+    { class: "ctask s-" + x.status },
+    h("button", {
+      class: "tchk",
+      type: "button",
+      "aria-pressed": String(done),
+      "aria-label": t(done ? "undoT" : "doneT") + ": " + x.title,
+      "data-steps": stepsRule(x) ? "true" : null,
+      onclick: () => pressCheck(x),
+    }),
+    h(
+      "button",
+      {
+        class: "ctopen",
+        type: "button",
+        "aria-haspopup": "dialog",
+        fid: "task-" + x.id,
+        onclick: () => openTask(x.id),
+      },
+      h("span", { class: "tname" }, x.title),
+      x.remind && !done ? h("small", {}, icon("bell"), x.remind) : null,
+      x.urgent && !done ? icon("flag") : null,
+    ),
   );
 }
 export function kindEvents(k) {

@@ -6,9 +6,13 @@ import {
   znow,
   addDays,
   mondayOf,
+  fullDay,
 } from "../shared/dates.js";
 import { render, renderSoon } from "../shell/render.js";
-import { showDay } from "./week.js";
+import { showDay, inReach, openCalendar } from "./week.js";
+import { qaSnack } from "../quick-add/form.js";
+import { lang } from "../i18n/messages.js";
+import { h } from "../shared/ui.js";
 import { dismissToast } from "./reminders.js";
 import { dropFiles } from "./attachments.js";
 import { weeksSorted } from "../store/planner.js";
@@ -164,13 +168,36 @@ export function putRemind(id, val) {
   }
   queueNoteSave();
 }
-/** День выбран внутри задачи: «Рабочий» открывает этот день, задача остаётся перед глазами. */
+/** День выбран внутри задачи: «Рабочий» открывает этот день, задача остаётся перед глазами.
+    Далёкий день он не показывает, поэтому говорим, куда делась задача. */
 export function pickDay(id, date) {
-  if (ui.board === "work" && !ui.settings) {
+  const work = ui.board === "work" && !ui.settings,
+    near = inReach(date);
+  if (work && near) {
     ui.wTask = id;
     showDay(date);
   }
   moveTask(id, date);
+  if (!work || near || ui.open) return;
+  const en = lang() === "en";
+  qaSnack(
+    (en ? "Moved to " : "Перенесено: ") + fullDay(date, lang()),
+    h(
+      "span",
+      { class: "qa-sa" },
+      h(
+        "button",
+        {
+          type: "button",
+          onclick: () => {
+            document.getElementById("qa-snack")?.remove();
+            openCalendar(date);
+          },
+        },
+        en ? "Show" : "Показать",
+      ),
+    ),
+  );
 }
 export function moveTask(id, date) {
   var f = findTask(id);

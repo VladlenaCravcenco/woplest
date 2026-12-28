@@ -252,32 +252,42 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     await press(".tpane .rep");
     await press('.tpop [data-every=""]');
     assert(!saved().pin);
-    const moveTo = async (day) => {
-      await press(".tpane .tprop.date");
-      const month = () => document.querySelector(".mcgrid button").dataset.day;
-      while (month().slice(0, 7) !== day.slice(0, 7))
-        await press(
-          month() < day
-            ? ".mchead button:last-child"
-            : ".mchead button:first-child",
-        );
-      await press(`[data-day="${day}"]`);
-      assert(!document.querySelector(".tpop"));
-      assert.equal(saved().day, day);
-      assert.equal(
-        document.querySelector(".tpane .ttitle").textContent,
-        "Edited task",
-      );
-    };
     const before = saved().day;
-    await moveTo("2027-03-10");
+    /* за четырьмя днями задачу показывает календарь */
+    await press(".tpane .tprop.date");
+    while (
+      document.querySelector(".mcgrid button").dataset.day.slice(0, 7) !==
+      "2027-03"
+    )
+      await press(".mchead button:last-child");
+    await press('[data-day="2027-03-10"]');
     assert.equal(
       JSON.parse(localStorage.getItem("weekplanner.v1.test")).weeks.find(
         (week) => week.tasks.some((task) => task.title === "Edited task"),
       ).id,
       "2027-03-08",
     );
-    await moveTo(before);
+    assert.equal(
+      document.querySelector(".cur form.add input").dataset.fid,
+      "add-" + before,
+    );
+    await press("#qa-snack button");
+    assert(document.querySelector(".cal.cur .sel .chipe.todo"));
+    await press(".ctask .ctopen");
+    await press(".sh .tprop.date");
+    while (
+      document.querySelector(".mcgrid button").dataset.day.slice(0, 7) !==
+      before.slice(0, 7)
+    )
+      await press(".mchead button:first-child");
+    await press(`[data-day="${before}"]`);
+    assert.equal(saved().day, before);
+    await press(".sh-h button");
+    await press('[data-b="work"]');
+    assert.equal(
+      document.querySelector(".tpane .ttitle").textContent,
+      "Edited task",
+    );
     for (const el of [0, 1, 2]) steps()[el].click();
     assert.equal(saved().status, "done");
   }
@@ -702,7 +712,12 @@ assert(!document.querySelector("#errbox"));
 // An empty future week can be opened; it is stored only once it has a task.
 document.querySelector('[data-b="work"]').click();
 if (document.querySelector('[data-fid="day-today"]')) step("day-today");
-for (let i = 0; i < 21; i++) step("day-next");
+/* четвёртый день вперёд последний, дальше ведёт календарь */
+nextDay(new Date(2027, 4, 6, 10));
+step("day-next");
+for (let i = 0; i < 3; i++) step("day-next");
+assert(!document.querySelector('[data-fid="day-next"]'));
+assert(document.querySelector('[data-fid="day-calendar"]'));
 const future = ".day.cur";
 const futureDay = shownDay();
 assert(!stored().weeks.some((week) => week.id === futureDay));

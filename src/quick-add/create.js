@@ -21,7 +21,7 @@ import { today, znow, newId, inWeek, mondayOf } from "../shared/dates.js";
 import { lang } from "../i18n/messages.js";
 import { syncEvCosts } from "../calendar/events.js";
 import { curWeek } from "../store/planner.js";
-import { showDay } from "../tasks/week.js";
+import { showDay, inReach, openCalendar } from "../tasks/week.js";
 import { taskDates } from "../tasks/actions.js";
 import { planOf } from "../finance/planning.js";
 import { render } from "../shell/render.js";
@@ -244,6 +244,7 @@ export function qaGo(n) {
     ui.pAnchor = n.date;
     setBoard("personal");
   } else if (n.k === "task") {
+    if (!inReach(n.date)) return openCalendar(n.date);
     showDay(n.date);
     setBoard("work");
   } else {

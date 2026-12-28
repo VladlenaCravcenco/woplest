@@ -329,7 +329,7 @@
   min-width: 0;
   min-height: 0;
 }
-/* дни листаются вверх и вниз */
+/* список прокручивается внутри дня, а дни меняют только кнопки */
 .dayview {
   position: relative;
   flex: 1;
@@ -337,33 +337,22 @@
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-  overflow: hidden auto;
-  overscroll-behavior: auto contain;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
+  overflow: hidden;
   border-radius: 28px;
-}
-.dayview::-webkit-scrollbar {
-  display: none;
 }
 #app .dayview > .day {
   flex: none;
   box-sizing: border-box;
-  min-height: 100%;
+  height: 100%;
   margin: 0;
   border-radius: 28px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
 }
-/* под пальцем список прокручивается внутри дня, а дни меняют только кнопки */
 @media (max-width: 767px), (pointer: coarse) {
-  .dayview {
-    overflow: hidden;
-  }
   #app .dayview > .day {
-    height: 100%;
-    overflow: hidden auto;
-    overscroll-behavior: contain;
     scrollbar-width: none;
   }
   .dayview > .day::-webkit-scrollbar {
@@ -403,6 +392,9 @@
   width: 14px;
   height: 14px;
   transform: rotate(90deg);
+}
+.dedge[data-fid="day-calendar"] svg {
+  transform: none;
 }
 .dedge b {
   font-weight: 500;

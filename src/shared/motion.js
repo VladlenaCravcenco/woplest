@@ -345,7 +345,9 @@ const SHADE = [{ backgroundColor: "transparent" }, {}];
 function rowOf(id) {
   for (const el of document.querySelectorAll(`#app [data-fid="task-${id}"]`)) {
     if (el.closest(".day")?.inert) continue;
-    const row = (el.closest(".tcard, .dprow") || el).getBoundingClientRect();
+    const row = (
+      el.closest(".tcard, .dprow, .ctask") || el
+    ).getBoundingClientRect();
     if (row.height && row.bottom > 0 && row.top < innerHeight)
       return { row, name: textAt(el.querySelector(".tname, .dtt") || el) };
   }

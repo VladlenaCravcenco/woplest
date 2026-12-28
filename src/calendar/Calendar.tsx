@@ -5,6 +5,8 @@ import { monthLabel, addMonths, eventsOn } from "./events.js";
 import { calStep, stepDate } from "../shared/periodScroll.js";
 import { PHONE } from "../runtime.js";
 import { headSync } from "../shell/header.js";
+import { tasksOn } from "../tasks/week.js";
+import type { Task } from "../tasks/types";
 import { render } from "../shell/render.js";
 import { lang, t, D } from "../i18n/messages.js";
 import {
@@ -117,6 +119,18 @@ export function evChip(e: CalendarEvent, week: boolean) {
     </span>
   );
 }
+function taskChip({ x }: { x: Task }) {
+  return (
+    <span
+      key={x.id}
+      className={"chipe todo" + (x.status === "done" ? " done" : "")}
+      title={x.title}
+    >
+      <i />
+      <span>{x.title}</span>
+    </span>
+  );
+}
 /* три соседних периода; листает и центрирует их scroll.js */
 export function CalendarGrid() {
   const view = plannerUI().pView;
@@ -153,6 +167,13 @@ function Period({ anchor, side }: { anchor: string; side: boolean }) {
     (function (k: number) {
       var date = addDays(start, k),
         evs = eventsOn(date),
+        tasks: { x: Task }[] = tasksOn(date),
+        all = [
+          ...evs.map((e: CalendarEvent) => evChip(e, week)),
+          ...tasks.map(taskChip),
+        ],
+        /* на телефоне неделя остаётся обзором, весь день раскрыт под ней */
+        most = week && !PHONE.matches ? 10 : 3,
         out = !week && date.slice(0, 7) !== anchor.slice(0, 7);
       cells.push(
         <button
@@ -176,11 +197,9 @@ function Period({ anchor, side }: { anchor: string; side: boolean }) {
             {week ? " " + D[L].days[k % 7] : ""}
           </span>
           <div className="chips">
-            {evs.slice(0, week ? 30 : 3).map(function (e: CalendarEvent) {
-              return evChip(e, week);
-            })}
-            {!week && evs.length > 3 ? (
-              <span className="more">{t("more", evs.length - 3)}</span>
+            {all.slice(0, most)}
+            {all.length > most ? (
+              <span className="more">{t("more", all.length - most)}</span>
             ) : null}
           </div>
           <div className="dots">
@@ -194,6 +213,9 @@ function Period({ anchor, side }: { anchor: string; side: boolean }) {
                 />
               );
             })}
+            {tasks.slice(0, 6 - Math.min(6, evs.length)).map(({ x }) => (
+              <i key={x.id} className="todo" />
+            ))}
           </div>
         </button>,
       );
