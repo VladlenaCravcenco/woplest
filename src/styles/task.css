@@ -380,34 +380,35 @@
   color: var(--danger);
   fill: currentColor;
 }
-.trem .tv {
+#app .tprop.trem {
+  gap: 0;
+  padding: 0;
+}
+#app .trem button {
+  height: 44px;
   padding: 0;
   border: 0;
+  border-radius: 14px;
   color: inherit;
   background: none;
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
-/* нажимается вся плашка */
-.trem .tv:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
+#app .trem .tbell {
+  display: grid;
+  place-items: center;
+  width: 40px;
 }
-#app .tprop .tclr {
-  position: relative;
-  flex: none;
-  width: 32px;
-  height: 44px;
-  margin: 0 -10px 0 -4px;
-  border: 0;
-  color: var(--ink-3);
-  background: none;
+.tbell svg {
+  width: 15px;
+  height: 15px;
 }
-.tclr svg {
-  width: 11px;
-  height: 11px;
+#app .trem .tv {
+  margin-left: -8px;
+  padding: 0 10px 0 4px;
+}
+.tprop.rep .short {
+  display: none;
 }
 /* часы и минуты: выбранная строка посередине */
 .wheels {
@@ -624,7 +625,18 @@
   }
 }
 @container (max-width: 400px) {
-  .tprop.rep span {
+  .tbar {
+    gap: 0;
+    padding-inline: 12px;
+  }
+  .tprop.rep .long {
+    display: none;
+  }
+  .tprop.rep .short {
+    display: inline;
+  }
+  /* повтор подписан всегда, место ему уступает значок даты */
+  .tbar:has(.rep.set) .date > svg {
     display: none;
   }
   #app .tprop:is(.urg, .rep) {
@@ -633,8 +645,17 @@
   }
 }
 @container (max-width: 300px) {
-  .tprop.date > svg,
-  .tprop.trem > svg {
+  .tbar {
+    padding-inline: 8px;
+  }
+  #app .tprop:not(.trem) {
+    min-width: 32px;
+    padding: 0 5px;
+  }
+  #app .trem .tbell {
+    width: 34px;
+  }
+  .tprop.date > svg {
     display: none;
   }
 }

@@ -155,7 +155,7 @@ export function Wheels(p: {
   );
 }
 
-/** Кнопка «15:00» в строке настроек; крестик убирает напоминание. */
+/** Колокольчик включает и выключает напоминание, время рядом открывает барабаны. */
 export function Reminder(p: {
   task: Task;
   time: string;
@@ -172,39 +172,38 @@ export function Reminder(p: {
     <div
       className={"tprop trem" + (time ? " set" : "") + (open ? " open" : "")}
     >
-      <Icon name="bell" />
       <button
         type="button"
-        className="tv"
-        data-fid={"rem-" + x.id}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={t("remindL") + (time ? ": " + time : "")}
+        className="tbell"
+        data-fid={"bell-" + x.id}
+        aria-pressed={!!time}
+        aria-label={t("remindL")}
+        title={t(time ? "remOff" : "remNone")}
         onClick={() => {
-          if (!time) {
-            /* как в телефоне: сразу ближайший целый час */
-            const hour = znow().getHours();
-            put(
-              (x.day === today() && hour < 23 ? two(hour + 1) : "09") + ":00",
-            );
+          if (time) {
+            put("");
+            p.show(false);
+            return;
           }
-          p.show(!open);
+          /* как в телефоне: сразу ближайший целый час */
+          const hour = znow().getHours();
+          put((x.day === today() && hour < 23 ? two(hour + 1) : "09") + ":00");
+          p.show(true);
         }}
       >
-        {time || t("remNone")}
+        <Icon name={time ? "bell" : "belloff"} />
       </button>
       {time ? (
         <button
           type="button"
-          className="ib tclr"
-          title={t("remOff")}
-          aria-label={t("remOff")}
-          onClick={() => {
-            put("");
-            p.show(false);
-          }}
+          className="tv"
+          data-fid={"rem-" + x.id}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={t("remindL") + ": " + time}
+          onClick={() => p.show(!open)}
         >
-          <Icon name="close" />
+          {time}
         </button>
       ) : null}
     </div>

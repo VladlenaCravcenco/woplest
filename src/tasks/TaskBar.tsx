@@ -241,7 +241,14 @@ export function TaskBar({ task: x }: { task: Task }) {
         onClick={() => flip("rep")}
       >
         <Icon name="repeat" />
-        <span>{t(every ? (every === "month" ? "repM" : "repW") : "repL")}</span>
+        <span className="long">
+          {t(every ? (every === "month" ? "repM" : "repW") : "repL")}
+        </span>
+        {every ? (
+          <span className="short">
+            {t(every === "month" ? "repMs" : "repWs")}
+          </span>
+        ) : null}
       </button>
       <button
         type="button"

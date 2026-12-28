@@ -221,7 +221,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     steps()[1].click();
     assert.equal(saved().status, "todo");
     /* напоминание: нажатие ставит ближайший час, барабан меняет, крестик убирает */
-    document.querySelector(".tpane .trem .tv").click();
+    document.querySelector(".tpane .tbell").click();
     await wait(600);
     assert.match(saved().remind, /^\d\d:00$/);
     const wheel = (i, key) =>
@@ -235,10 +235,11 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     wheel(1, "End");
     await wait(600);
     assert.equal(saved().remind, "05:59");
-    document.querySelector(".tpane .tclr").click();
+    document.querySelector(".tpane .tbell").click();
     await wait(600);
     assert.equal(saved().remind, "");
     assert(!document.querySelector(".tpane .wheel"));
+    assert(!document.querySelector(".tpane .trem .tv"));
     /* повтор и день: одно нажатие выбирает и закрывает */
     const press = async (selector) => {
       document.querySelector(selector).click();

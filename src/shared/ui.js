@@ -52,6 +52,8 @@ export var ICONS = {
     '<circle cx="8" cy="8" r="6.2"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor" stroke="none"/>',
   done: '<circle cx="8" cy="8" r="6.2"/><path d="M5.2 8.2l2 2 3.6-4"/>',
   bell: '<path d="M4 11V7.5a4 4 0 0 1 8 0V11l1.2 1.5H2.8z"/><path d="M6.6 14h2.8"/>',
+  belloff:
+    '<path d="M5.2 4.7A4 4 0 0 0 4 7.5V11l-1.2 1.5h9.7M7 3.6a4 4 0 0 1 5 3.9v2.3"/><path d="M6.6 14h2.8M2.5 2.5l11 11"/>',
   plus: '<path d="M8 3v10M3 8h10"/>',
   sliders:
     '<path d="M2 4.5h5M11 4.5h3M2 11.5h2M8 11.5h6"/><circle cx="9" cy="4.5" r="1.6"/><circle cx="6" cy="11.5" r="1.6"/>',
