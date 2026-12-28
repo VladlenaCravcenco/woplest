@@ -8,6 +8,7 @@ import {
   mondayOf,
 } from "../shared/dates.js";
 import { render, renderSoon } from "../shell/render.js";
+import { showDay } from "./week.js";
 import { dismissToast } from "./reminders.js";
 import { dropFiles } from "./attachments.js";
 import { weeksSorted } from "../store/planner.js";
@@ -70,7 +71,7 @@ export function openTask(id) {
     ui.edit = ui.editSub = null;
     ui.focus = "task-" + id;
   } else ui.open = id;
-  ui.confirmDel = null;
+  ui.pop = null;
   render();
 }
 export function pressCheck(x) {
@@ -162,11 +163,27 @@ export function putRemind(id, val) {
   }
   queueNoteSave();
 }
+/** День выбран внутри задачи: «Рабочий» открывает этот день, задача остаётся перед глазами. */
+export function pickDay(id, date) {
+  if (ui.board === "work" && !ui.settings) {
+    ui.wTask = id;
+    showDay(date);
+  }
+  moveTask(id, date);
+}
 export function moveTask(id, date) {
   var f = findTask(id);
   if (!f) return;
   f.t.day = date;
   f.t.from = date;
+  /* задача лежит в своей неделе; если такой ещё нет, она появляется */
+  if (!inWeek(f.w, date)) {
+    const id = mondayOf(date);
+    let w = state.weeks.find((x) => x.id === id);
+    if (!w) state.weeks.push((w = { id, tasks: [] }));
+    f.w.tasks = f.w.tasks.filter((x) => x !== f.t);
+    w.tasks.push(f.t);
+  }
   if (f.t.dom) f.t.dom = +date.slice(8);
   f.t.firedOn = "";
   if (f.t.status !== "done" && date < today()) f.t.stay = date;
@@ -194,7 +211,6 @@ export function deleteTask(id) {
     return x.id !== id;
   });
   ui.open = null;
-  ui.confirmDel = null;
   dismissToast(id);
   save();
   render();

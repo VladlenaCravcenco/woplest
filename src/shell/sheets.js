@@ -68,8 +68,8 @@ export function sheetClose() {
     o = ui.open;
   if (o) {
     ui.open = null;
+    ui.pop = null;
     ui.edit = null;
-    ui.confirmDel = null;
     ui.focus = "task-" + o;
     render();
     return;

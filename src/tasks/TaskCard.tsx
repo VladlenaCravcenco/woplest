@@ -7,17 +7,13 @@ import { lang, t, D } from "../i18n/messages.js";
 import { micBtn, queueNoteSave, assets, PHONE } from "../runtime.js";
 
 import { render } from "../shell/render.js";
-import { addDays, dm, dow, today } from "../shared/dates.js";
 
 import {
   commitEdit,
   openTask,
   pressCheck,
-  setRepeat,
   stepsRule,
   toggle,
-  moveTask,
-  deleteTask,
 } from "./actions.js";
 import {
   carriedLabel,
@@ -29,7 +25,7 @@ import {
   addSub,
 } from "./views.js";
 import { filesEl } from "./attachments.js";
-import { Reminder } from "./Reminder";
+import { TaskBar } from "./TaskBar";
 
 type CardProps = { task: Task; week: Week };
 /** В списке: отметка, название и только то, что у задачи есть. Остальное внутри. */
@@ -48,7 +44,12 @@ export function TaskCard({
     act = stepsRule(x) ? t("openSteps") : done ? t("undoT") : t("doneT");
   return (
     <div
-      className={"task tcard s-" + x.status + (x.urgent ? " urgent" : "") + (picked ? " picked" : "")}
+      className={
+        "task tcard s-" +
+        x.status +
+        (x.urgent ? " urgent" : "") +
+        (picked ? " picked" : "")
+      }
       draggable
       onDragStart={function (e) {
         ui.dragId = x.id;
@@ -148,14 +149,12 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
   const ui = plannerUI(),
     L: keyof typeof D = lang(),
     done = x.status === "done",
-    sure = ui.confirmDel === x.id,
     carried = carriedLabel(x, w),
     steps = subStats(x),
     subs: Step[] = subsOf(x),
     act = done ? t("undoT") : t("doneT"),
     locked = stepsRule(x),
-    lead = locked ? t("openSteps") : act,
-    every = x.pin ? x.every || "week" : "";
+    lead = locked ? t("openSteps") : act;
   /* Enter сохраняет, Esc отменяет только правку, а не закрывает окно */
   const editKeys =
     (save: (v: string) => void, cancel: () => void) =>
@@ -282,35 +281,6 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
             <span>{D[L].st[x.status]}</span>
             {steps.n ? <span>{t("stepCnt", steps.d, steps.n)}</span> : null}
             {carried ? <span>{carried}</span> : null}
-            <div className="tdel">
-              {sure ? (
-                <button
-                  type="button"
-                  className="linkbtn"
-                  onClick={() => {
-                    ui.confirmDel = null;
-                    render();
-                  }}
-                >
-                  {t("cancel")}
-                </button>
-              ) : null}
-              <button
-                type="button"
-                className={sure ? "delbtn sure" : "delbtn"}
-                data-fid={"del-" + x.id}
-                title={t("del")}
-                aria-label={sure ? t("delSure") : t("del")}
-                onClick={() => {
-                  if (sure) return deleteTask(x.id);
-                  ui.confirmDel = x.id;
-                  render();
-                }}
-              >
-                <Icon name="trash" />
-                {sure ? t("delSure") : null}
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -373,59 +343,7 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
           queueNoteSave();
         }}
       />
-      {/* настройки задачи: одна тихая строка внизу */}
-      <div className="tbar">
-        <label className="tprop">
-          <Icon name="cal" />
-          <span>
-            {x.day === today()
-              ? t("todayL")
-              : D[L].days[dow(x.day)] + ", " + dm(x.day, L)}
-          </span>
-          <select
-            value={x.day}
-            data-fid={"day-" + x.id}
-            aria-label={t("dayA")}
-            onChange={(e) => moveTask(x.id, e.currentTarget.value)}
-          >
-            {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-              const d = addDays(w.id, i);
-              return (
-                <option value={d} key={d}>
-                  {D[L].days[i] + ", " + dm(d, L)}
-                </option>
-              );
-            })}
-          </select>
-        </label>
-        <Reminder task={x} />
-        <button
-          type="button"
-          className="tprop urg"
-          data-fid="p-urgent"
-          aria-pressed={!!x.urgent}
-          onClick={() => toggle(x.id, "urgent")}
-        >
-          <Icon name="flag" />
-          <span>{t("urgent")}</span>
-        </button>
-        <label className={"tprop rep" + (every ? " set" : "")}>
-          <Icon name="repeat" />
-          <span>
-            {t(every ? (every === "month" ? "repM" : "repW") : "repL")}
-          </span>
-          <select
-            value={every}
-            data-fid={"every-" + x.id}
-            aria-label={t("repL")}
-            onChange={(e) => setRepeat(x.id, e.currentTarget.value)}
-          >
-            <option value="">{t("repNo")}</option>
-            <option value="week">{t("repW")}</option>
-            <option value="month">{t("repM")}</option>
-          </select>
-        </label>
-      </div>
+      <TaskBar task={x} />
     </div>
   );
 }

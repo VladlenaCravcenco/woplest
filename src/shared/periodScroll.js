@@ -24,7 +24,6 @@ export function calStep(n) {
 function dayStep(n, off = 0) {
   showDay(addDays(ui.wDay, n));
   ui.calOff = off;
-  ui.confirmDel = null;
   render();
 }
 export function dayToday() {

@@ -436,9 +436,6 @@
 #app .tpane .thead {
   margin-right: 0;
 }
-#app .tpane .tdel {
-  margin-right: -8px;
-}
 .tpane .tbar {
   margin-top: auto;
 }

@@ -104,7 +104,6 @@ export var ui = {
   limOpen: false,
   edit: null,
   open: null,
-  confirmDel: null,
   report: false,
   confirmNew: false,
   drafts: {},

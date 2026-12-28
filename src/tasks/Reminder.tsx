@@ -1,18 +1,13 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { Icon } from "../shared/Icon";
 import { t } from "../i18n/messages.js";
-import { plannerUI } from "../store/plannerUI";
+import { tap } from "../shared/haptic.js";
 import { today, znow } from "../shared/dates.js";
 import { putRemind } from "./actions.js";
 import type { Task } from "./types";
 
-const ROW = 40;
+/* высота строки, как в task.css */
+const ROW = 30;
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** Барабан, как в будильнике: пальцем, колесом мыши, стрелками или цифрами. */
@@ -27,7 +22,8 @@ function Wheel(p: {
     placed = useRef(false),
     idle = useRef(0),
     typed = useRef({ text: "", at: 0 }),
-    notch = useRef(0);
+    notch = useRef(0),
+    row = useRef(p.value);
   useLayoutEffect(() => {
     const el = box.current!;
     /* окно собирают вне страницы: прокрутить можно, только когда у барабана есть размер */
@@ -104,6 +100,11 @@ function Wheel(p: {
       onKeyDown={keys}
       onScroll={() => {
         settle();
+        /* каждая строка щёлкает под пальцем */
+        if (placed.current && row.current !== now()) {
+          row.current = now();
+          tap();
+        }
         /* пока едем к выбранной строке, промежуточные не считаются */
         if (placed.current && goal.current === null) p.onPick(now());
       }}
@@ -121,85 +122,91 @@ function Wheel(p: {
   );
 }
 
-/** Строка «Напоминание 09:00». Время сохраняется по ходу прокрутки, без подтверждения. */
-export function Reminder({ task: x }: { task: Task }) {
-  const ui = plannerUI(),
-    [time, setTime] = useState(x.remind),
-    [open, setOpen] = useState(ui.remOpen === x.id && !!x.remind),
-    /* барабаны выезжают только по нажатию, а не при каждой сборке окна */
-    [fresh, setFresh] = useState(false),
-    at = useRef(time);
+/** Часы и минуты. Время сохраняется по ходу прокрутки, без подтверждения. */
+export function Wheels(p: {
+  id: string;
+  time: string;
+  setTime: (v: string) => void;
+}) {
+  const at = useRef(p.time),
+    [h, m] = p.time.split(":").map(Number);
   const put = (v: string) => {
     if (v === at.current) return;
     at.current = v;
-    putRemind(x.id, v);
-    setTime(v);
+    putRemind(p.id, v);
+    p.setTime(v);
   };
-  const show = (on: boolean) => {
-    ui.remOpen = on ? x.id : null;
-    setFresh(on);
-    setOpen(on);
-  };
-  const [h, m] = (time || "09:00").split(":").map(Number);
   return (
-    <>
-      <div
-        className={"tprop trem" + (time ? " set" : "") + (open ? " open" : "")}
+    <div className="wheels">
+      <Wheel
+        count={24}
+        value={h}
+        label={t("remH")}
+        onPick={(n) => put(two(n) + at.current.slice(2))}
+      />
+      <b aria-hidden="true">:</b>
+      <Wheel
+        count={60}
+        value={m}
+        label={t("remM")}
+        onPick={(n) => put(at.current.slice(0, 3) + two(n))}
+      />
+    </div>
+  );
+}
+
+/** Кнопка «15:00» в строке настроек; крестик убирает напоминание. */
+export function Reminder(p: {
+  task: Task;
+  time: string;
+  setTime: (v: string) => void;
+  open: boolean;
+  show: (on: boolean) => void;
+}) {
+  const { task: x, time, open } = p;
+  const put = (v: string) => {
+    putRemind(x.id, v);
+    p.setTime(v);
+  };
+  return (
+    <div
+      className={"tprop trem" + (time ? " set" : "") + (open ? " open" : "")}
+    >
+      <Icon name="bell" />
+      <button
+        type="button"
+        className="tv"
+        data-fid={"rem-" + x.id}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={t("remindL") + (time ? ": " + time : "")}
+        onClick={() => {
+          if (!time) {
+            /* как в телефоне: сразу ближайший целый час */
+            const hour = znow().getHours();
+            put(
+              (x.day === today() && hour < 23 ? two(hour + 1) : "09") + ":00",
+            );
+          }
+          p.show(!open);
+        }}
       >
-        <Icon name="bell" />
+        {time || t("remNone")}
+      </button>
+      {time ? (
         <button
           type="button"
-          className="tv"
-          data-fid={"rem-" + x.id}
-          aria-expanded={open}
-          aria-label={t("remindL") + (time ? ": " + time : "")}
+          className="ib tclr"
+          title={t("remOff")}
+          aria-label={t("remOff")}
           onClick={() => {
-            if (!time) {
-              /* как в телефоне: сразу ближайший целый час */
-              const hour = znow().getHours();
-              put(
-                (x.day === today() && hour < 23 ? two(hour + 1) : "09") + ":00",
-              );
-            }
-            show(!open);
+            put("");
+            p.show(false);
           }}
         >
-          {time || t("remNone")}
+          <Icon name="close" />
         </button>
-        {time ? (
-          <button
-            type="button"
-            className="ib tclr"
-            title={t("remOff")}
-            aria-label={t("remOff")}
-            onClick={() => {
-              put("");
-              show(false);
-            }}
-          >
-            <Icon name="close" />
-          </button>
-        ) : null}
-      </div>
-      {open ? (
-        <div className={"wheels" + (fresh ? " fresh" : "")}>
-          <div>
-            <Wheel
-              count={24}
-              value={h}
-              label={t("remH")}
-              onPick={(n) => put(two(n) + at.current.slice(2))}
-            />
-            <b aria-hidden="true">:</b>
-            <Wheel
-              count={60}
-              value={m}
-              label={t("remM")}
-              onPick={(n) => put(at.current.slice(0, 3) + two(n))}
-            />
-          </div>
-        </div>
       ) : null}
-    </>
+    </div>
   );
 }

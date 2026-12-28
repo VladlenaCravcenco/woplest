@@ -380,19 +380,6 @@
   color: var(--danger);
   fill: currentColor;
 }
-#app .tprop select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.tprop:has(select:focus-visible) {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
-}
 .trem .tv {
   padding: 0;
   border: 0;
@@ -408,9 +395,6 @@
   inset: 0;
   border-radius: 14px;
 }
-#app .trem.open {
-  background: var(--surface-2);
-}
 #app .tprop .tclr {
   position: relative;
   flex: none;
@@ -425,78 +409,48 @@
   width: 11px;
   height: 11px;
 }
-.tdel {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  /* корзина стоит под крестиком окна */
-  margin: -6px -48px -6px auto;
-}
-.tdel:has(.sure) {
-  margin-block: 4px 0;
-}
-#app .tdel .delbtn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 14px;
-}
-#app .tdel .delbtn:not(.sure, :hover) {
-  color: var(--ink-3);
-}
 /* часы и минуты: выбранная строка посередине */
 .wheels {
-  order: -1;
-  flex: 0 0 100%;
-  display: grid;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--surface-2);
-}
-.wheels > div {
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 0;
-  height: 120px;
-  font-size: 20px;
+  height: 150px;
+  font-size: 19px;
   font-variant-numeric: tabular-nums;
 }
-.wheels > div:before {
+.wheels:before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 40px 12px;
-  border-radius: 12px;
+  inset: 60px 0;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .wheels b {
   font-weight: 500;
 }
 .wheel {
-  width: 84px;
-  height: 120px;
-  padding: 40px 0;
+  flex: 1;
+  height: 150px;
+  padding: 60px 0;
+  box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
   touch-action: pan-y;
-  border-radius: 12px;
   cursor: pointer;
-  mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(transparent, #000 42%, #000 58%, transparent);
 }
 .wheel::-webkit-scrollbar {
   display: none;
 }
 .wheel span {
   display: block;
-  height: 40px;
-  line-height: 40px;
+  height: 30px;
+  line-height: 30px;
   text-align: center;
   color: var(--ink-3);
   scroll-snap-align: center;
@@ -512,19 +466,187 @@
 .wheel:focus-visible .on {
   box-shadow: inset 0 -2px var(--ink);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .wheels.fresh {
-    animation: wheels 0.5s cubic-bezier(0.25, 0.5, 0.25, 1) both;
+
+/* всплывашки над строкой настроек */
+.tbar:has(.tpop) {
+  z-index: 4;
+}
+.tpop {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 12px;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent),
+    0 16px 40px -10px rgb(10 14 22 / 0.32);
+}
+:root[data-theme="dark"] .tpop {
+  background: color-mix(in srgb, var(--surface), var(--ink) 9%);
+}
+.tpop.p-time {
+  width: 166px;
+}
+.tpop.p-day {
+  width: min(300px, 100% - 24px);
+  padding: 8px;
+}
+.tpop.p-del {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 16px;
+}
+#app .tpop .delbtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+}
+.mchead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.mchead b {
+  font-weight: 500;
+}
+.mchead b:first-letter {
+  text-transform: uppercase;
+}
+.tpop :is(.mchead, .mcgrid, [role="menu"]) button {
+  border: 0;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+.mchead button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.mchead svg {
+  width: 14px;
+  height: 14px;
+}
+.mcgrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.mcgrid span {
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.mcgrid button {
+  width: 100%;
+  height: 38px;
+  padding: 0;
+  border-radius: 14px;
+}
+/* под палец клетки крупнее */
+@media (max-width: 767px), (pointer: coarse) {
+  .tpop.p-day {
+    width: min(332px, 100% - 24px);
+  }
+  .mcgrid button {
+    height: 44px;
+  }
+  /* шесть недель должны поместиться и в коротком окне */
+  .mcgrid.six button {
+    height: 40px;
   }
 }
-@keyframes wheels {
-  from {
-    grid-template-rows: 0fr;
-    opacity: 0;
+#app .mcgrid [aria-current] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+#app .mcgrid [aria-pressed="true"] {
+  color: #fff;
+  background: var(--tone-grad);
+}
+[role="menu"] button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+[role="menu"] svg {
+  width: 14px;
+  height: 14px;
+}
+[role="menu"] [aria-checked="false"] svg {
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .tpop
+    :is(.mchead, .mcgrid, [role="menu"])
+    button:hover:not([aria-pressed="true"]) {
+    background: var(--surface-2);
   }
-  to {
-    grid-template-rows: 1fr;
-    opacity: 1;
+}
+#app .tprop.open {
+  background: var(--surface-2);
+}
+#app .tprop.trash {
+  justify-content: center;
+  min-width: 44px;
+  margin-left: auto;
+}
+@media (hover: hover) {
+  #app .tprop.trash:hover {
+    color: var(--danger);
+  }
+}
+/* тесно: вместо подписи остаётся значок */
+.tfull {
+  container-type: inline-size;
+}
+@container (max-width: 500px) {
+  .tprop.urg span {
+    display: none;
+  }
+}
+@container (max-width: 400px) {
+  .tprop.rep span {
+    display: none;
+  }
+  #app .tprop:is(.urg, .rep) {
+    justify-content: center;
+    min-width: 40px;
+  }
+}
+@container (max-width: 300px) {
+  .tprop.date > svg,
+  .tprop.trem > svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tpop.fresh {
+    animation: tpop 0.35s cubic-bezier(0.25, 0.5, 0.25, 1) both;
+  }
+}
+@keyframes tpop {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
   }
 }
 /* начатая задача: кружок заполнен наполовину */
@@ -693,14 +815,6 @@
   }
   #app .tprop {
     padding: 0 8px;
-  }
-  /* флажок понятен и без подписи */
-  .tprop.urg span {
-    display: none;
-  }
-  #app .tprop.urg {
-    justify-content: center;
-    min-width: 44px;
   }
   /* метки под названием, стрелка справа посередине */
   .dash .dprow .drow {

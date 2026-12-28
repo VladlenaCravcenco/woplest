@@ -235,6 +235,44 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     await wait(600);
     assert.equal(saved().remind, "");
     assert(!document.querySelector(".tpane .wheel"));
+    /* повтор и день: одно нажатие выбирает и закрывает */
+    const press = async (selector) => {
+      document.querySelector(selector).click();
+      await wait();
+    };
+    await press(".tpane .rep");
+    await press('.tpop [data-every="week"]');
+    assert(saved().pin);
+    assert(!document.querySelector(".tpop"));
+    await press(".tpane .rep");
+    await press('.tpop [data-every=""]');
+    assert(!saved().pin);
+    const moveTo = async (day) => {
+      await press(".tpane .tprop.date");
+      const month = () => document.querySelector(".mcgrid button").dataset.day;
+      while (month().slice(0, 7) !== day.slice(0, 7))
+        await press(
+          month() < day
+            ? ".mchead button:last-child"
+            : ".mchead button:first-child",
+        );
+      await press(`[data-day="${day}"]`);
+      assert(!document.querySelector(".tpop"));
+      assert.equal(saved().day, day);
+      assert.equal(
+        document.querySelector(".tpane .ttitle").textContent,
+        "Edited task",
+      );
+    };
+    const before = saved().day;
+    await moveTo("2027-03-10");
+    assert.equal(
+      JSON.parse(localStorage.getItem("weekplanner.v1.test")).weeks.find(
+        (week) => week.tasks.some((task) => task.title === "Edited task"),
+      ).id,
+      "2027-03-08",
+    );
+    await moveTo(before);
     for (const el of [0, 1, 2]) steps()[el].click();
     assert.equal(saved().status, "done");
   }
@@ -451,14 +489,17 @@ assert.equal(tennis().day, "2026-12-21");
 assert.equal(tennis().stay, "2026-12-21");
 document.querySelector(monday + " .tchk").click();
 assert.equal(tennis().doneOn, "2026-12-21");
-const deleteControl = (selector) =>
-  document.querySelector(".tpane .tdel " + selector).click();
+const deleteControl = async (selector) => {
+  document.querySelector(".tpane " + selector).click();
+  await wait();
+};
 document.querySelector(monday + " .topen").click();
-deleteControl(".delbtn");
-deleteControl(".linkbtn");
+await deleteControl(".trash");
+await deleteControl(".tpop .linkbtn");
+assert(!document.querySelector(".tpop"));
 assert(tennis());
-deleteControl(".delbtn");
-deleteControl(".sure");
+await deleteControl(".trash");
+await deleteControl(".tpop .sure");
 assert.equal(tennis(), undefined);
 assert(!document.querySelector(".cur .tname"));
 // Priority list: a finished task stays until midnight, an open one moves to the next day and week.

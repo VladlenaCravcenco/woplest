@@ -3,8 +3,8 @@ interface PlannerUI {
   edit: string | null;
   editSub?: string | null;
   open: string | null;
-  remOpen?: string | null;
-  confirmDel: string | null;
+  /** что раскрыто в строке настроек задачи */
+  pop?: { id: string; kind: string } | null;
   focus: string | null;
   dragId: string | null;
   dragAt?: number;

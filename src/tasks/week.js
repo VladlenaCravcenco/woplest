@@ -3,7 +3,6 @@ import {
   today,
   fullDay,
   dow,
-  inWeek,
   mondayOf,
   parse,
 } from "../shared/dates.js";
@@ -54,10 +53,9 @@ export function tasksOn(date) {
       !!b.x.urgent - !!a.x.urgent,
   );
 }
-/* задача живёт в своей неделе, поэтому переносится только внутри неё */
 export function canDrop(date) {
   const f = ui.dragId && findTask(ui.dragId);
-  return !!f && inWeek(f.w, date) && f.t.day !== date;
+  return !!f && f.t.day !== date;
 }
 export function dropTask(id, date) {
   ui.dragId = id;
