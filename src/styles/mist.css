@@ -257,9 +257,6 @@ body {
 [data-custom] body {
   background-image: none;
 }
-[data-custom] .btab.on {
-  --tone: var(--accent);
-}
 .appearance .modes {
   display: flex;
   flex-wrap: wrap;

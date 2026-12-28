@@ -1,13 +1,16 @@
-/* Цвет плашки — цвет раздела: работа синяя, календарь мятный, финансы фиолетовые.
-   Вход и профиль общие, у них цвета логотипа. hero-grad — основа, glow и deep —
-   светлое и тёмное пятно, -2 — вторая плашка в ряду, tone-grad — мелкие отметки. */
+/* Основа плашки — цвет раздела: работа синяя, календарь мятный, финансы фиолетовые.
+   По ней плывут соседние цвета логотипа. Вход и профиль общие.
+   hero-grad — основа, glow и tint — цветные пятна, deep — тёмное,
+   -2 — вторая плашка в ряду, tone-grad — мелкие отметки. */
 :root,
 .gside {
   --hero-grad: #3f55ae;
   --hero-grad-2: #6452b4;
-  --glow: #6a63d2;
+  --glow: #7a55cc;
+  --glow-2: #3f6fc6;
+  --tint: #1c7c93;
+  --tint-2: #1c7c93;
   --deep: #151837;
-  --glow-2: #4a63bd;
   --deep-2: #1b1539;
   --tone-grad: var(--brand-grad);
 }
@@ -15,34 +18,40 @@ body[data-sec="work"],
 .h-one {
   --hero-grad: #2f5cb8;
   --hero-grad-2: #2f5cb8;
-  --glow: #4573d2;
+  --glow: #7a52cf;
+  --glow-2: #7a52cf;
+  --tint: #177f98;
+  --tint-2: #177f98;
   --deep: #0e1b3d;
-  --glow-2: #4573d2;
   --deep-2: #0e1b3d;
-  --tone-grad: linear-gradient(110deg, #2f5cb8, #4573d2);
+  --tone-grad: linear-gradient(110deg, #2f5cb8 20%, #7a52cf);
 }
 body[data-sec="personal"],
 .dash .h-two {
   --hero-grad: #0f7068;
   --hero-grad-2: #0f7068;
-  --glow: #1a7f75;
+  --glow: #2a6cc4;
+  --glow-2: #2a6cc4;
+  --tint: #6a58c4;
+  --tint-2: #6a58c4;
   --deep: #07262d;
-  --glow-2: #1a7f75;
   --deep-2: #07262d;
-  --tone-grad: linear-gradient(110deg, #0f7068, #1a7f75);
+  --tone-grad: linear-gradient(110deg, #0f7068 20%, #2a6cc4);
 }
 body[data-sec="finance"],
 :is(.qa-choice, .qa-liquid > *).h-two {
   --hero-grad: #6547b3;
   --hero-grad-2: #7049b4;
-  --glow: #7c5ac9;
+  --glow: #3563c6;
+  --glow-2: #a8479f;
+  --tint: #a8479f;
+  --tint-2: #3563c6;
   --deep: #1f123f;
-  --glow-2: #8058c6;
   --deep-2: #25113f;
-  --tone-grad: linear-gradient(110deg, #6547b3, #7c5ac9);
+  --tone-grad: linear-gradient(110deg, #6547b3 20%, #a8479f);
 }
 
-/* Цветные плашки: светлое и тёмное пятно очень медленно перетекают, как в лава-лампе.
+/* Цветные плашки: два цветных и тёмное пятно очень медленно перетекают, как в лава-лампе.
    Двигаются только transform, поэтому плашка не перерисовывается на каждый кадр. */
 :is(.h-one, .h-two, .kpi.one, .kpi.two, .summary, .dayhero, .profile, .gside) {
   position: relative;
@@ -194,4 +203,56 @@ body[data-sec="finance"],
   pointer-events: none;
   border-radius: inherit;
   background: linear-gradient(160deg, rgb(255 255 255 / 0.06), transparent 45%);
+}
+/* третье пятно лежит под бликом и не задевает надписи */
+.glass::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 120%;
+  height: 160%;
+  right: -55%;
+  bottom: -95%;
+  background: radial-gradient(closest-side, var(--tint), transparent);
+}
+:is(.h-two, .kpi.two) > .glass::before {
+  right: auto;
+  left: -55%;
+  background: radial-gradient(closest-side, var(--tint-2), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glass::before {
+    animation: lava-tint 58s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+  }
+  :is(.h-two, .kpi.two) > .glass::before {
+    animation-name: lava-tint-2;
+    animation-duration: 53s;
+  }
+}
+@media (min-width: 768px) {
+  :is(.summary, .profile) > .glass::before {
+    animation-duration: 100s;
+  }
+}
+@keyframes lava-tint {
+  25% {
+    transform: translate(-16%, -18%) scale(1.1, 0.95);
+  }
+  50% {
+    transform: translate(-42%, -8%) scale(0.95, 1.1);
+  }
+  75% {
+    transform: translate(-20%, -30%) scale(1.1, 1);
+  }
+}
+@keyframes lava-tint-2 {
+  25% {
+    transform: translate(14%, -26%) scale(1, 1.1);
+  }
+  50% {
+    transform: translate(44%, -10%) scale(1.1, 0.95);
+  }
+  75% {
+    transform: translate(22%, -20%) scale(0.95, 1.1);
+  }
 }
