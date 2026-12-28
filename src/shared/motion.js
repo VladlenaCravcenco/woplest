@@ -338,6 +338,20 @@ export function animate(main, sheet, nextScreen, nextPart = "") {
   openSheet(sheet);
 }
 
+/** Плитки и поля всплывающего окна встают на место по очереди. */
+export function appear(list) {
+  if (!moving() || !list.length) return;
+  gsap.from(list, {
+    y: 18,
+    opacity: 0,
+    duration: 0.5,
+    delay: 0.06,
+    ease: "power3.out",
+    stagger: { amount: Math.min(0.22, list.length * 0.06) },
+    clearProps: CLEAR,
+  });
+}
+
 /** Первое появление экрана входа. */
 export function animateGate(box) {
   if (!moving()) return;

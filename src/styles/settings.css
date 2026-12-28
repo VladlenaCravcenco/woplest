@@ -188,7 +188,7 @@
 }
 
 /* галочки как переключатели */
-#app :is(.settings, .dset) label input[type="checkbox"] {
+:is(#app .settings, #app .dset, .qa) label input[type="checkbox"] {
   appearance: none;
   position: relative;
   flex: none;
@@ -201,7 +201,7 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-:is(.settings, .dset) label input[type="checkbox"]:after {
+:is(.settings, .dset, .qa) label input[type="checkbox"]:after {
   content: "";
   position: absolute;
   inset: 3px auto auto 3px;
@@ -211,10 +211,10 @@
   background: var(--surface);
   transition: transform 0.15s;
 }
-#app :is(.settings, .dset) label input[type="checkbox"]:checked {
+:is(#app .settings, #app .dset, .qa) label input[type="checkbox"]:checked {
   background: var(--ink);
 }
-:is(.settings, .dset) label input[type="checkbox"]:checked:after {
+:is(.settings, .dset, .qa) label input[type="checkbox"]:checked:after {
   transform: translateX(18px);
 }
 #app .settings label.row {
@@ -223,8 +223,8 @@
   min-height: 44px;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.settings, .dset) label input[type="checkbox"],
-  :is(.settings, .dset) label input[type="checkbox"]:after {
+  :is(.settings, .dset, .qa) label input[type="checkbox"],
+  :is(.settings, .dset, .qa) label input[type="checkbox"]:after {
     transition: none;
   }
 }

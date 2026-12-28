@@ -10,11 +10,13 @@ import {
   CURS,
   parseAmt,
 } from "../finance/transactions.js";
-import { today, parse, inWeek, fullDay } from "../shared/dates.js";
+import { today, parse, inWeek } from "../shared/dates.js";
 import { qaParse } from "./parser.js";
 import { h, icon } from "../shared/ui.js";
+import { appear } from "../shared/motion.js";
 import { curWeek } from "../store/planner.js";
 import { qaCreate } from "./create.js";
+import { pour } from "./liquid.js";
 
 /* ---------- Quick Add: интерфейс ---------- */
 export var QA_T = {
@@ -24,16 +26,18 @@ export var QA_T = {
     open: "Быстро добавить (клавиша Q)",
     fab: "Быстро добавить",
     choose: "Что добавить?",
-    taskChoice: "Быстро добавить задачу",
-    taskChoiceTip: "Задача для работы или других дел с обязательной датой",
-    debtChoice: "Долг / обещание заплатить",
-    debtChoiceTip: "Кому, за что, сумма и дата платежа",
+    taskChoice: "Задача",
+    taskChoiceTip: "Для работы и других дел, с датой",
+    taskTitle: "Новая задача",
+    debtChoice: "Долг, обещание",
+    debtChoiceTip: "Кому, за что, сумма и дата",
+    debtTitle: "Долг, обещание заплатить",
     repeatReminder: "Напоминать регулярно",
     repeat: "Повтор",
     weekly: "Каждую неделю",
     monthly: "Каждый месяц",
     weekReminder: function (day) {
-      return "Напоминать каждый " + day;
+      return "Напоминать каждую неделю, день: " + day;
     },
     monthReminder: function (day) {
       return "Напоминать " + day + " числа каждого месяца";
@@ -96,11 +100,13 @@ export var QA_T = {
     ph: "E.g. tomorrow 7pm tennis, 400 MDL",
     open: "Quick add (press Q)",
     fab: "Quick add",
-    choose: "What would you like to add?",
-    taskChoice: "Add a task",
-    taskChoiceTip: "Work or personal task with a required date",
-    debtChoice: "Debt / promise to pay",
-    debtChoiceTip: "Who, what for, amount and payment date",
+    choose: "What to add?",
+    taskChoice: "Task",
+    taskChoiceTip: "Work or personal, with a date",
+    taskTitle: "New task",
+    debtChoice: "Debt, promise",
+    debtChoiceTip: "Who, what for, amount and date",
+    debtTitle: "Debt, promise to pay",
     repeatReminder: "Repeat reminder",
     repeat: "Repeat",
     weekly: "Every week",
@@ -378,8 +384,13 @@ export function qaTouch(k, v) {
   QA.d[k] = v;
   QA.touched[k] = true;
 }
-export function qaField(label, el) {
-  return h("label", { class: "qa-f" }, h("span", {}, label), el);
+export function qaField(label, el, wide) {
+  return h(
+    "label",
+    { class: "qa-f" + (wide ? " wide" : "") },
+    h("span", {}, label),
+    el,
+  );
 }
 export function qaCheck(on, label, sub, onchange, id) {
   return h(
@@ -705,8 +716,7 @@ export function qaSync() {
 export function qaCanAdd() {
   var d = QA.d;
   if (!d) return false;
-  if (QA.kind === "task")
-    return !!(d.title.trim() && d.date);
+  if (QA.kind === "task") return !!(d.title.trim() && d.date);
   if (QA.kind === "payment")
     return !!((d.who.trim() || d.what.trim()) && d.date);
   if (QA.kind === "choose") return false;
@@ -714,34 +724,68 @@ export function qaCanAdd() {
     amt = parseAmt(d.amount);
   return !!((d.useEvent && okT) || (d.useTask && okT) || (d.useMoney && amt));
 }
-function qaSetKind(kind) {
+function qaSetKind(kind, poured) {
   QA.kind = kind;
   QA.text = "";
   QA.touched = {};
   QA.d = qaBlank();
-  QA.d.date = today();
+  if (kind !== "choose") QA.d.date = today();
   QA.p = null;
   qaBody();
+  qaShow(poured);
 }
-function qaChoice(kind, title, description) {
+/** Плитки или поля появляются по очереди, фокус переходит на первое из них. */
+function qaShow(poured) {
+  var box = document.getElementById("qa-body");
+  if (!box) return;
+  if (!poured) appear(box.querySelectorAll(".qa-choice, .qa-f, .qa-reminder"));
+  /* на телефоне клавиатура сама не выскакивает */
+  var first = box.querySelector(
+    matchMedia("(hover: hover)").matches
+      ? ".qa-choice, .qa-f input"
+      : ".qa-choice",
+  );
+  if (first) first.focus({ preventScroll: true });
+}
+function tint(kind) {
+  return kind === "payment" ? "h-two" : "h-one";
+}
+function qaChoice(kind, ico, title, description) {
   return h(
     "button",
     {
       type: "button",
-      class: "qa-choice",
-      onclick: function () {
-        qaSetKind(kind);
+      class: "qa-choice " + tint(kind),
+      onclick: function (e) {
+        var plate = e.currentTarget;
+        pour(
+          tint(kind),
+          function () {
+            return plate;
+          },
+          false,
+          function () {
+            qaSetKind(kind);
+          },
+        );
       },
     },
+    h(
+      "span",
+      { class: "qa-ci", "aria-hidden": "true" },
+      icon(ico),
+      h("span", { class: "qa-cgo" }, icon("go")),
+    ),
     h("b", {}, title),
     h("small", {}, description),
+    h("i", { class: "glass", "aria-hidden": "true" }),
   );
 }
 function qaStructuredBody() {
   var d = QA.d,
     isTask = QA.kind === "task",
     isPay = QA.kind === "payment";
-  function textField(label, key, max) {
+  function textField(label, key, max, wide) {
     return qaField(
       label,
       h("input", {
@@ -753,11 +797,12 @@ function qaStructuredBody() {
           qaSync();
         },
       }),
+      wide,
     );
   }
   var fields = isTask
     ? [
-        textField(qt("name"), "title", 200),
+        textField(qt("name"), "title", 200, true),
         qaField(
           qt("date"),
           h("input", {
@@ -769,6 +814,7 @@ function qaStructuredBody() {
               qaBody();
             },
           }),
+          true,
         ),
       ]
     : [
@@ -787,7 +833,7 @@ function qaStructuredBody() {
             },
           }),
         ),
-        textField(t("fNote"), "note", 300),
+        textField(t("fNote"), "note", 300, true),
       ];
   var reminder = isTask
     ? null
@@ -843,43 +889,39 @@ function qaStructuredBody() {
                 { class: "qa-note" },
                 d.repeat === "monthly"
                   ? qt("monthReminder")(parse(d.date || today()).getDate())
-                  : qt("weekReminder")(fullDay(d.date || today(), lang())),
+                  : qt("weekReminder")(
+                      parse(d.date || today()).toLocaleDateString(
+                        lang() === "en" ? "en-US" : "ru-RU",
+                        { weekday: "long" },
+                      ),
+                    ),
               ),
             ]
           : null,
       );
-  return [
-    h(
-      "button",
-      {
-        type: "button",
-        class: "linkbtn",
-        onclick: function () {
-          QA.kind = "choose";
-          QA.d = qaBlank();
-          qaBody();
-        },
-      },
-      "← " + qt("back"),
-    ),
-    h("div", { class: "qa-grid" }, fields),
-    reminder,
-  ];
+  return [h("div", { class: "qa-grid" }, fields), reminder];
 }
 export function qaBody() {
   var box = document.getElementById("qa-body");
   if (!box) return;
   var inp = document.getElementById("qa-in");
   if (inp) inp.hidden = QA.kind !== "quick";
+  /* шапка и кнопки под текущий шаг */
+  var choose = QA.kind === "choose";
+  document.getElementById("qa-t").textContent = qt(
+    { choose: "choose", task: "taskTitle", payment: "debtTitle" }[QA.kind] ||
+      "title",
+  );
+  document.getElementById("qa-back").hidden = choose;
+  document.getElementById("qa-foot").hidden = choose;
   var kids = [];
-  if (QA.kind === "choose") {
+  if (choose) {
     kids.push(
-      h("p", { class: "qa-intro" }, qt("choose")),
       h(
         "div",
-        { class: "qa-cards" },
-        qaChoice("task", qt("taskChoice"), qt("taskChoiceTip")),
-        qaChoice("payment", qt("debtChoice"), qt("debtChoiceTip")),
+        { class: "qa-choices" },
+        qaChoice("task", "done", qt("taskChoice"), qt("taskChoiceTip")),
+        qaChoice("payment", "wallet", qt("debtChoice"), qt("debtChoiceTip")),
       ),
     );
     box.replaceChildren.apply(box, kids);
@@ -887,26 +929,10 @@ export function qaBody() {
     return;
   }
   if (QA.kind !== "quick") {
-    box.replaceChildren.apply(box, qaStructuredBody());
+    box.replaceChildren.apply(box, qaStructuredBody().filter(Boolean));
     qaSync();
     return;
   }
-  kids.push(
-    h(
-      "button",
-      {
-        type: "button",
-        class: "linkbtn",
-        onclick: function () {
-          QA.kind = "choose";
-          QA.text = "";
-          QA.d = qaBlank();
-          qaBody();
-        },
-      },
-      "← " + qt("back"),
-    ),
-  );
   if (!QA.text.trim()) {
     var hist = qaHist();
     if (!hist.length)
@@ -1068,7 +1094,32 @@ export function qaOpen(prefill, startQuick) {
       h(
         "div",
         { class: "qa-head" },
-        h("b", {}, "＋ " + qt("title")),
+        h(
+          "button",
+          {
+            type: "button",
+            class: "ib qa-back",
+            id: "qa-back",
+            title: qt("back"),
+            "aria-label": qt("back"),
+            onclick: function () {
+              var from = tint(QA.kind);
+              pour(
+                from,
+                function () {
+                  return document.querySelector("#qa-body ." + from);
+                },
+                true,
+                function () {
+                  inp.value = "";
+                  qaSetKind("choose", true);
+                },
+              );
+            },
+          },
+          icon("prev"),
+        ),
+        h("h2", { id: "qa-t" }),
         h(
           "button",
           {
@@ -1085,7 +1136,7 @@ export function qaOpen(prefill, startQuick) {
       h("div", { id: "qa-body", class: "qa-bodyw" }),
       h(
         "div",
-        { class: "qa-foot" },
+        { class: "qa-foot", id: "qa-foot" },
         h(
           "button",
           { type: "button", class: "btn", onclick: qaClose },
@@ -1112,13 +1163,11 @@ export function qaOpen(prefill, startQuick) {
     inp.value = prefill;
     qaOnText(prefill);
   }
-  setTimeout(function () {
-    if (QA.kind === "quick") inp.focus();
-    else {
-      var first = ov.querySelector(".qa-choice");
-      if (first) first.focus();
-    }
-  }, 30);
+  if (QA.kind === "choose") qaShow();
+  else
+    setTimeout(function () {
+      inp.focus();
+    }, 30);
 }
 export function qaClose() {
   var ov = document.getElementById("qa-ov");

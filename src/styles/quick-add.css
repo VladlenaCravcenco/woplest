@@ -41,255 +41,353 @@ body.qa-lock {
 .qa-ov {
   position: fixed;
   inset: 0;
-  background: rgba(10, 20, 40, 0.42);
+  background: rgb(13 16 22 / 0.42);
+  backdrop-filter: blur(6px);
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 9vh 16px 16px;
+  padding: 24px;
   z-index: 300;
   overflow: auto;
 }
+/* позади размытого фона ничего не движется: иначе он размывается заново каждый кадр */
+body.qa-lock #app *::before,
+body.qa-lock #app *::after {
+  animation-play-state: paused !important;
+}
 .qa {
-  width: min(640px, 100%);
-  max-height: calc(100vh - 9vh - 24px);
+  width: min(560px, 100%);
+  max-height: 100%;
+  margin: auto;
   overflow: auto;
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 24px 60px rgba(10, 20, 40, 0.35);
-  padding: 16px 18px 14px;
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgb(10 14 24 / 0.28);
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-.qa-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 15px;
-}
-.qa-in {
-  width: 100%;
-  font: inherit;
-  font-size: 17px;
-  padding: 13px 14px;
-  border-radius: 12px;
-  border: 2px solid var(--accent);
-  background: var(--surface);
-  color: var(--ink);
-  outline: 0;
+  gap: 20px;
 }
 .qa > * {
   flex-shrink: 0;
 }
+.qa [hidden] {
+  display: none !important;
+}
+.qa-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.qa-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+body .qa-ov .qa-head button.ib {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.qa-head .ib svg {
+  width: 16px;
+  height: 16px;
+}
+.qa :is(button, input, select):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* что добавить: две цветные плашки, как на главной */
+.qa-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.qa-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 188px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  color: #fff;
+  background: var(--hero-grad);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.qa-choice.h-two {
+  background: var(--hero-grad-2);
+}
+.qa-choice b {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.qa-choice small {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.qa-ci {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: auto;
+}
+.qa-ci svg {
+  width: 24px;
+  height: 24px;
+}
+.qa-cgo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  transition: background 0.2s;
+}
+.qa-choice:hover .qa-cgo {
+  background: rgb(255 255 255 / 0.3);
+}
+.qa-cgo svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* жидкость при смене шага: рамка повторяет окно, форму рисует liquid.js */
+.qa-liquid {
+  position: fixed;
+  overflow: hidden;
+  border-radius: 28px;
+}
+.qa-liquid.open {
+  pointer-events: none;
+}
+.qa-liquid > div {
+  height: 100%;
+  background: var(--hero-grad);
+}
+.qa-liquid > .h-two {
+  background: var(--hero-grad-2);
+}
+
+/* поля */
+.qa-in,
+.qa-f :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 16px;
+}
+.qa-f input:is([type="date"], [type="time"]) {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.qa-f input::-webkit-date-and-time-value {
+  text-align: left;
+}
+.qa :is(.qa-in, .qa-f input, .qa-f select):focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
 .qa-bodyw {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 20px;
+  gap: 16px;
 }
+.qa-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+.qa-f {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.qa-f.wide,
+.qa-flags,
+.qa-note {
+  grid-column: 1/-1;
+}
+.qa-reminder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.qa-reminder > .qa-fk {
+  justify-content: space-between;
+  min-height: 44px;
+}
+.qa-flags {
+  display: flex;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+.qa-fk {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+.qa-reminder > .qa-fk span {
+  order: -1;
+}
+.qa-note,
 .qa-ex,
 .qa-none {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--ink-3);
 }
-.qa-none {
-  padding: 6px 2px;
+
+/* добавление одной строкой (клавиша Q) */
+.qa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.qa-intro {
-  line-height: 1.5;
-  font-size: 13.5px;
-  color: var(--ink-2);
-  padding: 2px 2px 4px;
-}
-.qa-hc {
+.qa .qa-hc {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  height: auto;
   padding: 0;
+  border: 0;
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--surface-2);
 }
 .qa-hb {
-  font: inherit;
+  max-width: min(400px, 65vw);
+  min-height: 36px;
+  padding: 0 4px 0 14px;
+  border: 0;
   color: inherit;
   background: none;
-  border: 0;
-  padding: 5px 4px 5px 11px;
-  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
   text-align: left;
-  max-width: min(420px, 70vw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
 .qa-hx {
-  font: inherit;
+  min-width: 32px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   color: var(--ink-3);
   background: none;
-  border: 0;
-  padding: 5px 9px 5px 4px;
   cursor: pointer;
-  border-radius: 50%;
 }
 .qa-hx:hover {
   color: var(--danger);
 }
-.qa-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 .qa-pill {
-  font-size: 12.5px;
-  padding: 4px 10px;
+  padding: 6px 12px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: var(--surface-2);
+  font-size: 14px;
 }
 .qa-rec {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
+  gap: 10px;
+  font-size: 14px;
+}
+.qa-rec b {
+  font-weight: 500;
 }
 .qa-cards {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.qa-choice {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: 100%;
-  padding: 12px;
-  color: var(--ink);
-  text-align: left;
-  font: inherit;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  cursor: pointer;
-}
-.qa-choice:hover,
-.qa-choice:focus-visible {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
-}
-.qa-choice small {
-  color: var(--ink-3);
-  font-size: 12px;
-}
 .qa-card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px 12px;
-  background: var(--surface);
-  transition:
-    border-color 0.25s,
-    background 0.25s;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--surface-2);
 }
-.qa-card.on {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+.qa-card .qa-grid {
+  margin-top: 16px;
+}
+.qa-card .qa-f :is(input, select) {
+  background: var(--surface);
 }
 .qa-ck {
   display: flex;
-  gap: 10px;
-  align-items: flex-start;
+  gap: 12px;
+  align-items: center;
   cursor: pointer;
-}
-.qa-ck input {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: var(--accent);
 }
 .qa-ckt {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 14px;
+  font-size: 16px;
+}
+.qa-ckt b {
+  font-weight: 500;
 }
 .qa-ckt small {
   color: var(--ink-3);
-  font-size: 12px;
-}
-.qa-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 10px;
-  margin: 10px 0 2px 28px;
-}
-.qa-reminder {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.qa-reminder .qa-grid {
-  margin-top: 0;
-}
-.qa-f {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 11.5px;
-  color: var(--ink-3);
-  min-width: 0;
-}
-.qa-f input,
-.qa-f select {
-  font: inherit;
   font-size: 14px;
-  height: 38px;
-  line-height: 1.2;
-  color: var(--ink);
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  min-width: 0;
-  width: 100%;
 }
-.qa-f input:focus,
-.qa-f select:focus {
-  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  outline-offset: 0;
-}
-.qa-flags {
-  grid-column: 1/-1;
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.qa-fk {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 13.5px;
-  cursor: pointer;
-}
-.qa-fk input {
-  accent-color: var(--accent);
-  width: 16px;
-  height: 16px;
-}
-.qa-note {
-  grid-column: 1/-1;
-  margin: 0;
-  font-size: 12px;
-  color: var(--ink-3);
-}
+
 .qa-foot {
   position: sticky;
-  bottom: -14px;
+  bottom: -24px;
+  z-index: 1;
+  margin-bottom: -24px;
+  padding: 4px 0 24px;
   background: var(--surface);
-  padding: 8px 0 2px;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding-top: 2px;
+}
+.qa .qa-foot .btn {
+  justify-content: center;
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--surface-2);
+  font-size: 16px;
+  font-weight: 500;
+}
+.qa .qa-foot .btn.primary {
+  color: var(--surface);
+  background: var(--ink);
+}
+.qa .qa-foot .btn.primary:enabled:hover {
+  background: color-mix(in srgb, var(--ink) 82%, var(--surface));
+}
+.qa .qa-foot .btn.primary:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .qa-snack {
   position: fixed;
@@ -297,28 +395,30 @@ body.qa-lock {
   bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   max-width: min(560px, calc(100% - 100px));
-  background: #14284a;
-  color: #fff;
-  padding: 11px 16px;
-  border-radius: 12px;
+  background: var(--shell);
+  color: var(--shell-ink);
+  padding: 10px 10px 10px 20px;
+  border-radius: 24px;
   font-size: 14px;
   display: flex;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 16px;
   align-items: center;
   z-index: 310;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
   animation: qasn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .qa-snack button {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  color: #fff;
-  border-radius: 8px;
-  padding: 5px 12px;
-  cursor: pointer;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--shell-ink);
+  background: var(--shell-2);
   font: inherit;
-  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
+  cursor: pointer;
 }
 @keyframes qasn {
   from {
@@ -328,23 +428,44 @@ body.qa-lock {
 }
 @media (max-width: 640px) {
   .qa-ov {
-    align-items: flex-end;
-    padding: 0;
+    padding: 24px 0 0;
   }
   .qa {
     width: 100%;
-    border-radius: 18px 18px 0 0;
-    max-height: 92vh;
-    overflow: auto;
-    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    animation: qasheet 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    margin: auto 0 0;
+    border-radius: 28px 28px 0 0;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
   }
-  .qa-grid {
-    margin-left: 0;
-    grid-template-columns: 1fr 1fr;
+  .qa-head h2 {
+    font-size: 22px;
   }
-  .qa-in {
-    font-size: 16px;
+  .qa-choices {
+    gap: 10px;
+  }
+  .qa-choice {
+    min-height: 156px;
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .qa-choice b {
+    font-size: 17px;
+  }
+  .qa-choice small {
+    font-size: 13px;
+  }
+  .qa-foot {
+    bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .qa .qa-foot .btn {
+    flex: 1;
+  }
+  .qa-liquid {
+    border-radius: 28px 28px 0 0;
+  }
+  .qa-card .qa-f :is(input, select) {
+    padding: 0 10px;
   }
   .qa-snack {
     max-width: calc(100% - 90px);
@@ -462,11 +583,6 @@ body.qa-lock {
     opacity: 0;
     transform: translateY(8px);
   }
-}
-.qa-card {
-  transition:
-    border-color 0.25s,
-    background 0.25s;
 }
 @media (max-width: 640px) {
   .qa {
