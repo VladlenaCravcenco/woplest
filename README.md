@@ -25,7 +25,7 @@ Node.js 22.24+, npm. Запуск: `npm ci`, затем `npm run dev` и отк�
 В services находятся алгоритм слияния, сохранение и облачная синхронизация.
 Модули разделов читают общие переменные runtime через живые импорты, поэтому не обращаться к ним до инициализации.
 Стили в src/styles глобальные, порядок подключения важен. Последними идут
-[shell.css](src/styles/shell.css) (нейтральная палитра, меню), [overview.css](src/styles/overview.css) (Обзор), [board.css](src/styles/board.css) (Рабочий), [finance.css](src/styles/finance.css) (Финансы), [calendar.css](src/styles/calendar.css) (Календарь) и [settings.css](src/styles/settings.css) (Настройки и Аккаунт).
+[shell.css](src/styles/shell.css) (нейтральная палитра, меню), [overview.css](src/styles/overview.css) (Обзор), [board.css](src/styles/board.css) (Рабочий), [finance.css](src/styles/finance.css) (Финансы), [calendar.css](src/styles/calendar.css) (Календарь) и [settings.css](src/styles/settings.css) (Настройки и Аккаунт). Медленное движение цветных плашек: [lava.css](src/styles/lava.css).
 Цвета разделов взяты из логотипа: работа голубая, календарь мятный, финансы фиолетовые. На них только тёмный текст.
 
 [Сборка](vite.config.js) копирует статические страницы и подставляет версию и список ресурсов в [service worker](sw.js).

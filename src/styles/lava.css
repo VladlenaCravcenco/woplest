@@ -1,0 +1,147 @@
+/* Цветные плашки: светлое и тёмное пятно очень медленно перетекают, как в лава-лампе.
+   Двигаются только transform, поэтому плашка не перерисовывается на каждый кадр. */
+:is(.h-one, .h-two, .kpi.one, .kpi.two, .summary, .dayhero, .profile, .gside) {
+  --glow: #6a63d2;
+  --deep: #151837;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+:is(.h-two, .kpi.two) {
+  --glow: #4a63bd;
+  --deep: #1b1539;
+}
+:is(
+  .h-one,
+  .h-two,
+  .kpi.one,
+  .kpi.two,
+  .summary,
+  .dayhero,
+  .profile,
+  .gside
+)::before,
+:is(
+  .h-one,
+  .h-two,
+  .kpi.one,
+  .kpi.two,
+  .summary,
+  .dayhero,
+  .profile,
+  .gside
+)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--blob), transparent);
+}
+:is(
+  .h-one,
+  .h-two,
+  .kpi.one,
+  .kpi.two,
+  .summary,
+  .dayhero,
+  .profile,
+  .gside
+)::before {
+  --blob: var(--glow);
+  width: 140%;
+  height: 170%;
+  top: -85%;
+  right: -70%;
+}
+:is(
+  .h-one,
+  .h-two,
+  .kpi.one,
+  .kpi.two,
+  .summary,
+  .dayhero,
+  .profile,
+  .gside
+)::after {
+  --blob: var(--deep);
+  width: 160%;
+  height: 180%;
+  bottom: -100%;
+  left: -80%;
+}
+/* вторая плашка зеркальна первой */
+:is(.h-two, .kpi.two)::before {
+  right: auto;
+  left: -70%;
+}
+:is(.h-two, .kpi.two)::after {
+  left: auto;
+  right: -80%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.h-one, .kpi.one, .summary, .dayhero, .profile, .gside)::before {
+    animation: lava-glow 80s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+  }
+  :is(.h-one, .kpi.one, .summary, .dayhero, .profile, .gside)::after {
+    animation: lava-deep 100s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+  }
+  :is(.h-two, .kpi.two)::before {
+    animation: lava-glow-2 94s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+  }
+  :is(.h-two, .kpi.two)::after {
+    animation: lava-deep-2 86s cubic-bezier(0.35, 0.15, 0.65, 0.85) infinite;
+  }
+}
+/* на широких плашках путь длиннее, поэтому и времени больше */
+@media (min-width: 768px) {
+  :is(.summary, .profile)::before {
+    animation-duration: 180s;
+  }
+  :is(.summary, .profile)::after {
+    animation-duration: 220s;
+  }
+}
+@keyframes lava-glow {
+  25% {
+    transform: translate(-22%, 14%) scale(1.15, 0.9);
+  }
+  50% {
+    transform: translate(-46%, 36%) scale(0.9, 1.15);
+  }
+  75% {
+    transform: translate(-14%, 44%) scale(1.1, 1);
+  }
+}
+@keyframes lava-deep {
+  25% {
+    transform: translate(24%, -6%) scale(0.9, 1.15);
+  }
+  50% {
+    transform: translate(48%, 6%) scale(1.15, 0.95);
+  }
+  75% {
+    transform: translate(12%, -20%) scale(0.95, 1.05);
+  }
+}
+@keyframes lava-glow-2 {
+  25% {
+    transform: translate(18%, 30%) scale(0.95, 1.15);
+  }
+  50% {
+    transform: translate(48%, 28%) scale(1.15, 0.9);
+  }
+  75% {
+    transform: translate(26%, 6%) scale(1, 1.1);
+  }
+}
+@keyframes lava-deep-2 {
+  25% {
+    transform: translate(-16%, -18%) scale(1.1, 0.95);
+  }
+  50% {
+    transform: translate(-46%, 2%) scale(0.95, 1.15);
+  }
+  75% {
+    transform: translate(-26%, 8%) scale(1.15, 1);
+  }
+}

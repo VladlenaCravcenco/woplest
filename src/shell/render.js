@@ -36,6 +36,12 @@ export function showErr(e) {
     box.remove();
   };
 }
+/* Экран собирается заново после каждого действия. Общий отсчёт времени не даёт
+   пятнам на плашках прыгать в начало движения. */
+function keepLava() {
+  for (const a of document.getAnimations?.() || [])
+    if (/^lava/.test(a.animationName)) a.startTime = 0;
+}
 export function render() {
   if (ui.dragId && Date.now() - (ui.dragAt || 0) < 10000) {
     ui.dragPending = true;
@@ -166,6 +172,7 @@ export function render0() {
     fid = "sheet-t";
   ui.openAnim = null;
   mountStrip();
+  keepLava();
   routeSync();
   var cur =
     ui.settings === "settings"
