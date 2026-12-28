@@ -1,0 +1,363 @@
+/* Настройки, Аккаунт и настройка главной: цветная только плашка профиля. */
+#app .settings h1,
+#app .dset h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+#app .setgrid {
+  max-width: none;
+}
+
+/* профиль */
+#app .profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 28px;
+  color: #fff;
+  background: var(--hero-grad);
+  text-align: left;
+}
+.pava {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 500;
+  color: #0a1928;
+  background: #fff;
+}
+.pava img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pwho {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pwho b {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.pgo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+#app .flat .profile .btn {
+  flex: none;
+  color: #0a1928;
+  background: #fff;
+}
+#app .flat .profile .btn:hover {
+  background: #e6e8f4;
+}
+
+/* карточки */
+#app .flat .acctrow {
+  gap: 14px;
+  min-height: 72px;
+  padding: 14px 20px;
+}
+#app .flat .acctrow:hover {
+  background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+}
+.acctrow b {
+  font-size: 16px;
+  font-weight: 500;
+}
+#app .setcard .setbody {
+  gap: 14px;
+}
+.setline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#app .flat .panel .seg {
+  align-self: flex-start;
+  background: var(--surface-2);
+}
+#app .settings :is(.inp, select) {
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#app .flat .setcard .btn.on {
+  color: var(--surface);
+  background: var(--ink);
+}
+#app .flat .setcard .btn.danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+#app .settings .stylePicker {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 24px;
+  background: var(--surface-2);
+}
+#app .settings .stylePicker button {
+  flex: 1 0 auto;
+  min-height: 40px;
+  border: 0;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.settings input[type="range"] {
+  flex: 1;
+  min-width: 120px;
+  max-width: 320px;
+  accent-color: var(--ink);
+}
+.settings .meter i {
+  background: var(--ink);
+}
+#app .settings .bkrow {
+  padding: 8px 8px 8px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--row);
+}
+#app .settings .links {
+  display: grid;
+  gap: 6px;
+}
+#app .settings .links a {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--row);
+  text-decoration: none;
+}
+#app .settings .links a:hover {
+  background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+}
+.setgrid > .account-report {
+  column-span: all;
+}
+@media (min-width: 900px) {
+  #app .setgrid > .account-report {
+    margin-block: 16px;
+  }
+}
+.modes .btn:before {
+  flex: none;
+}
+#app .appearance input[type="color"] {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  overflow: hidden;
+}
+.appearance input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.appearance input[type="color"]::-webkit-color-swatch {
+  border: 0;
+}
+
+/* галочки как переключатели */
+#app :is(.settings, .dset) label input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border: 0;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--ink) 45%, var(--surface));
+  cursor: pointer;
+  transition: background 0.15s;
+}
+:is(.settings, .dset) label input[type="checkbox"]:after {
+  content: "";
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 0.15s;
+}
+#app :is(.settings, .dset) label input[type="checkbox"]:checked {
+  background: var(--ink);
+}
+:is(.settings, .dset) label input[type="checkbox"]:checked:after {
+  transform: translateX(18px);
+}
+#app .settings label.row {
+  align-items: center;
+  gap: 12px !important;
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.settings, .dset) label input[type="checkbox"],
+  :is(.settings, .dset) label input[type="checkbox"]:after {
+    transition: none;
+  }
+}
+
+/* настройка главной */
+#app .dash .dset {
+  padding: 24px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: none;
+}
+#app .dset h3 {
+  font-size: 18px;
+  font-weight: 500;
+}
+#app .dset :is(select, input[type="text"]) {
+  border-radius: 14px;
+}
+#app .dset .dwl {
+  display: grid;
+  gap: 6px;
+}
+#app .dset .dwl li {
+  padding: 6px 8px 6px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+}
+#app .dset .dwk {
+  gap: 12px;
+}
+#app .dset .dmv button {
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+#app .dset .btn.primary {
+  height: 44px;
+  padding-inline: 24px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--surface);
+  background: var(--ink);
+}
+
+@media (max-width: 767px) {
+  #app .profile {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+    padding: 16px;
+    border-radius: 24px;
+  }
+  .pava {
+    width: 52px;
+    height: 52px;
+  }
+  .pwho {
+    flex-basis: calc(100% - 70px);
+  }
+  .pwho b {
+    font-size: 20px;
+  }
+  #app .settings .setcard .seg {
+    width: 100%;
+  }
+  #app .settings .setcard .setline .seg {
+    width: auto;
+  }
+  #app .settings .setcard .seg button {
+    flex: 1;
+  }
+  #app .settings .stylePicker button {
+    flex: 1;
+    min-height: 52px;
+    border-radius: 18px;
+    font-size: 12px;
+  }
+  #app .dash .dset {
+    padding: 16px;
+    border-radius: 24px;
+  }
+}
+#app .dset h3 {
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--ink);
+}
+#app .settings .modes .small {
+  width: 100%;
+}
+@media (max-width: 1279px) {
+  /* пять стилей в один ряд: образец над названием */
+  #app .settings .stylePicker {
+    flex-wrap: nowrap;
+  }
+  #app .settings .stylePicker button {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 2px;
+    border-radius: 18px;
+    font-size: 12px;
+  }
+  #app .settings .modes {
+    gap: 6px;
+  }
+  #app .settings .modes .btn {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 767px) {
+  #app .settings .acctrow {
+    margin: 0;
+  }
+  #app .settings .setcard .seg button {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+  }
+  #app .dset .dmv button {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 359px) {
+  #app .settings .setcard .seg button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}

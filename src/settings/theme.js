@@ -25,6 +25,7 @@ import {
   restoreBackup,
 } from "../services/sync.js";
 import { openScreen } from "../shell/navigation.js";
+import { profilePlate } from "./profile.js";
 import { acctLabel } from "../shell/header.js";
 import { setLang } from "../tasks/actions.js";
 import { soundBody } from "../tasks/saved.js";
@@ -601,37 +602,35 @@ export function settingsPanel() {
     "div",
     { class: "settings" },
     h("h1", {}, t("setT")),
+    A
+      ? profilePlate(
+          "button",
+          {
+            type: "button",
+            fid: "to-account",
+            onclick: function () {
+              openScreen("account");
+            },
+          },
+          h("span", { class: "pgo" }, acctLabel(), icon("next")),
+        )
+      : null,
     h(
       "div",
       { class: "setgrid" },
-      A
-        ? h(
-            "button",
-            {
-              class: "panel acctrow",
-              type: "button",
-              fid: "to-account",
-              onclick: function () {
-                openScreen("account");
-              },
-            },
-            icon("user"),
-            h(
-              "span",
-              {},
-              h("b", {}, acctLabel()),
-              h("span", { class: "small" }, A.email || ""),
-            ),
-            icon("next"),
-          )
-        : null,
       grp(t("setLook"), themeBody()),
-      grp(t("setLang"), langSeg(L, setLang, t("langA"))),
       grp(
-        t("setTz"),
+        en ? "Language and time" : "Язык и время",
         h(
           "div",
           { class: "setbody" },
+          h(
+            "div",
+            { class: "setline" },
+            h("span", {}, t("setLang")),
+            langSeg(L, setLang, t("langA")),
+          ),
+          h("span", {}, t("setTz")),
           tzSelect(true),
           h("p", { class: "small" }, tr(L, "tzNow", nowT) + " · " + t("tzT")),
         ),

@@ -3,6 +3,7 @@ import { lang, t } from "../i18n/messages.js";
 import { ui } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
+import { profilePlate } from "./profile.js";
 import { acctLabel } from "../shell/header.js";
 import { dt, dashName, dashSet } from "../dashboard/stats.js";
 import { exportData } from "../services/sync.js";
@@ -80,6 +81,27 @@ export function accountPanel() {
     "div",
     { class: "settings" },
     h("h1", {}, acctLabel()),
+    profilePlate(
+      "section",
+      {},
+      h(
+        "button",
+        {
+          class: "btn",
+          type: "button",
+          onclick: function () {
+            A.signOut();
+          },
+        },
+        A.demo
+          ? en
+            ? "Exit demo"
+            : "Выйти из демо"
+          : en
+            ? "Sign out"
+            : "Выйти",
+      ),
+    ),
     h(
       "div",
       { class: "setgrid" },
@@ -137,27 +159,6 @@ export function accountPanel() {
                 dashSet({ name: e.target.value.trim() });
               },
             }),
-          ),
-          h(
-            "div",
-            { class: "fld" },
-            h("span", { class: "small" }, en ? "Email" : "Почта"),
-            h("b", { class: "mailv" }, A.email || "—"),
-          ),
-          h(
-            "div",
-            { class: "row" },
-            h(
-              "button",
-              {
-                class: "btn",
-                type: "button",
-                onclick: function () {
-                  A.signOut();
-                },
-              },
-              A.demo ? (en ? "Exit demo" : "Выйти из демо") : (en ? "Sign out" : "Выйти"),
-            ),
           ),
         ),
       ),

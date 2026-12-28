@@ -115,7 +115,9 @@ export function render0() {
           {
             class:
               "wrap" +
-              (!ui.settings && ["finance", "personal"].includes(ui.board)
+              (["finance", "personal", "settings", "account"].includes(
+                ui.settings || ui.board,
+              )
                 ? " flat"
                 : ""),
             id: "main",
