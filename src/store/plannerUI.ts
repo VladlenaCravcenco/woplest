@@ -16,6 +16,7 @@ interface PlannerUI {
   wDay?: string;
   pView: string;
   pAnchor: string;
+  calOff?: number;
   pSel: string;
 }
 // Read after session bootstrap, not during cyclic module initialization.

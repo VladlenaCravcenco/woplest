@@ -171,20 +171,20 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     assert.equal(saved().status, "done");
   }
   if (k === "personal") {
-    assert(document.querySelectorAll(".cal .cell").length >= 28);
+    assert(document.querySelectorAll(".cal.cur .cell").length >= 28);
     document.querySelector(".top .seg button").click();
-    assert.equal(document.querySelectorAll(".cal.wk .cell").length, 7);
-    document.querySelector(".cal .cell:not(.sel)").click();
-    const day = document.querySelector(".cal .sel .dn").textContent;
+    assert.equal(document.querySelectorAll(".cal.wk.cur .cell").length, 7);
+    document.querySelector(".cal.cur .cell:not(.sel)").click();
+    const day = document.querySelector(".cal.cur .sel .dn").textContent;
     document.querySelector('[data-fid="open-ev"]').click();
     const title = document.querySelector('[data-fid="ev-title"]');
     title.value = "Calendar test";
     title.dispatchEvent(new Event("input", { bubbles: true }));
     title.form.requestSubmit();
-    assert.equal(document.querySelector(".cal .sel .dn").textContent, day);
+    assert.equal(document.querySelector(".cal.cur .sel .dn").textContent, day);
     assert(
       document
-        .querySelector(".sel .chipe")
+        .querySelector(".cal.cur .sel .chipe")
         .textContent.includes("Calendar test"),
     );
     assert.equal(
@@ -198,7 +198,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     assert(!document.querySelector('.daypanel [data-fid="ev-title"]'));
     document.querySelector(".daypanel .ib[aria-expanded]").click();
     document.querySelector(".top .seg button:last-child").click();
-    assert(document.querySelectorAll(".cal .cell").length >= 28);
+    assert(document.querySelectorAll(".cal.cur .cell").length >= 28);
   }
 }
 mobile = true;

@@ -1,9 +1,46 @@
 /* Календарь: белая сетка, цветная плашка только у выбранного дня. */
-#app .cal {
-  gap: 6px;
-  padding: 16px;
+.calview {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   border-radius: 28px;
   background: var(--surface);
+}
+.calview::-webkit-scrollbar {
+  display: none;
+}
+.calview.week {
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: auto contain;
+  max-height: 75vh;
+  max-height: 75svh;
+}
+.calview.drag {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+#app .cal {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  gap: 6px;
+  padding: 16px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+#app .week .cal {
+  flex: none;
+}
+/* у недели стрелки смотрят вверх и вниз, как она листается */
+.weeknav.updown .iconbtn svg {
+  transform: rotate(90deg);
 }
 #app .calh {
   padding: 2px 0 6px;
@@ -201,10 +238,16 @@
 }
 
 @media (max-width: 767px) {
+  .calview {
+    border-radius: 24px;
+  }
+  .calview.week {
+    max-height: 62vh;
+    max-height: 62svh;
+  }
   #app .cal {
     gap: 4px;
     padding: 10px;
-    border-radius: 24px;
   }
   #app .cal:not(.wk) .cell {
     align-items: center;

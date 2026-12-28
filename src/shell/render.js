@@ -12,6 +12,7 @@ import { dashboardMain, closeDashboard, navigationNodes } from "./reactViews";
 import { financeHeader, finTabs } from "../finance/transactions.js";
 import { financeBody } from "../finance/planning.js";
 import { pInit } from "../calendar/events.js";
+import { calBusy, mountStrip } from "../calendar/scroll.js";
 import { dayPanel } from "../calendar/panels.js";
 import { endedBanner, newWeekPanel } from "../tasks/banners.js";
 import { teamPanel } from "../reports/team.js";
@@ -40,6 +41,7 @@ export function render() {
     ui.dragPending = true;
     return;
   }
+  if (calBusy()) return;
   try {
     render0();
   } catch (e) {
@@ -161,6 +163,7 @@ export function render0() {
   if (sheet && !sheet.querySelector('[data-fid="' + fid + '"]'))
     fid = "sheet-t";
   ui.openAnim = null;
+  mountStrip();
   routeSync();
   var cur =
     ui.settings === "settings"

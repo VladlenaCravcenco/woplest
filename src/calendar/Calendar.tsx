@@ -2,6 +2,7 @@ import { Icon } from "../shared/Icon";
 import { DomNode } from "../shared/DomNode";
 import { plannerUI } from "../store/plannerUI";
 import { monthLabel, addMonths, eventsOn } from "./events.js";
+import { calStep, stepDate } from "./scroll.js";
 import { headSync } from "../shell/header.js";
 import { render } from "../shell/render.js";
 import { lang, t, D } from "../i18n/messages.js";
@@ -27,10 +28,6 @@ export function CalendarHeader() {
   var title = week
     ? rangeLabel(mondayOf(ui.pAnchor), L)
     : monthLabel(ui.pAnchor, L);
-  function step(n: number) {
-    ui.pAnchor = week ? addDays(ui.pAnchor, 7 * n) : addMonths(ui.pAnchor, n);
-    render();
-  }
   return (
     <header className="top">
       <div>
@@ -41,13 +38,13 @@ export function CalendarHeader() {
           <span className="eyebrow">{t("pEyebrow")}</span>
           <DomNode node={headSync()} />
         </div>
-        <div className="weeknav">
+        <div className={"weeknav" + (week ? " updown" : "")}>
           <button
             className="iconbtn"
             title="‹"
             aria-label="‹"
             onClick={function () {
-              step(-1);
+              calStep(-1);
             }}
           >
             <Icon name="prev" />
@@ -58,7 +55,7 @@ export function CalendarHeader() {
             title="›"
             aria-label="›"
             onClick={function () {
-              step(1);
+              calStep(1);
             }}
           >
             <Icon name="next" />
@@ -68,6 +65,7 @@ export function CalendarHeader() {
             onClick={function () {
               ui.pAnchor = today();
               ui.pSel = today();
+              ui.calOff = 0;
               render();
             }}
           >
@@ -81,6 +79,7 @@ export function CalendarHeader() {
             aria-pressed={week}
             onClick={function () {
               ui.pView = "week";
+              ui.calOff = 0;
               render();
             }}
           >
@@ -117,12 +116,26 @@ export function evChip(e: CalendarEvent, week: boolean) {
     </span>
   );
 }
+/* три соседних периода; листает и центрирует их scroll.js */
 export function CalendarGrid() {
+  const view = plannerUI().pView;
+  return (
+    <div className={"calview " + view}>
+      {[-1, 0, 1].map((n) => (
+        <Period
+          key={n}
+          anchor={n ? stepDate(n) : plannerUI().pAnchor}
+          side={!!n}
+        />
+      ))}
+    </div>
+  );
+}
+function Period({ anchor, side }: { anchor: string; side: boolean }) {
   const ui = plannerUI();
   var L: keyof typeof D = lang(),
     week = ui.pView === "week",
     td = today(),
-    anchor = ui.pAnchor,
     start: string,
     count;
   if (week) {
@@ -186,7 +199,10 @@ export function CalendarGrid() {
     })(k);
   }
   return (
-    <div className={"cal" + (week ? " wk" : "")}>
+    <div
+      className={"cal" + (week ? " wk" : "") + (side ? "" : " cur")}
+      inert={side}
+    >
       {week
         ? null
         : D[L].days.map(function (d) {
