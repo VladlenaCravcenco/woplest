@@ -42,6 +42,6 @@ export function profilePlate(tag, attrs, action) {
         : null,
     ),
     action,
-    h("i", { class: "grain", "aria-hidden": "true" }),
+    h("i", { class: "glass", "aria-hidden": "true" }),
   );
 }

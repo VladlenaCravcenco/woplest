@@ -814,7 +814,7 @@ export function fSummary(list) {
       h("div", { class: "l" }, l),
       h("div", { class: "v", title: money(v) }, money(v)),
       cls === "one" || cls === "two"
-        ? h("i", { class: "grain", "aria-hidden": "true" })
+        ? h("i", { class: "glass", "aria-hidden": "true" })
         : null,
     );
   }

@@ -188,7 +188,7 @@ export function dayPanel() {
           )
         : null,
       addBtn("ev", en ? "Event" : "Событие"),
-      h("i", { class: "grain", "aria-hidden": "true" }),
+      h("i", { class: "glass", "aria-hidden": "true" }),
     ),
     evs.length
       ? h(
