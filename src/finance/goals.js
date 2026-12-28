@@ -710,6 +710,9 @@ export function savBody() {
       { class: "kpi " + cls },
       h("div", { class: "l" }, l),
       h("div", { class: "v", title: money(v) }, money(v)),
+      cls === "one" || cls === "two"
+        ? h("i", { class: "grain", "aria-hidden": "true" })
+        : null,
     );
   }
   if (!d.cur) d.cur = ui.fLast.sav || base;

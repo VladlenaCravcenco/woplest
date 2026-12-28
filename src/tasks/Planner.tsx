@@ -380,6 +380,7 @@ export function summary(w: Week) {
         {seg(g.done.length, "b-done")}
         {seg(g.doing.length, "b-doing")}
       </div>
+      <i className="grain" aria-hidden="true" />
     </div>
   );
 }

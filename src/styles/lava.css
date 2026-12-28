@@ -33,7 +33,7 @@
 )::after {
   content: "";
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
   background: radial-gradient(closest-side, var(--blob), transparent);
 }
@@ -143,5 +143,24 @@
   }
   75% {
     transform: translate(-26%, 8%) scale(1.15, 1);
+  }
+}
+
+/* мелкое зерно: светлые и тёмные крупинки поверх пятен, но под текстом */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.3;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* на чётких экранах крупинка размером в одну физическую точку */
+@media (min-resolution: 1.5dppx) {
+  .grain {
+    background-size: 90px 90px;
+    opacity: 0.36;
   }
 }

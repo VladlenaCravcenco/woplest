@@ -33,17 +33,6 @@ main.wrap {
   max-width: 1440px;
   padding-top: 12px;
 }
-#app > .wrap.sw-r > * {
-  animation: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  main.sw-r {
-    animation: swr 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  main.sw-l {
-    animation: swl 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-}
 
 /* навигация */
 .btabs.nav {

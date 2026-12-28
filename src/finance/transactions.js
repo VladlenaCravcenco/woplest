@@ -813,6 +813,9 @@ export function fSummary(list) {
       { class: "kpi " + cls },
       h("div", { class: "l" }, l),
       h("div", { class: "v", title: money(v) }, money(v)),
+      cls === "one" || cls === "two"
+        ? h("i", { class: "grain", "aria-hidden": "true" })
+        : null,
     );
   }
   var start = fRange()[0],

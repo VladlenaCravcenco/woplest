@@ -19,6 +19,7 @@ import { teamPanel } from "../reports/team.js";
 import { ppPanel } from "../finance/payments.js";
 import { curSheet } from "./sheets.js";
 import { routeSync } from "./navigation.js";
+import { animate } from "../shared/motion.js";
 
 export function showErr(e) {
   var m = (e && (e.stack || e.message)) || String(e);
@@ -130,10 +131,6 @@ export function render0() {
           },
           body,
         );
-  if (ui.swap) {
-    main.classList.add("sw-" + ui.swap);
-    ui.swap = null;
-  }
   var sheet = curSheet();
   const children = [
     ...navigationNodes(
@@ -205,4 +202,11 @@ export function render0() {
     ui.toTop = false;
     window.scrollTo({ top: 0, behavior: "instant" });
   } else window.scrollTo({ top: sy, behavior: "instant" });
+  /* после прокрутки: появляются те блоки, что видны на экране */
+  animate(
+    main,
+    sheet,
+    ui.settings || ui.board,
+    !ui.settings && ui.board === "finance" ? ui.fTab : "",
+  );
 }

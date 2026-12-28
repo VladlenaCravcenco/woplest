@@ -470,6 +470,9 @@ export function planBody() {
       { class: "kpi " + cls },
       h("div", { class: "l" }, l),
       h("div", { class: "v", title: money(v) }, money(v)),
+      cls === "one" || cls === "two"
+        ? h("i", { class: "grain", "aria-hidden": "true" })
+        : null,
     );
   }
   function fld(cap, input, cls) {

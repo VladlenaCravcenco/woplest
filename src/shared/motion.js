@@ -1,0 +1,360 @@
+import { gsap } from "gsap";
+
+/* Анимации на GSAP. Экран собирается заново после каждого действия, поэтому
+   движение запускается только при смене экрана, а если экран пересобрали
+   посреди появления, оно продолжается с того же места. */
+export function moving() {
+  return matchMedia("(prefers-reduced-motion: no-preference)").matches;
+}
+const CLEAR =
+  "transform,translate,rotate,scale,opacity,transition,transformOrigin";
+
+let screen = "",
+  part = "",
+  startedAt = 0,
+  length = 0,
+  timeline = null,
+  partial = false,
+  counters = [];
+
+/** Крупные блоки экрана: прозрачные обёртки раскрываем, карточки берём целиком. */
+function blocks(el, depth = 0, out = []) {
+  for (const child of el.children) {
+    if (child.inert) continue;
+    const box = child.getBoundingClientRect();
+    if (!box.width || !box.height || box.top > innerHeight) continue;
+    const style = getComputedStyle(child),
+      wrapper =
+        depth < 6 &&
+        box.height > 130 &&
+        child.children.length > 0 &&
+        child.tagName !== "BUTTON" &&
+        style.backgroundColor === "rgba(0, 0, 0, 0)" &&
+        style.backgroundImage === "none";
+    if (wrapper) blocks(child, depth + 1, out);
+    else out.push(child);
+  }
+  return out;
+}
+
+/** Число внутри готовой подписи: разделители и знаки остаются на своих местах. */
+export function numberAt(text, share) {
+  return text.replace(/\d(?:[\d\s.,]*\d)?/, (found) => {
+    const digits = found.replace(/\D/g, ""),
+      tail = /[.,](\d{1,2})$/.exec(found),
+      least = tail ? tail[1].length + 1 : 1;
+    let now = String(Math.round(Number(digits) * share)).padStart(least, "0"),
+      out = "";
+    for (let i = found.length - 1; i >= 0 && now; i--) {
+      if (/\d/.test(found[i])) {
+        out = now.slice(-1) + out;
+        now = now.slice(0, -1);
+      } else out = found[i] + out;
+    }
+    return out;
+  });
+}
+function count(el) {
+  const node = el.firstChild;
+  if (el.childNodes.length !== 1 || node.nodeType !== 3) return null;
+  const text = node.nodeValue;
+  if (!/\d/.test(text)) return null;
+  const c = { share: 0, last: text };
+  const put = (value) => {
+    /* подпись успели обновить: не затираем новое значение */
+    if (node.nodeValue !== c.last) return;
+    node.nodeValue = c.last = value;
+  };
+  c.show = () => put(c.share >= 1 ? text : numberAt(text, c.share));
+  c.finish = () => put(text);
+  return c;
+}
+function stop() {
+  timeline?.revert();
+  timeline = null;
+  counters.forEach((c) => c.finish());
+  counters = [];
+}
+
+function enter(main) {
+  const now = performance.now(),
+    at = (now - startedAt) / 1000;
+  if (at && at >= length) return;
+  let list = blocks(main);
+  const tabs = partial && main.querySelector(".fintabs");
+  if (tabs)
+    list = list.filter(
+      (el) =>
+        tabs.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING &&
+        !tabs.contains(el),
+    );
+  if (!list.length) return;
+  const inside = (selector) =>
+    list.flatMap((el) => [
+      ...(el.matches(selector) ? [el] : []),
+      ...el.querySelectorAll(selector),
+    ]);
+  const bars = inside(".dbar i, .btrack i, .bar i, .meter i"),
+    steps = inside(".dsteps i");
+  counters = inside(".dv, .kpi .v, .stat b").map(count).filter(Boolean);
+  gsap.set(list, { transition: "none" });
+  timeline = gsap.timeline({
+    onComplete() {
+      gsap.set([...list, ...bars, ...steps], { clearProps: CLEAR });
+      timeline = null;
+      counters = [];
+    },
+  });
+  timeline.from(list, {
+    y: 28,
+    scale: 0.975,
+    opacity: 0,
+    duration: 0.75,
+    ease: "power3.out",
+    stagger: { amount: Math.min(0.4, list.length * 0.05) },
+  });
+  if (bars.length)
+    timeline.from(
+      bars,
+      {
+        scaleX: 0,
+        transformOrigin: "left center",
+        duration: 1.1,
+        ease: "power3.inOut",
+        stagger: { amount: 0.2 },
+      },
+      0.15,
+    );
+  if (steps.length)
+    timeline.from(
+      steps,
+      {
+        scaleX: 0,
+        transformOrigin: "left center",
+        duration: 0.5,
+        ease: "power2.out",
+        stagger: 0.06,
+      },
+      0.35,
+    );
+  if (counters.length) {
+    timeline.to(
+      counters,
+      {
+        share: 1,
+        duration: 1.1,
+        ease: "power2.out",
+        onUpdate: () => counters.forEach((c) => c.show()),
+      },
+      0.1,
+    );
+  }
+  length = timeline.duration();
+  timeline.time(at);
+  counters.forEach((c) => c.show());
+}
+
+/* подложка активного раздела переезжает, а не перескакивает */
+let pill = null,
+  pillAt = "";
+function movePill(jump) {
+  const nav = document.querySelector(".btabs.nav");
+  if (!nav) return;
+  if (!pill) {
+    pill = document.createElement("div");
+    pill.className = "tabpill";
+    pill.setAttribute("aria-hidden", "true");
+    new ResizeObserver(() => movePill(true)).observe(nav);
+  }
+  if (pill.parentNode !== nav) nav.append(pill);
+  nav.classList.add("hasp");
+  const tab = nav.querySelector(".btab.on");
+  if (!tab) {
+    pillAt = "";
+    gsap.to(pill, { opacity: 0, duration: 0.25, overwrite: true });
+    return;
+  }
+  const to = {
+      x: tab.offsetLeft,
+      y: tab.offsetTop,
+      width: tab.offsetWidth,
+      height: tab.offsetHeight,
+    },
+    key = Object.values(to).join();
+  if (key === pillAt) return;
+  jump ||= !pillAt;
+  pillAt = key;
+  pill.style.backgroundColor = getComputedStyle(tab).getPropertyValue("--tone");
+  gsap.to(pill, {
+    ...to,
+    opacity: 1,
+    duration: jump ? 0 : 0.6,
+    ease: "expo.out",
+    overwrite: true,
+  });
+}
+
+/* отметка «готово»: кружок пружинит, вокруг разлетаются точки цветов логотипа */
+const CHECKS = ".tchk, .dchk, .ib.chk";
+let ticked = null;
+document.addEventListener(
+  "click",
+  (e) => {
+    const el = e.target.closest?.(CHECKS);
+    if (!el || el.getAttribute("aria-pressed") !== "false") return;
+    const r = el.getBoundingClientRect();
+    ticked = {
+      x: r.left + r.width / 2,
+      y: r.top + r.height / 2,
+      name: (el.getAttribute("aria-label") || "")
+        .split(": ")
+        .slice(1)
+        .join(": "),
+    };
+    setTimeout(() => {
+      ticked = null;
+    });
+  },
+  true,
+);
+function celebrate() {
+  if (!ticked) return;
+  let { x, y, name } = ticked;
+  ticked = null;
+  /* готовая задача могла переехать в конец списка: ищем её по названию */
+  const el = name
+    ? [...document.querySelectorAll(CHECKS)].find(
+        (b) =>
+          b.getAttribute("aria-pressed") === "true" &&
+          b.getAttribute("aria-label").endsWith(": " + name) &&
+          !b.closest("[inert]"),
+      )
+    : document.elementFromPoint(x, y)?.closest(CHECKS);
+  if (el?.getAttribute("aria-pressed") === "true") {
+    const r = el.getBoundingClientRect();
+    x = r.left + r.width / 2;
+    y = r.top + r.height / 2;
+    gsap.fromTo(
+      el,
+      { scale: 0.6, transition: "none" },
+      {
+        scale: 1,
+        duration: 0.8,
+        ease: "elastic.out(1, 0.45)",
+        clearProps: CLEAR,
+      },
+    );
+  }
+  const box = document.createElement("div");
+  box.className = "burst";
+  box.setAttribute("aria-hidden", "true");
+  box.style.left = x + "px";
+  box.style.top = y + "px";
+  const dots = Array.from({ length: 10 }, () =>
+    box.appendChild(document.createElement("i")),
+  );
+  document.body.append(box);
+  gsap
+    .timeline({ onComplete: () => box.remove() })
+    .fromTo(
+      dots,
+      { x: 0, y: 0, scale: 0.4 },
+      {
+        x: (i) => Math.cos((i / 10) * Math.PI * 2) * (i % 2 ? 24 : 34),
+        y: (i) => Math.sin((i / 10) * Math.PI * 2) * (i % 2 ? 24 : 34),
+        scale: 1,
+        duration: 0.55,
+        ease: "power3.out",
+      },
+    )
+    .to(dots, { scale: 0, opacity: 0, duration: 0.3, ease: "power1.in" }, 0.3);
+}
+
+/* новая задача мягко встаёт в список */
+let place = "",
+  known = new Set();
+function welcomeTasks(main) {
+  const rows = [...main.querySelectorAll(".cur .tcard, .day .tcard")].filter(
+      (el) => !el.closest("[inert]"),
+    ),
+    id = (el) => el.querySelector(".topen")?.dataset.fid,
+    /* та же неделя и тот же день, что и при прошлой сборке */
+    here =
+      screen +
+      [...main.querySelectorAll("form.add input")].find(
+        (el) => !el.closest("[inert]"),
+      )?.dataset.fid,
+    fresh = rows.filter((el) => !known.has(id(el)));
+  if (here === place && fresh.length && fresh.length < 3)
+    gsap.from(fresh, {
+      y: -14,
+      scale: 0.94,
+      opacity: 0,
+      duration: 0.55,
+      ease: "back.out(1.6)",
+      clearProps: CLEAR,
+    });
+  place = here;
+  known = new Set(rows.map(id));
+}
+
+function openSheet(sheet) {
+  if (!sheet?.classList.contains("sh-new")) return;
+  let body = sheet.querySelector(".sh-b");
+  while (body?.children.length === 1) body = body.children[0];
+  const rows = [...(body?.children || [])].slice(0, 14);
+  if (rows.length)
+    gsap.from(rows, {
+      y: 18,
+      opacity: 0,
+      duration: 0.5,
+      delay: 0.08,
+      ease: "power3.out",
+      stagger: { amount: 0.22 },
+      clearProps: CLEAR,
+    });
+}
+
+/** Вызывается после каждой сборки экрана. */
+export function animate(main, sheet, nextScreen, nextPart = "") {
+  if (!moving()) {
+    stop();
+    screen = nextScreen;
+    part = nextPart;
+    return;
+  }
+  stop();
+  if (nextScreen !== screen || nextPart !== part) {
+    partial = nextScreen === screen;
+    screen = nextScreen;
+    part = nextPart;
+    startedAt = performance.now();
+    length = Infinity;
+  }
+  enter(main);
+  movePill(false);
+  welcomeTasks(main);
+  celebrate();
+  openSheet(sheet);
+}
+
+/** Первое появление экрана входа. */
+export function animateGate(box) {
+  if (!moving()) return;
+  const words = box.querySelectorAll(".gwords span");
+  gsap
+    .timeline({ defaults: { ease: "power3.out", clearProps: CLEAR } })
+    .from(box.children, {
+      y: 36,
+      scale: 0.97,
+      opacity: 0,
+      duration: 0.9,
+      stagger: 0.12,
+    })
+    .from(
+      words,
+      { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.12 },
+      0.3,
+    )
+    .from(box.querySelectorAll(".glead"), { opacity: 0, duration: 0.8 }, 0.8);
+}

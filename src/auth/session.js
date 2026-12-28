@@ -1,3 +1,4 @@
+import { animateGate } from "../shared/motion.js";
 import { mountLogin, unmountLogin, useAuthMode } from "./Login";
 /* Woplest: вход в приложение. Без входа виден только экран входа; планер запускается после авторизации. */
 (function () {
@@ -243,6 +244,7 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
     c.appendChild(el("p", null, t("loading")));
     root.appendChild(c);
   }
+  var shown = false;
   function card() {
     clear();
     mount();
@@ -260,6 +262,9 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
     });
     side.appendChild(words);
     side.appendChild(el("p", "glead", t("lead")));
+    var grain = el("i", "grain");
+    grain.setAttribute("aria-hidden", "true");
+    side.appendChild(grain);
     box.appendChild(side);
     var c = el("div", "gpanel");
     var lang = el("div", "glang");
@@ -281,6 +286,8 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
     head.appendChild(lang);
     box.appendChild(c);
     root.appendChild(box);
+    if (!shown) animateGate(box);
+    shown = true;
     return c;
   }
 

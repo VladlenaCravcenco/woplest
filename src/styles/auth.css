@@ -335,7 +335,7 @@ body:not(.authed) #toasts {
     letter-spacing: -0.045em;
   }
   #gate .gwords span {
-    display: inline;
+    display: inline-block;
   }
   #gate .glead {
     margin-top: 4px;

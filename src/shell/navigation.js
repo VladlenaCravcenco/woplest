@@ -2,17 +2,13 @@ import { ui, ROUTES } from "../runtime.js";
 import { render } from "./render.js";
 
 export function setBoard(b) {
-  var ord = ["today", "work", "personal", "finance"],
-    i = ord.indexOf(ui.board),
-    j = ord.indexOf(b),
-    was = !!ui.settings;
+  var was = !!ui.settings;
   ui.report = ui.saved = ui.team = ui.sound = ui.pp = false;
   ui.settings = "";
   ui.sheet = null;
   ui.open = null;
   if (b !== ui.board || was) ui.toTop = true;
   if (b !== ui.board) ui.calOff = 0;
-  if (b !== ui.board) ui.swap = j > i ? "r" : "l";
   ui.board = b;
   try {
     localStorage.setItem("planner.board", b);

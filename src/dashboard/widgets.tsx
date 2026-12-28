@@ -43,6 +43,7 @@ export function dcard(
       <div className="dv">{value}</div>
       {sub ? <div className="ds">{sub}</div> : null}
       {extra || null}
+      {/\bhero\b/.test(cls) && <i className="grain" aria-hidden="true" />}
     </button>
   );
 }

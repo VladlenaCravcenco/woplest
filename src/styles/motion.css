@@ -7,35 +7,44 @@ html {
 #app {
   position: relative;
 }
-.swghost {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  pointer-events: none;
-  overflow: hidden;
-}
 .btabs.hasp .btab {
   position: relative;
   z-index: 1;
 }
-.btabs.hasp .btab.on {
+#app .btabs.nav.hasp .btab.on {
   background: transparent;
 }
 .tabpill {
   position: absolute;
+  top: 0;
   left: 0;
   z-index: 0;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--tone) 25%, var(--surface));
+  border-radius: 16px;
   pointer-events: none;
+}
+/* точки вокруг отметки «готово» */
+.burst {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+}
+.burst i {
+  position: absolute;
+  inset: -3px auto auto -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6a63d2;
+}
+.burst i:nth-child(3n) {
+  background: #80abf0;
+}
+.burst i:nth-child(3n + 1) {
+  background: #80d9bc;
 }
 @media (prefers-reduced-motion: no-preference) {
   .tabpill {
-    transition:
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.4s;
+    transition: background-color 0.4s;
   }
   .btn,
   .ib,
@@ -79,70 +88,6 @@ html {
   }
   .day.open .dhead .chev {
     transform: rotate(90deg);
-  }
-  #app.sw-r > :not(.btabs):not(.swghost) {
-    animation: swr 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  #app.sw-l > :not(.btabs):not(.swghost) {
-    animation: swl 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  #app.sw-r > :nth-child(4):not(.swghost),
-  #app.sw-l > :nth-child(4):not(.swghost) {
-    animation-delay: 0.04s !important;
-  }
-  #app.sw-r > :nth-child(n + 5):not(.swghost),
-  #app.sw-l > :nth-child(n + 5):not(.swghost) {
-    animation-delay: 0.08s !important;
-  }
-  @keyframes swr {
-    from {
-      opacity: 0;
-      transform: translateX(18px);
-    }
-  }
-  @keyframes swl {
-    from {
-      opacity: 0;
-      transform: translateX(-18px);
-    }
-  }
-  .leave-r {
-    animation: lvr 0.23s cubic-bezier(0.4, 0, 1, 1) both;
-    pointer-events: none;
-  }
-  .leave-l {
-    animation: lvl 0.23s cubic-bezier(0.4, 0, 1, 1) both;
-    pointer-events: none;
-  }
-  @keyframes lvr {
-    to {
-      opacity: 0;
-      transform: translateX(-16px);
-    }
-  }
-  @keyframes lvl {
-    to {
-      opacity: 0;
-      transform: translateX(16px);
-    }
-  }
-  .swghost.out-r {
-    animation: ghr 0.24s ease-out both;
-  }
-  .swghost.out-l {
-    animation: ghl 0.24s ease-out both;
-  }
-  @keyframes ghr {
-    to {
-      opacity: 0;
-      transform: translateX(-14px);
-    }
-  }
-  @keyframes ghl {
-    to {
-      opacity: 0;
-      transform: translateX(14px);
-    }
   }
   .anim-open {
     animation: openin 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
