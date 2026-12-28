@@ -57,6 +57,10 @@ w.supabase = {
     },
   }),
 };
+/* курс берём из записи ниже: живой меняется каждый день */
+globalThis.fetch = w.fetch = async () => {
+  throw new Error("offline");
+};
 const files = readdirSync("dist/assets");
 const run = (name) =>
   import(
