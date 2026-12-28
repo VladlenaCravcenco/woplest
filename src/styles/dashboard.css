@@ -63,12 +63,12 @@
 button.dcard.go {
   cursor: pointer;
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.25, 0.5, 0.25, 1),
     box-shadow 0.3s,
     border-color 0.2s;
 }
 button.dcard.go:hover {
-  transform: translateY(-2px);
+  transform: none;
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 button.dcard.go:focus-visible {
@@ -117,7 +117,7 @@ button.dcard.go:focus-visible {
   height: 100%;
   border-radius: 99px;
   background: var(--accent);
-  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.7s cubic-bezier(0.25, 0.5, 0.25, 1);
 }
 .dbar.t-ok i {
   background: var(--done);
@@ -217,7 +217,7 @@ button.dcard.go:focus-visible {
   min-width: 2px;
   border-radius: 99px;
   background: var(--accent);
-  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.7s cubic-bezier(0.25, 0.5, 0.25, 1);
 }
 .wb.wprev .wt i {
   background: color-mix(in srgb, var(--ink) 25%, transparent);

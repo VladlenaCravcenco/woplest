@@ -380,11 +380,11 @@ body.sheet-lock {
     animation: qafade 0.2s ease-out both;
   }
   .sh-new .sh {
-    animation: qapop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: qapop 0.45s cubic-bezier(0.25, 0.5, 0.25, 1) both;
   }
   @media (max-width: 767px) {
     .sh-new .sh {
-      animation: qasheet 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: qasheet 0.5s cubic-bezier(0.25, 0.5, 0.25, 1) both;
     }
   }
 }

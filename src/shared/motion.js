@@ -106,12 +106,11 @@ function enter(main) {
     },
   });
   timeline.from(list, {
-    y: 28,
-    scale: 0.975,
+    y: 8,
     opacity: 0,
-    duration: 0.75,
-    ease: "power3.out",
-    stagger: { amount: Math.min(0.4, list.length * 0.05) },
+    duration: 0.9,
+    ease: "power2.out",
+    stagger: { amount: Math.min(0.25, list.length * 0.04) },
   });
   if (bars.length)
     timeline.from(
@@ -119,9 +118,9 @@ function enter(main) {
       {
         scaleX: 0,
         transformOrigin: "left center",
-        duration: 1.1,
-        ease: "power3.inOut",
-        stagger: { amount: 0.2 },
+        duration: 1.4,
+        ease: "power2.inOut",
+        stagger: { amount: 0.15 },
       },
       0.15,
     );
@@ -131,9 +130,9 @@ function enter(main) {
       {
         scaleX: 0,
         transformOrigin: "left center",
-        duration: 0.5,
+        duration: 0.9,
         ease: "power2.out",
-        stagger: 0.06,
+        stagger: 0.08,
       },
       0.35,
     );
@@ -142,7 +141,7 @@ function enter(main) {
       counters,
       {
         share: 1,
-        duration: 1.1,
+        duration: 1.4,
         ease: "power2.out",
         onUpdate: () => counters.forEach((c) => c.show()),
       },
@@ -192,10 +191,10 @@ export function flow(el, tab, jump) {
   }
   el.flowing = gsap
     .timeline({ onUpdate: draw })
-    .to(s, { ...lead, duration: 0.32, ease: "power3.out" }, 0)
-    .to(s, { ...trail, duration: 0.55, ease: "back.out(1.4)" }, 0.06)
-    .to(s, { q: 6, duration: 0.14, ease: "sine.out" }, 0)
-    .to(s, { q: 0, duration: 0.6, ease: "elastic.out(1.1, 0.45)" }, 0.16);
+    .to(s, { ...lead, duration: 0.5, ease: "power2.out" }, 0)
+    .to(s, { ...trail, duration: 0.7, ease: "power2.out" }, 0.05)
+    .to(s, { q: 2, duration: 0.25, ease: "sine.inOut" }, 0)
+    .to(s, { q: 0, duration: 0.45, ease: "sine.inOut" }, 0.25);
 }
 
 /* подложка активного раздела переезжает, а не перескакивает */
@@ -232,7 +231,7 @@ function movePill(jump) {
   gsap.to(pill, { opacity: 1, duration: jump ? 0 : 0.2, overwrite: "auto" });
 }
 
-/* отметка «готово»: кружок пружинит, вокруг разлетаются точки цветов логотипа */
+/* отметка «готово»: кружок мягко встаёт на место, вокруг тихо расходятся точки */
 const CHECKS = ".tchk, .dchk, .ib.chk";
 let ticked = null;
 document.addEventListener(
@@ -274,11 +273,11 @@ function celebrate() {
     y = r.top + r.height / 2;
     gsap.fromTo(
       el,
-      { scale: 0.6, transition: "none" },
+      { scale: 0.88, transition: "none" },
       {
         scale: 1,
-        duration: 0.8,
-        ease: "elastic.out(1, 0.45)",
+        duration: 0.6,
+        ease: "power2.out",
         clearProps: CLEAR,
       },
     );
@@ -288,7 +287,7 @@ function celebrate() {
   box.setAttribute("aria-hidden", "true");
   box.style.left = x + "px";
   box.style.top = y + "px";
-  const dots = Array.from({ length: 10 }, () =>
+  const dots = Array.from({ length: 6 }, () =>
     box.appendChild(document.createElement("i")),
   );
   document.body.append(box);
@@ -298,14 +297,18 @@ function celebrate() {
       dots,
       { x: 0, y: 0, scale: 0.4 },
       {
-        x: (i) => Math.cos((i / 10) * Math.PI * 2) * (i % 2 ? 24 : 34),
-        y: (i) => Math.sin((i / 10) * Math.PI * 2) * (i % 2 ? 24 : 34),
-        scale: 1,
-        duration: 0.55,
-        ease: "power3.out",
+        x: (i) => Math.cos((i / 6) * Math.PI * 2) * 20,
+        y: (i) => Math.sin((i / 6) * Math.PI * 2) * 20,
+        scale: 0.7,
+        duration: 0.8,
+        ease: "power2.out",
       },
     )
-    .to(dots, { scale: 0, opacity: 0, duration: 0.3, ease: "power1.in" }, 0.3);
+    .to(
+      dots,
+      { scale: 0, opacity: 0, duration: 0.5, ease: "sine.inOut" },
+      0.35,
+    );
 }
 
 /* новая задача мягко встаёт в список */
@@ -325,11 +328,10 @@ function welcomeTasks(main) {
     fresh = rows.filter((el) => !known.has(id(el)));
   if (here === place && fresh.length && fresh.length < 3)
     gsap.from(fresh, {
-      y: -14,
-      scale: 0.94,
+      y: -5,
       opacity: 0,
-      duration: 0.55,
-      ease: "back.out(1.6)",
+      duration: 0.7,
+      ease: "power2.out",
       clearProps: CLEAR,
     });
   place = here;
@@ -343,12 +345,12 @@ function openSheet(sheet) {
   const rows = [...(body?.children || [])].slice(0, 14);
   if (rows.length)
     gsap.from(rows, {
-      y: 18,
+      y: 7,
       opacity: 0,
-      duration: 0.5,
+      duration: 0.65,
       delay: 0.08,
-      ease: "power3.out",
-      stagger: { amount: 0.22 },
+      ease: "power2.out",
+      stagger: { amount: 0.15 },
       clearProps: CLEAR,
     });
 }
@@ -380,12 +382,12 @@ export function animate(main, sheet, nextScreen, nextPart = "") {
 export function appear(list) {
   if (!moving() || !list.length) return;
   gsap.from(list, {
-    y: 18,
+    y: 7,
     opacity: 0,
-    duration: 0.5,
+    duration: 0.65,
     delay: 0.06,
-    ease: "power3.out",
-    stagger: { amount: Math.min(0.22, list.length * 0.06) },
+    ease: "power2.out",
+    stagger: { amount: Math.min(0.15, list.length * 0.06) },
     clearProps: CLEAR,
   });
 }
@@ -395,17 +397,16 @@ export function animateGate(box) {
   if (!moving()) return;
   const words = box.querySelectorAll(".gwords span");
   gsap
-    .timeline({ defaults: { ease: "power3.out", clearProps: CLEAR } })
+    .timeline({ defaults: { ease: "power2.out", clearProps: CLEAR } })
     .from(box.children, {
-      y: 36,
-      scale: 0.97,
+      y: 12,
       opacity: 0,
-      duration: 0.9,
+      duration: 1.1,
       stagger: 0.12,
     })
     .from(
       words,
-      { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.12 },
+      { yPercent: 20, opacity: 0, duration: 1.1, stagger: 0.12 },
       0.3,
     )
     .from(box.querySelectorAll(".glead"), { opacity: 0, duration: 0.8 }, 0.8);

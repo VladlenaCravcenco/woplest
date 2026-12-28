@@ -87,15 +87,15 @@ export function pour(tint, plate, back, swap) {
 
   const tl = gsap.timeline({ onUpdate: draw });
   if (back)
-    tl.to(p, { bb: 90, duration: 0.2, ease: "sine.out" }).to(
+    tl.to(p, { bb: 40, duration: 0.3, ease: "sine.inOut" }).to(
       p,
-      { b: H + 20, duration: 0.4, ease: "power2.in" },
+      { b: H + 20, duration: 0.45, ease: "sine.inOut" },
       0,
     );
   else
-    tl.to(p, { ...bulge(22, side), duration: 0.2, ease: "sine.out" })
-      .to(p, { ...full, duration: 0.36, ease: "power2.in" }, 0.12)
-      .to(p, { ...bulge(60, side), duration: 0.28, ease: "sine.in" }, 0.2);
+    tl.to(p, { ...bulge(9, side), duration: 0.25, ease: "sine.inOut" })
+      .to(p, { ...full, duration: 0.42, ease: "sine.inOut" }, 0.12)
+      .to(p, { ...bulge(60, side), duration: 0.3, ease: "sine.in" }, 0.24);
   tl.add(() => {
     /* окно могли закрыть, пока жидкость разливалась */
     if (ov.id !== "qa-ov") return done();
@@ -115,36 +115,36 @@ export function pour(tint, plate, back, swap) {
       const to = rect(plate());
 
       end
-        .to(p, { ...to, duration: 0.42, ease: "power3.out" }, 0)
+        .to(p, { ...to, duration: 0.6, ease: "power2.out" }, 0)
         .fromTo(
           p,
-          bulge(28, side),
-          { ...bulge(0), duration: 0.36, ease: "sine.in" },
+          bulge(12, side),
+          { ...bulge(0), duration: 0.5, ease: "sine.inOut" },
           0.04,
         )
-        .to(fluid, { opacity: 0, duration: 0.24 }, 0.26)
-        /* собралась и дрожит, как капля */
+        .to(fluid, { opacity: 0, duration: 0.35 }, 0.4)
+        /* собралась и мягко расправилась */
         .fromTo(
           plate(),
-          { scaleX: 1.07, scaleY: 0.92 },
+          { scaleX: 1.012, scaleY: 0.985 },
           {
             scaleX: 1,
             scaleY: 1,
-            duration: 0.8,
-            ease: "elastic.out(1.1, 0.38)",
+            duration: 0.5,
+            ease: "sine.out",
             clearProps: "transform,translate,rotate,scale",
           },
           0.3,
         );
     } else
       end
-        .to(p, { b: -120, duration: 0.62, ease: "power2.inOut" }, 0)
-        .to(p, { bb: 95, duration: 0.3, ease: "sine.out" }, 0)
-        .to(p, { bb: 20, duration: 0.32, ease: "sine.in" }, 0.3);
+        .to(p, { b: -120, duration: 0.8, ease: "sine.inOut" }, 0)
+        .to(p, { bb: 45, duration: 0.4, ease: "sine.inOut" }, 0)
+        .to(p, { bb: 15, duration: 0.4, ease: "sine.inOut" }, 0.4);
     end.fromTo(
       win,
       { height: H, overflow: "hidden" },
-      { height: next, duration: 0.45, ease: "power3.out" },
+      { height: next, duration: 0.6, ease: "power2.out" },
       0,
     );
     draw();

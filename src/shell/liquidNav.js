@@ -67,11 +67,11 @@ function showDrop(el, fresh) {
     /* вытягивается из меню */
     Object.assign(s, to, { q: 10, w: Math.max(s.w, 1) });
     gsap.set(old, { opacity: 0 });
-    tl.to(s, { w, duration: 0.6, ease: "elastic.out(1, 0.6)" }).fromTo(
+    tl.to(s, { w, duration: 0.55, ease: "power2.out" }).fromTo(
       next,
       { opacity: 0 },
-      { opacity: 1, duration: 0.2 },
-      0.1,
+      { opacity: 1, duration: 0.35 },
+      0.15,
     );
     return;
   }
@@ -81,8 +81,8 @@ function showDrop(el, fresh) {
     s,
     {
       [down ? "b" : "t"]: down ? to.b : to.t,
-      duration: 0.3,
-      ease: "power3.out",
+      duration: 0.45,
+      ease: "power2.out",
     },
     0,
   )
@@ -90,20 +90,20 @@ function showDrop(el, fresh) {
       s,
       {
         [down ? "t" : "b"]: down ? to.t : to.b,
-        duration: 0.5,
-        ease: "back.out(1.5)",
+        duration: 0.65,
+        ease: "power2.out",
       },
       0.06,
     )
-    .to(s, { n: to.n, duration: 0.55, ease: "back.out(1.7)" }, 0.04)
+    .to(s, { n: to.n, duration: 0.65, ease: "power2.out" }, 0.04)
     .to(
       s,
-      { w: Math.min(s.w, w) * 0.74, q: 5, duration: 0.14, ease: "sine.out" },
+      { w: Math.min(s.w, w) * 0.95, q: 8, duration: 0.2, ease: "sine.inOut" },
       0,
     )
-    .to(s, { w, q: 10, duration: 0.6, ease: "elastic.out(1, 0.55)" }, 0.14)
-    .to(old, { opacity: 0, duration: 0.1 }, 0)
-    .fromTo(next, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.16);
+    .to(s, { w, q: 10, duration: 0.5, ease: "sine.inOut" }, 0.2)
+    .to(old, { opacity: 0, duration: 0.2 }, 0)
+    .fromTo(next, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.18);
 }
 function hideDrop() {
   if (!drop || s.w < 1) return;
@@ -114,8 +114,8 @@ function hideDrop() {
   }
   tl = gsap
     .timeline({ onUpdate: draw, onComplete: draw })
-    .to(labels, { opacity: 0, duration: 0.1 }, 0)
-    .to(s, { w: 0, duration: 0.24, ease: "power2.in" }, 0);
+    .to(labels, { opacity: 0, duration: 0.18 }, 0)
+    .to(s, { w: 0, duration: 0.4, ease: "sine.inOut" }, 0);
 }
 
 function showGlow(el, fresh) {
@@ -128,10 +128,10 @@ function showGlow(el, fresh) {
   }
   if (glow.parentNode !== nav) nav.append(glow);
   flow(glow, el, fresh);
-  gsap.to(glow, { opacity: 1, duration: 0.15 });
+  gsap.to(glow, { opacity: 1, duration: 0.3 });
 }
 function hideGlow() {
-  if (glow) gsap.to(glow, { opacity: 0, duration: 0.2 });
+  if (glow) gsap.to(glow, { opacity: 0, duration: 0.35 });
 }
 
 function enter(el) {

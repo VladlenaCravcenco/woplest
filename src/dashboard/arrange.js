@@ -48,14 +48,14 @@ let shaking = false;
 function wiggle(time) {
   const grid = gridNode(),
     cells = grid ? cellsOf(grid) : [];
-  /* чем больше карточка, тем меньше угол: край всегда ходит на пару пикселей */
+  /* чем больше карточка, тем меньше угол: край ходит примерно на пиксель */
   const size = cells.map((c) => Math.max(c.offsetWidth, c.offsetHeight));
   cells.forEach((c, i) => {
     let k = share.get(c) ?? 0;
     k += ((drag?.cell === c ? 0 : 1) - k) * 0.08;
     share.set(c, k);
-    const angle = Math.min(1.1, 190 / size[i]),
-      beat = Math.sin(time * (19 + (i % 3) * 1.6) + i * 2.1);
+    const angle = Math.min(0.55, 110 / size[i]),
+      beat = Math.sin(time * (10 + (i % 3) * 0.9) + i * 2.1);
     c.style.rotate = (angle * beat * k * shake.amp).toFixed(3) + "deg";
   });
 }
@@ -81,13 +81,13 @@ function stir(amp, duration, ease) {
 }
 /** Полная сила набирается не сразу: сначала едва заметно, потом увереннее. */
 function syncShake() {
-  if (ui.homeEdit) stir(1, 1.6, "sine.inOut");
-  else if (shaking) stir(0, 0.6, "sine.out");
+  if (ui.homeEdit) stir(1, 2.2, "sine.inOut");
+  else if (shaking) stir(0, 0.9, "sine.inOut");
 }
 
 /* --- перестановка --- */
-const EASE = "power3.out",
-  TIME = 0.65;
+const EASE = "power2.out",
+  TIME = 0.8;
 /** Ячейка держит место, а сама карточка внутри может быть любого размера. */
 function hold(cell, w, h, height) {
   const card = cell.firstElementChild;
@@ -154,7 +154,7 @@ function glide(change) {
     if (!old) {
       gsap.fromTo(
         c,
-        { scale: 0.8, opacity: 0 },
+        { scale: 0.96, opacity: 0 },
         { scale: 1, opacity: 1, duration: TIME, ease: EASE, clearProps: FREE },
       );
       return;
@@ -218,10 +218,10 @@ export function hideCard(id) {
   };
   if (!moving()) return done();
   gsap.to(own, {
-    scale: 0.6,
+    scale: 0.95,
     opacity: 0,
-    duration: 0.18,
-    ease: "power2.in",
+    duration: 0.3,
+    ease: "sine.inOut",
     overwrite: true,
     onComplete: done,
   });
@@ -294,7 +294,7 @@ function lift() {
   gsap.set(cell, { transformOrigin: `${px}px ${py}px` });
   if (moving()) {
     gsap.fromTo(slot, { opacity: 0 }, { opacity: 1, duration: 0.35 });
-    gsap.to(cell, { scale: 1.04, duration: 0.45, ease: EASE, overwrite: true });
+    gsap.to(cell, { scale: 1.02, duration: 0.5, ease: EASE, overwrite: true });
   }
   gsap.ticker.add(follow);
 }
@@ -420,7 +420,7 @@ function letGo() {
 function warmUp() {
   if (!press || !moving()) return;
   press.warm = true;
-  gsap.to(press.cell, { scale: 0.98, duration: 0.3, ease: "sine.out" });
+  gsap.to(press.cell, { scale: 0.99, duration: 0.35, ease: "sine.out" });
   stir(0.12, 0.5, "sine.in");
 }
 

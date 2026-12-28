@@ -16,7 +16,7 @@
   cursor: pointer;
   z-index: 40;
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.25, 0.5, 0.25, 1),
     box-shadow 0.35s;
 }
 .qa-fab svg {
@@ -25,11 +25,11 @@
   stroke-width: 2;
 }
 .qa-fab:hover {
-  transform: translateY(-2px) scale(1.04);
+  transform: scale(1.015);
   box-shadow: 0 12px 28px rgba(20, 40, 80, 0.32);
 }
 .qa-fab:active {
-  transform: scale(0.96);
+  transform: scale(0.985);
 }
 .qa-fab:focus-visible {
   outline: 3px solid var(--accent);
@@ -406,7 +406,7 @@ body .qa-ov .qa-head button.ib {
   align-items: center;
   z-index: 310;
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
-  animation: qasn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: qasn 0.45s cubic-bezier(0.25, 0.5, 0.25, 1) both;
 }
 .qa-snack button {
   min-height: 40px;
@@ -514,9 +514,9 @@ body .qa-ov .qa-head button.ib {
   font-size: 14px;
   margin-left: 0;
   transition:
-    max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.45s cubic-bezier(0.25, 0.5, 0.25, 1),
     opacity 0.3s,
-    margin-left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    margin-left 0.45s cubic-bezier(0.25, 0.5, 0.25, 1);
 }
 .qa-fab:hover .qa-fl,
 .qa-fab:focus-visible .qa-fl,
@@ -526,7 +526,7 @@ body .qa-ov .qa-head button.ib {
   margin-left: 9px;
 }
 .qa-fab.hint {
-  animation: qapulse 1.6s ease-out 2;
+  animation: qapulse 2.4s ease-out 1;
 }
 @keyframes qapulse {
   0% {
@@ -544,7 +544,7 @@ body .qa-ov .qa-head button.ib {
   animation: qafade 0.22s ease-out both;
 }
 .qa {
-  animation: qapop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: qapop 0.45s cubic-bezier(0.25, 0.5, 0.25, 1) both;
 }
 .qa-ov.qa-out {
   animation: qafadeout 0.2s ease-in both;
@@ -566,17 +566,17 @@ body .qa-ov .qa-head button.ib {
 @keyframes qapop {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(5px) scale(0.99);
   }
 }
 @keyframes qapopout {
   to {
     opacity: 0;
-    transform: translateY(6px) scale(0.98);
+    transform: translateY(3px) scale(0.99);
   }
 }
 .qa-new {
-  animation: qacard 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: qacard 0.5s cubic-bezier(0.25, 0.5, 0.25, 1) both;
 }
 @keyframes qacard {
   from {
@@ -586,7 +586,7 @@ body .qa-ov .qa-head button.ib {
 }
 @media (max-width: 640px) {
   .qa {
-    animation: qasheet 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: qasheet 0.5s cubic-bezier(0.25, 0.5, 0.25, 1) both;
   }
   .qa-ov.qa-out .qa {
     animation: qasheetout 0.22s ease-in both;

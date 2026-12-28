@@ -90,26 +90,21 @@ html {
   .seg button,
   .thbtn {
     transition:
-      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.3s ease,
-      background-color 0.25s ease,
-      border-color 0.25s ease,
-      color 0.25s ease;
-  }
-  .btn:hover,
-  .thbtn:hover {
-    transform: translateY(-1px);
+      transform 0.45s ease,
+      box-shadow 0.45s ease,
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease;
   }
   .btn:active,
   .ib:active,
   .add button:active {
-    transform: scale(0.97);
+    transform: scale(0.985);
   }
   .ib:hover {
-    transform: scale(1.07);
+    transform: scale(1.03);
   }
   .task:hover {
-    transform: translateY(-1px);
     box-shadow: var(--lift);
   }
   .day.open:hover,
@@ -117,16 +112,16 @@ html {
     box-shadow: 0 4px 18px #081e3812;
   }
   .dhead .chev {
-    transition: transform 0.22s cubic-bezier(0.3, 0.8, 0.25, 1);
+    transition: transform 0.4s ease;
   }
   .day.open .dhead .chev {
     transform: rotate(90deg);
   }
   .anim-open {
-    animation: openin 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: openin 0.55s cubic-bezier(0.25, 0.5, 0.25, 1) both;
   }
   .anim-open .task {
-    animation: openin 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: openin 0.65s cubic-bezier(0.25, 0.5, 0.25, 1) both;
   }
   .anim-open .task:nth-child(2) {
     animation-delay: 0.04s;
@@ -140,7 +135,7 @@ html {
   @keyframes openin {
     from {
       opacity: 0;
-      transform: translateY(-8px);
+      transform: translateY(-4px);
     }
   }
 }
