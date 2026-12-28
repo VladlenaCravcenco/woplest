@@ -180,13 +180,44 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     document.querySelector(".task .tflag").click();
     assert(saved().urgent);
     document.querySelector(".task .topen").click();
-    document.querySelector(".sh-b .st.doing").click();
-    assert.equal(saved().status, "doing");
-    const step = document.querySelector(".sh-b .steps form input");
+    /* состояние следует за шагами, переключателей нет */
+    assert(!document.querySelector(".sh-b .st"));
+    const step = document.querySelector(".sh-b form.add input");
     step.value = "First step";
     step.dispatchEvent(new Event("input", { bubbles: true }));
     step.form.requestSubmit();
     assert.equal(saved().subs[0].text, "First step");
+    assert.equal(saved().status, "todo");
+    const addStep = (text) => {
+      const input = document.querySelector(".sh-b form.add input");
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.form.requestSubmit();
+    };
+    const steps = () => [...document.querySelectorAll(".sh-b .schk")];
+    addStep("Second step");
+    steps()[0].click();
+    assert.equal(saved().status, "doing");
+    steps()[1].click();
+    assert.equal(saved().status, "done");
+    assert(saved().doneOn);
+    addStep("Third step");
+    assert.equal(saved().status, "doing");
+    assert.equal(saved().doneOn, "");
+    /* главная отметка закрывает остаток, а снятая возвращает его */
+    document.querySelector(".sh-b .thead .tchk").click();
+    assert.equal(saved().status, "done");
+    assert(saved().subs.every((s) => s.done));
+    document.querySelector(".sh-b .thead .tchk").click();
+    assert.equal(saved().status, "doing");
+    assert.deepEqual(
+      saved().subs.map((s) => s.done),
+      [true, true, false],
+    );
+    steps()[0].click();
+    steps()[1].click();
+    assert.equal(saved().status, "todo");
+    document.querySelector(".sh-b .trem").click();
     document.querySelector(".sh-b .chip").click();
     assert.equal(saved().remind, "09:00");
     document.querySelector(".sh-h button").click();
@@ -398,7 +429,7 @@ assert.equal(tennis().stay, "2026-12-21");
 document.querySelector(monday + " .tchk").click();
 assert.equal(tennis().doneOn, "2026-12-21");
 const deleteControl = (selector) =>
-  document.querySelector(".sh-b .task-delete " + selector).click();
+  document.querySelector(".sh-b .tfoot " + selector).click();
 document.querySelector(monday + " .topen").click();
 deleteControl(".delbtn");
 deleteControl(".linkbtn");

@@ -2,6 +2,7 @@ import { ui, CL, QA, state, PHONE } from "../runtime.js";
 import { pristine } from "../services/sync.js";
 import { dashName, dashSet } from "../dashboard/stats.js";
 import { sheetOpen } from "./sheets.js";
+import { tourCheck } from "./tour.js";
 import { today, inWeek } from "../shared/dates.js";
 import { curWeek } from "../store/planner.js";
 import { addTask } from "../tasks/actions.js";
@@ -22,7 +23,8 @@ export function welcomeCheck(n) {
       }, 700);
     return;
   }
-  if (!pristine() || ui.sheet || ui.open || QA.open) return;
+  if (!pristine()) return tourCheck();
+  if (ui.sheet || ui.open || QA.open) return;
   ui.wDraft = { name: dashName(), task: "" };
   sheetOpen("welcome");
 }
@@ -41,6 +43,7 @@ export function welcomeDone() {
     addTask(w, inWeek(w, td) ? td : w.id, ts);
   }
   dashSet({ welcomed: true, name: (d.name || "").trim() });
+  tourCheck();
 }
 export function welcomeBody() {
   var en = lang() === "en",

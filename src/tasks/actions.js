@@ -49,9 +49,45 @@ export function addTask(w, date, title) {
   save();
   render();
 }
+/* Главная отметка закрывает и шаги. Если её снять, вернутся только те шаги,
+   что она закрыла сама. */
 export function setStatus(id, st) {
   var f = findTask(id);
   if (!f) return;
+  var subs = f.t.subs || [];
+  subs.forEach(function (s) {
+    if (st === "done" && !s.done) s.done = s.auto = true;
+    else if (st !== "done" && s.auto) {
+      s.done = false;
+      delete s.auto;
+    }
+  });
+  if (
+    st === "todo" &&
+    subs.some(function (s) {
+      return s.done;
+    })
+  )
+    st = "doing";
+  applyStatus(f, st);
+  save();
+  render();
+}
+/** Состояние следует за шагами: ничего, часть или всё. */
+export function syncStatus(f) {
+  var subs = f.t.subs || [],
+    n = subs.filter(function (s) {
+      return s.done;
+    }).length,
+    st =
+      subs.length && n === subs.length
+        ? "done"
+        : n || f.t.status === "done"
+          ? "doing"
+          : "todo";
+  if (st !== f.t.status) applyStatus(f, st);
+}
+export function applyStatus(f, st) {
   var x = f.t,
     td = today();
   x.status = st;
@@ -69,9 +105,7 @@ export function setStatus(id, st) {
     pp.done = st === "done";
     pp.doneOn = pp.done ? x.doneOn : "";
   }
-  dismissToast(id);
-  save();
-  render();
+  dismissToast(x.id);
 }
 export function toggle(id, field) {
   var f = findTask(id);

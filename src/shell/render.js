@@ -134,7 +134,8 @@ export function render0() {
         },
         body,
       );
-  var sheet = curSheet();
+  var sheet = curSheet(),
+    shAt = app.querySelector(".sh")?.scrollTop;
   const children = [
     ...navigationNodes(
       phone,
@@ -202,6 +203,9 @@ export function render0() {
       } catch (e) {}
     }
   }
+  /* окно собрано заново: оставляем его прокрученным там же */
+  if (shAt && sheet && !sheet.classList.contains("sh-new"))
+    sheet.querySelector(".sh").scrollTop = shAt;
   if (ui.toTop) {
     ui.toTop = false;
     setPageY(0);

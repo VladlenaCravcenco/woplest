@@ -1,6 +1,6 @@
 import { t, D, lang } from "../i18n/messages.js";
 import { dow, newId, today, inWeek } from "../shared/dates.js";
-import { findTask, setStatus } from "./actions.js";
+import { applyStatus, findTask, syncStatus } from "./actions.js";
 import { save, ui } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
@@ -30,7 +30,11 @@ export function addSub(id, text) {
   text = text.trim();
   var f = findTask(id);
   if (!f || !text) return;
+  subsOf(f.t).forEach(function (i) {
+    delete i.auto;
+  });
   f.t.subs = subsOf(f.t).concat([{ id: newId(), text: text, done: false }]);
+  if (f.t.status === "done") applyStatus(f, "doing");
   save();
   render();
 }
@@ -42,21 +46,11 @@ export function toggleSub(id, sid) {
   })[0];
   if (!sb) return;
   sb.done = !sb.done;
-  if (sb.done && f.t.status === "todo") {
-    f.t.status = "doing";
-  }
-  var all = subsOf(f.t);
-  if (
-    sb.done &&
-    all.length &&
-    all.every(function (i) {
-      return i.done;
-    }) &&
-    f.t.status !== "done"
-  ) {
-    setStatus(id, "done");
-    return;
-  }
+  /* дальше шаги отмечены уже руками */
+  subsOf(f.t).forEach(function (i) {
+    delete i.auto;
+  });
+  syncStatus(f);
   save();
   render();
 }
@@ -84,6 +78,7 @@ export function deleteSub(id, sid) {
   f.t.subs = subsOf(f.t).filter(function (i) {
     return i.id !== sid;
   });
+  if (f.t.status !== "done") syncStatus(f);
   save();
   render();
 }

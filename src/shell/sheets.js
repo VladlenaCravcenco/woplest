@@ -115,7 +115,7 @@ export function sheetClose() {
   ui.focus = "open-" + k;
   render();
 }
-export function sheetEl(title, body, isNew) {
+export function sheetEl(title, body, isNew, cls) {
   var en = lang() === "en";
   return h(
     "div",
@@ -154,7 +154,7 @@ export function sheetEl(title, body, isNew) {
     h(
       "section",
       {
-        class: "sh",
+        class: "sh" + (cls ? " " + cls : ""),
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "sh-t",
@@ -194,7 +194,7 @@ export function curSheet() {
     }
     if (ui.openWas !== ui.open) isNew = true;
     ui.openWas = ui.open;
-    return sheetEl(lang() === "en" ? "Task" : "Задача", null, isNew);
+    return sheetEl(lang() === "en" ? "Task" : "Задача", null, isNew, "sh-task");
   }
   ui.openWas = null;
   if (ui.sheet === "welcome")

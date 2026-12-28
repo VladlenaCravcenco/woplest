@@ -55,7 +55,7 @@ export var D = {
     addA: function (d) {
       return "Новая задача на " + d;
     },
-    st: { todo: "Не начат", doing: "В процессе", done: "Готово" },
+    st: { todo: "Не начата", doing: "В процессе", done: "Готово" },
     urgent: "Срочно",
     doneT: "Отметить выполненной",
     undoT: "Вернуть в работу",
@@ -280,7 +280,19 @@ export var D = {
     attErr: "Не удалось загрузить файл",
     attDel: "Удалить файл",
     filesL: "Файлы",
-    attNone: "Файлов нет.",
+    attNone: "Документ или фото до 20 МБ.",
+    attDrop: "Можно перетащить сюда. До 20 МБ.",
+    attLocal:
+      "Файлы хранятся на этом устройстве, на других видно только название.",
+    attAway: "Прикреплён на другом устройстве",
+    saveSelf: "Всё сохраняется само",
+    stepNext: "Дальше: ",
+    stepCnt: function (d, n) {
+      return d + " из " + n;
+    },
+    stepEdit: "Изменить шаг",
+    remNone: "Нет",
+    remindL: "Напоминание",
     evCostB: "Затраты",
     evCostName: "Статья затрат",
     evLink: "Связать с финансами",
@@ -834,7 +846,19 @@ export var D = {
     attErr: "Could not upload the file",
     attDel: "Remove file",
     filesL: "Files",
-    attNone: "No files.",
+    attNone: "A document or photo, up to 20 MB.",
+    attDrop: "Or drop it here. Up to 20 MB.",
+    attLocal:
+      "Files are kept on this device; other devices only show the name.",
+    attAway: "Attached on another device",
+    saveSelf: "Everything saves by itself",
+    stepNext: "Next: ",
+    stepCnt: function (d, n) {
+      return d + " of " + n;
+    },
+    stepEdit: "Edit step",
+    remNone: "None",
+    remindL: "Reminder",
     evCostB: "Costs",
     evCostName: "Cost item",
     evLink: "Link to finance",

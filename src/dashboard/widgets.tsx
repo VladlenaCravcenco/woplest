@@ -12,13 +12,17 @@ import {
 } from "./stats.js";
 import { fmin, outCats, catName } from "../finance/transactions.js";
 import { ui, PHONE } from "../runtime.js";
+import { plannerUI } from "../store/plannerUI";
 
 import { goalList, gt, goalStat } from "../finance/goals.js";
 import { setBoard } from "../shell/navigation.js";
 import { openLimits } from "../settings/home.js";
 import { dm } from "../shared/dates.js";
+import type { Step, Task } from "../tasks/types";
 import { lang, t } from "../i18n/messages.js";
 import { setStatus } from "../tasks/actions.js";
+import { subStats, subsOf } from "../tasks/views.js";
+import { render } from "../shell/render.js";
 
 /* ----- виджеты ----- */
 export function dcard(
@@ -421,7 +425,7 @@ export function wTimeline(S: Stats) {
                   className="drow"
                   onClick={function () {
                     it.k === "task"
-                      ? dashGo("work", { w: it.w, d: it.d })
+                      ? openTask(it.id)
                       : it.k === "pay"
                         ? dashGo("fin", {})
                         : dashGo("personal", {});
@@ -461,6 +465,44 @@ export function wTimeline(S: Stats) {
   );
 }
 const PRIO_ROWS = 6;
+/** Задача открывается прямо здесь, без перехода в другой раздел. */
+function openTask(id: string) {
+  const p = plannerUI();
+  p.open = id;
+  p.confirmDel = null;
+  render();
+}
+/** Что внутри задачи: сколько шагов готово, какой следующий, есть ли файлы и заметка. */
+function TaskPeek({ x }: { x: Task }) {
+  const s = subStats(x),
+    next = (subsOf(x) as Step[]).find((i) => !i.done),
+    files = (x.files || []).length;
+  if (!s.n && !files && !x.notes?.trim()) return null;
+  return (
+    <span className="dpeek">
+      {s.n ? (
+        <span aria-label={t("progA", s.d, s.n)}>
+          <Icon name="done" />
+          {s.d + "/" + s.n}
+        </span>
+      ) : null}
+      {files ? (
+        <span aria-label={t("filesL") + ": " + files}>
+          <Icon name="clip" />
+          {files}
+        </span>
+      ) : null}
+      {x.notes?.trim() ? (
+        <span role="img" aria-label={t("notesL")}>
+          <Icon name="doc" />
+        </span>
+      ) : null}
+      {next && x.status !== "done" ? (
+        <span className="dnext">{t("stepNext") + next.text}</span>
+      ) : null}
+    </span>
+  );
+}
 const isDone = (o: Priority) => o.x.status === "done";
 export function wPriority(S: Stats) {
   const all: Priority[] = dashPrio(S),
@@ -500,11 +542,16 @@ export function wPriority(S: Stats) {
                 <button
                   type="button"
                   className="drow"
+                  aria-haspopup="dialog"
+                  data-fid={"task-" + x.id}
                   onClick={function () {
-                    dashGo("work", { w: o.w.id, d: x.day });
+                    openTask(x.id);
                   }}
                 >
-                  <span className="dtt">{x.title}</span>
+                  <span className="dtt">
+                    {x.title}
+                    <TaskPeek x={x} />
+                  </span>
                   <span className="dtags">
                     {x.urgent && !done ? (
                       <span className="dtag u">{dt("urgent")}</span>
@@ -516,6 +563,7 @@ export function wPriority(S: Stats) {
                       <span className="dtag">{x.remind}</span>
                     ) : null}
                   </span>
+                  <Icon name="next" className="dopen" />
                 </button>
               </li>
             );
@@ -565,14 +613,7 @@ interface Goal {
   date?: string;
 }
 export interface Priority {
-  x: {
-    id: string;
-    title: string;
-    status: string;
-    day: string;
-    urgent?: boolean;
-    remind?: string;
-  };
+  x: Task;
   w: { id: string };
   over: boolean;
 }

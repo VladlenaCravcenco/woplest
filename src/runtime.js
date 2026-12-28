@@ -30,6 +30,7 @@ import { h, icon } from "./shared/ui.js";
 import { sysMode, applyTheme, micEl } from "./settings/theme.js";
 import { fxRefresh } from "./finance/rates.js";
 import { welcomeCheck } from "./shell/header.js";
+import { localFiles } from "./services/files.js";
 export var KEY =
     (typeof window !== "undefined" && window.WOPLEST_KEY) || "weekplanner.v1",
   storeKey = KEY,
@@ -189,7 +190,7 @@ export var ui = {
 };
 export var noteTimer = null;
 export var dict = null,
-  assets = null,
+  assets = localFiles,
   db = null,
   dl = null,
   ref = null,
@@ -1015,9 +1016,9 @@ export async function migrateLegacy() {
 (async function initCaps() {
   try {
     if (window.claude && window.claude.use)
-      assets = await window.claude.use("assets");
+      assets = (await window.claude.use("assets")) || localFiles;
   } catch (e) {
-    assets = null;
+    assets = localFiles;
   }
   try {
     if (window.claude && window.claude.use) {

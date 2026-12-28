@@ -1,7 +1,13 @@
 import { lang } from "../i18n/messages.js";
 import { state, save, _dnf, selectWeek, ui } from "../runtime.js";
 import { render } from "../shell/render.js";
-import { fmin, limitOf, noRate, conv, dueDate } from "../finance/transactions.js";
+import {
+  fmin,
+  limitOf,
+  noRate,
+  conv,
+  dueDate,
+} from "../finance/transactions.js";
 import { znow, today, mondayOf, dow, addDays } from "../shared/dates.js";
 import { addMonths, eventsOn } from "../calendar/events.js";
 import { planOf, fixedLeft } from "../finance/planning.js";
@@ -543,8 +549,7 @@ export function dashTimeline(S) {
         t: x.remind,
         title: x.title,
         k: "task",
-        w: o.w.id,
-        d: x.day,
+        id: x.id,
       });
   });
   fmin().mand.forEach(function (m) {

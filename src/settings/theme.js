@@ -1,3 +1,4 @@
+import { tourStart } from "../shell/tour.js";
 import {
   theme,
   ui,
@@ -635,6 +636,15 @@ export function settingsPanel() {
         h(
           "ul",
           { class: "links" },
+          h(
+            "li",
+            {},
+            h(
+              "button",
+              { class: "linkbtn", type: "button", onclick: tourStart },
+              en ? "Show the tips again" : "Показать подсказки ещё раз",
+            ),
+          ),
           h(
             "li",
             {},

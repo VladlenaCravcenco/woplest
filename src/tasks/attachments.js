@@ -118,89 +118,123 @@ export function fileBtn(o) {
     icon("clip"),
   );
 }
-export function filesEl(kind, o) {
-  var files = o.files || [],
-    busy = (ui.up && ui.up[o.id]) || 0;
-  if (!files.length && !assets) return null;
-  var inp = assets
-    ? h("input", {
-        type: "file",
-        multiple: true,
-        hidden: true,
-        "aria-label": t("attB"),
-        onchange: function (e) {
-          addFiles(kind, o.id, e.target.files);
-          e.target.value = "";
-        },
-      })
-    : null;
+/* Ссылки на файлы с этого устройства: id -> адрес, "" пока ищем, null если файла здесь нет. */
+const local = new Map();
+function fileUrl(f) {
+  if (f.url || !assets?.get) return f.url || null;
+  if (!local.has(f.id)) {
+    local.set(f.id, "");
+    assets
+      .get(f.id)
+      .then((b) => local.set(f.id, b && URL.createObjectURL(b)))
+      .catch(() => local.set(f.id, null))
+      .then(render);
+  }
+  return local.get(f.id);
+}
+/* страницы и svg могут нести код, поэтому их только скачиваем */
+const SAFE = /^(image\/(?!svg)|video\/|audio\/|application\/pdf|text\/plain)/;
+function fileRow(kind, o, f) {
+  const url = fileUrl(f),
+    pic = SAFE.test(f.type || "") && /^image/.test(f.type),
+    sure = ui.fileDel === f.id;
   return h(
     "div",
+    { class: "fchip" + (url === null ? " away" : "") },
+    pic && url ? h("img", { src: url, alt: "" }) : icon("doc"),
+    h(
+      url ? "a" : "span",
+      url
+        ? {
+            class: "fopen",
+            href: url,
+            target: "_blank",
+            rel: "noopener",
+            title: f.name,
+            ...(SAFE.test(f.type || "") || f.url ? {} : { download: f.name }),
+          }
+        : { class: "fopen" },
+      h("span", { class: "fn" }, f.name),
+      h(
+        "span",
+        { class: "small" },
+        url === null ? t("attAway") : fsize(f.size),
+      ),
+    ),
+    h(
+      "button",
+      {
+        class: sure ? "delbtn sure" : "ib",
+        type: "button",
+        title: t("attDel"),
+        "aria-label": sure ? t("delSure") : t("attDel") + ": " + f.name,
+        onclick: function () {
+          if (sure) return delFile(kind, o.id, f.id);
+          ui.fileDel = f.id;
+          render();
+        },
+      },
+      sure ? t("delSure") : icon("trash"),
+    ),
+  );
+}
+export function filesEl(kind, o) {
+  const files = o.files || [],
+    busy = !!(ui.up && ui.up[o.id]);
+  if (!files.length && !assets) return null;
+  const inp = h("input", {
+    type: "file",
+    multiple: true,
+    hidden: true,
+    "aria-label": t("attB"),
+    onchange: function (e) {
+      addFiles(kind, o.id, e.target.files);
+      e.target.value = "";
+    },
+  });
+  const box = h(
+    "div",
     { class: "files" },
-    files.map(function (f) {
-      var img = /^image\//.test(f.type || ""),
-        sure = ui.fileDel === f.id;
-      return h(
-        "div",
-        { class: "fchip" },
-        img ? h("img", { src: f.url, alt: "", loading: "lazy" }) : icon("doc"),
-        h(
-          "a",
-          { href: f.url, target: "_blank", rel: "noopener", title: f.name },
-          h("span", { class: "fn" }, f.name),
-          h("span", { class: "small" }, fsize(f.size)),
-        ),
-        sure
-          ? h(
-              "button",
-              {
-                class: "delbtn sure",
-                type: "button",
-                onclick: function () {
-                  delFile(kind, o.id, f.id);
-                },
-              },
-              t("delSure"),
-            )
-          : h(
-              "button",
-              {
-                class: "ib",
-                type: "button",
-                title: t("attDel"),
-                "aria-label": t("attDel"),
-                onclick: function () {
-                  ui.fileDel = f.id;
-                  render();
-                },
-              },
-              icon("trash"),
-            ),
-      );
-    }),
-    !files.length && assets ? h("div", { class: "small" }, t("attNone")) : null,
+    files.map((f) => fileRow(kind, o, f)),
     assets
       ? h(
           "div",
-          { class: "row" },
+          { class: "fadd" },
           inp,
           h(
             "button",
             {
               class: "btn",
               type: "button",
-              disabled: !!busy,
-              onclick: function () {
-                inp.click();
-              },
+              disabled: busy,
+              onclick: () => inp.click(),
             },
             icon("clip"),
             busy ? t("attWait") : t("attB"),
           ),
+          h(
+            "span",
+            { class: "small" },
+            files.length && assets.local
+              ? t("attLocal")
+              : t(matchMedia("(hover: hover)").matches ? "attDrop" : "attNone"),
+          ),
         )
       : null,
     ui.upErr && ui.upErrFor === o.id
-      ? h("div", { class: "aierr" }, ui.upErr)
+      ? h("div", { class: "aierr", role: "alert" }, ui.upErr)
       : null,
   );
+  if (assets) {
+    const over = (on) => (e) => {
+      if (![...(e.dataTransfer?.types || [])].includes("Files")) return;
+      e.preventDefault();
+      box.classList.toggle("over", on);
+      if (e.type === "drop") addFiles(kind, o.id, e.dataTransfer.files);
+    };
+    box.addEventListener("dragover", over(true));
+    box.addEventListener("dragleave", over(false));
+    box.addEventListener("drop", over(false));
+  }
+  return box;
 }

@@ -3,7 +3,7 @@ interface PlannerUI {
   edit: string | null;
   editSub?: string | null;
   open: string | null;
-  openKind?: "notes" | "remind";
+  remOpen?: string | null;
   confirmDel: string | null;
   focus: string | null;
   dragId: string | null;

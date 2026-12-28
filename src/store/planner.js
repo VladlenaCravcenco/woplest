@@ -38,6 +38,16 @@ export function normalize() {
     ch = false;
   state.weeks.forEach(function (w) {
     w.tasks.forEach(function (x) {
+      /* шаг уже отмечен, значит задача начата */
+      if (
+        x.status === "todo" &&
+        (x.subs || []).some(function (s) {
+          return s.done;
+        })
+      ) {
+        x.status = "doing";
+        ch = true;
+      }
       if (x.status === "done") {
         if (!x.doneOn) {
           x.doneOn = x.day;
