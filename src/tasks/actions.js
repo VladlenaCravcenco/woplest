@@ -1,4 +1,4 @@
-import { state, save, ui } from "../runtime.js";
+import { state, save, queueNoteSave, ui } from "../runtime.js";
 import {
   today,
   inWeek,
@@ -114,7 +114,8 @@ export function toggle(id, field) {
   save();
   render();
 }
-export function setRemind(id, val) {
+/* Барабан меняет время много раз подряд: пишем с задержкой и экран не пересобираем. */
+export function putRemind(id, val) {
   var f = findTask(id);
   if (!f) return;
   var x = f.t;
@@ -130,8 +131,7 @@ export function setRemind(id, val) {
     )
       x.firedOn = today();
   }
-  save();
-  render();
+  queueNoteSave();
 }
 export function moveTask(id, date) {
   var f = findTask(id);

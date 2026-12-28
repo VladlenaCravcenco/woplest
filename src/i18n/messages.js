@@ -77,10 +77,8 @@ export var D = {
       return "Напоминание в " + t;
     },
     remindSet: "Настроить напоминание",
-    remindAt: "Напомнить в",
     timeA: "Время напоминания",
     remove: "убрать",
-    remindNote: "Повторяется каждый день, пока задача не выполнена.",
     dayL: "День",
     dayA: "День недели",
     del: "Удалить",
@@ -292,6 +290,9 @@ export var D = {
     },
     stepEdit: "Изменить шаг",
     remNone: "Нет",
+    remOff: "Убрать напоминание",
+    remH: "Часы",
+    remM: "Минуты",
     remindL: "Напоминание",
     evCostB: "Затраты",
     evCostName: "Статья затрат",
@@ -637,10 +638,8 @@ export var D = {
       return "Reminder at " + t;
     },
     remindSet: "Set a reminder",
-    remindAt: "Remind at",
     timeA: "Reminder time",
     remove: "remove",
-    remindNote: "Repeats every day until the task is done.",
     dayL: "Day",
     dayA: "Day of week",
     del: "Delete",
@@ -858,6 +857,9 @@ export var D = {
     },
     stepEdit: "Edit step",
     remNone: "None",
+    remOff: "Remove reminder",
+    remH: "Hours",
+    remM: "Minutes",
     remindL: "Reminder",
     evCostB: "Costs",
     evCostName: "Cost item",
@@ -1140,4 +1142,3 @@ export function t(k, ...args) {
   return tr.apply(null, [lang(), k, ...args]);
 }
 
-export var PRESETS = ["09:00", "12:00", "15:00", "18:00"];

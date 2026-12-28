@@ -63,7 +63,7 @@ const run = (name) =>
     "./dist/assets/" +
       files.find((f) => f.startsWith(name + "-") && f.endsWith(".js"))
   );
-const wait = () => new Promise((resolve) => setTimeout(resolve, 80));
+const wait = (ms = 80) => new Promise((resolve) => setTimeout(resolve, ms));
 localStorage.setItem(
   "woplest.fx",
   JSON.stringify({
@@ -217,9 +217,25 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     steps()[0].click();
     steps()[1].click();
     assert.equal(saved().status, "todo");
-    document.querySelector(".sh-b .trem").click();
-    document.querySelector(".sh-b .chip").click();
-    assert.equal(saved().remind, "09:00");
+    /* напоминание: нажатие ставит ближайший час, барабан меняет, крестик убирает */
+    document.querySelector(".sh-b .trem .tv").click();
+    await wait(600);
+    assert.match(saved().remind, /^\d\d:00$/);
+    const wheel = (i, key) =>
+      document
+        .querySelectorAll(".sh-b .wheel")
+        [i].dispatchEvent(
+          new w.KeyboardEvent("keydown", { key, bubbles: true }),
+        );
+    wheel(0, "Home");
+    wheel(0, "PageDown");
+    wheel(1, "End");
+    await wait(600);
+    assert.equal(saved().remind, "05:59");
+    document.querySelector(".sh-b .tclr").click();
+    await wait(600);
+    assert.equal(saved().remind, "");
+    assert(!document.querySelector(".sh-b .wheel"));
     document.querySelector(".sh-h button").click();
     document.querySelector(".task .tchk").click();
     assert.equal(saved().status, "done");

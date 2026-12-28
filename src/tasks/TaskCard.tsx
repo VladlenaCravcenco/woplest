@@ -3,7 +3,7 @@ import { Icon } from "../shared/Icon";
 import { DomNode } from "../shared/DomNode";
 import { plannerUI } from "../store/plannerUI";
 import type { Task, Week, Step } from "./types";
-import { lang, t, D, PRESETS } from "../i18n/messages.js";
+import { lang, t, D } from "../i18n/messages.js";
 import { micBtn, queueNoteSave, assets } from "../runtime.js";
 
 import { render } from "../shell/render.js";
@@ -13,7 +13,6 @@ import {
   commitEdit,
   setStatus,
   toggle,
-  setRemind,
   moveTask,
   deleteTask,
 } from "./actions.js";
@@ -27,6 +26,7 @@ import {
   addSub,
 } from "./views.js";
 import { filesEl } from "./attachments.js";
+import { Reminder } from "./Reminder";
 
 type CardProps = { task: Task; week: Week };
 /** В списке: отметка, название и только то, что у задачи есть. Остальное внутри. */
@@ -141,7 +141,6 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
     L: keyof typeof D = lang(),
     done = x.status === "done",
     sure = ui.confirmDel === x.id,
-    remOpen = ui.remOpen === x.id,
     carried = carriedLabel(x, w),
     steps = subStats(x),
     subs: Step[] = subsOf(x),
@@ -368,53 +367,7 @@ export function TaskDetails({ task: x, week: w }: CardProps) {
               })}
             </select>
           </label>
-          <button
-            type="button"
-            className="tprop trem"
-            data-fid={"rem-" + x.id}
-            aria-expanded={remOpen}
-            onClick={() => {
-              ui.remOpen = remOpen ? null : x.id;
-              render();
-            }}
-          >
-            <Icon name="bell" />
-            <span className="tk">{t("remindL")}</span>
-            <span className="tv">{x.remind || t("remNone")}</span>
-          </button>
-          {remOpen ? (
-            <div className="trbox">
-              {PRESETS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={"chip" + (x.remind === p ? " sel" : "")}
-                  data-fid={"rem-" + p}
-                  aria-pressed={x.remind === p}
-                  onClick={() => setRemind(x.id, x.remind === p ? "" : p)}
-                >
-                  {p}
-                </button>
-              ))}
-              <input
-                type="time"
-                defaultValue={x.remind}
-                data-fid={"time-" + x.id}
-                aria-label={t("timeA")}
-                onChange={(e) => setRemind(x.id, e.currentTarget.value)}
-              />
-              {x.remind ? (
-                <button
-                  type="button"
-                  className="linkbtn"
-                  onClick={() => setRemind(x.id, "")}
-                >
-                  {t("remove")}
-                </button>
-              ) : null}
-              <p className="small">{t("remindNote")}</p>
-            </div>
-          ) : null}
+          <Reminder task={x} />
           {flag("urgent", "flag", "urg")}
           {flag("pin", "pin", "rep")}
         </div>

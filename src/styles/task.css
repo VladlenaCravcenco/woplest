@@ -357,8 +357,38 @@
   flex: 1;
   min-width: 0;
 }
-.tv {
+.trem .tv {
+  padding: 0;
+  border: 0;
   color: var(--ink-2);
+  background: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+/* нажимается вся строка */
+.trem .tv:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.trem.open .tv {
+  font-weight: 600;
+  color: var(--ink);
+}
+#app .tprop .tclr {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 -14px 0 -10px;
+  border: 0;
+  color: var(--ink-3);
+  background: none;
+}
+.tclr svg {
+  width: 12px;
+  height: 12px;
 }
 #app .tprop select {
   width: auto;
@@ -396,33 +426,85 @@
 .tprop[aria-pressed="true"] .tsw:after {
   left: 19px;
 }
-.trbox {
+/* часы и минуты: выбранная строка посередине */
+.wheels {
+  display: grid;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.wheels > div {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 4px 4px 8px;
+  justify-content: center;
+  gap: 4px;
+  min-height: 0;
+  height: 200px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
 }
-#app .trbox .chip {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--surface-2);
-  font-size: 14px;
+.wheels > div:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 80px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
-#app .trbox .chip.sel {
-  color: var(--surface);
-  background: var(--ink);
+.wheels b {
+  font-weight: 500;
 }
-#app .trbox input {
-  height: 44px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--surface-2);
+.wheel {
+  width: 84px;
+  height: 200px;
+  padding: 80px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  border-radius: 12px;
+  cursor: pointer;
+  mask-image: linear-gradient(transparent, #000 45%, #000 55%, transparent);
 }
-.trbox p {
-  margin: 0;
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+.wheel span {
+  display: block;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  color: var(--ink-3);
+  scroll-snap-align: center;
+  user-select: none;
+}
+.wheel .on {
+  font-weight: 500;
+  color: var(--ink);
+}
+.wheel:focus-visible {
+  outline: 0;
+}
+.wheel:focus-visible .on {
+  box-shadow: inset 0 -2px var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wheels.fresh {
+    animation: wheels 0.5s cubic-bezier(0.25, 0.5, 0.25, 1) both;
+  }
+}
+@keyframes wheels {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
 }
 .tfoot {
   display: flex;
@@ -618,6 +700,7 @@
   }
   .tprop .tv {
     flex: 0 0 100%;
+    text-align: left;
     font-size: 15px;
     line-height: 24px;
     color: var(--ink);
@@ -650,7 +733,13 @@
   .dprow .dopen {
     grid-area: 1 / 2 / span 2;
   }
-  .trbox {
+  #app .tprop .tclr {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    margin: 0;
+  }
+  .wheels {
     grid-column: 1 / -1;
   }
 }
