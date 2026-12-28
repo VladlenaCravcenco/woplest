@@ -11,9 +11,6 @@
   --shell-ink: #f4f5f7;
   --shell-ink-2: #a9b0ba;
   --logo-ink: #0a1928;
-  /* основа цветных плашек; пятна поверх неё рисует lava.css */
-  --hero-grad: #3f55ae;
-  --hero-grad-2: #6452b4;
   --brand-grad: linear-gradient(110deg, #4660b6, #6a58bd);
 }
 :root[data-theme="dark"] {

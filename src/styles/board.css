@@ -99,7 +99,7 @@
 }
 #app .day.today .dnum {
   color: #fff;
-  background: var(--brand-grad);
+  background: var(--tone-grad);
 }
 #app .dbody {
   gap: 10px;
@@ -383,7 +383,7 @@
   text-underline-offset: 4px;
 }
 #app .sday.on {
-  background: var(--brand-grad);
+  background: var(--tone-grad);
 }
 #app .sday.on :is(b, .sc, .sd) {
   color: #fff;

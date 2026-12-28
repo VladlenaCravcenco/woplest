@@ -82,7 +82,7 @@
 }
 #app .cell.today .dn b {
   color: #fff;
-  background: var(--brand-grad);
+  background: var(--tone-grad);
 }
 .flat .chips {
   gap: 3px;

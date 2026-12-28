@@ -170,6 +170,8 @@ export function render0() {
   if (sheet && !sheet.querySelector('[data-fid="' + fid + '"]'))
     fid = "sheet-t";
   ui.openAnim = null;
+  /* по нему lava.css красит плашки в цвет раздела */
+  document.body.dataset.sec = ui.settings ? "account" : ui.board;
   mountStrip();
   keepLava();
   routeSync();
