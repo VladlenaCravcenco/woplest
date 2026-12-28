@@ -154,6 +154,50 @@ function enter(main) {
   counters.forEach((c) => c.show());
 }
 
+/** Плашка перетекает на место кнопки: передний край бежит, задний догоняет. */
+export function flow(el, tab, jump) {
+  const to = {
+      l: tab.offsetLeft,
+      t: tab.offsetTop,
+      r: tab.offsetLeft + tab.offsetWidth,
+      b: tab.offsetTop + tab.offsetHeight,
+    },
+    s = (el.edges ??= { ...to, q: 0 });
+  function draw() {
+    /* в полёте капля тоньше поперёк движения */
+    const x = el.across ? s.q : 0,
+      y = el.across ? 0 : s.q;
+    gsap.set(el, {
+      x: s.l + x,
+      y: s.t + y,
+      width: Math.max(0, s.r - s.l - 2 * x),
+      height: Math.max(0, s.b - s.t - 2 * y),
+    });
+  }
+  el.flowing?.kill();
+  if (jump || !moving()) {
+    Object.assign(s, to, { q: 0 });
+    return draw();
+  }
+  el.across = Math.abs(to.t - s.t) > Math.abs(to.l - s.l);
+  const lead = {},
+    trail = {};
+  for (const [a, z] of [
+    ["l", "r"],
+    ["t", "b"],
+  ]) {
+    const on = to[a] > s[a];
+    lead[on ? z : a] = to[on ? z : a];
+    trail[on ? a : z] = to[on ? a : z];
+  }
+  el.flowing = gsap
+    .timeline({ onUpdate: draw })
+    .to(s, { ...lead, duration: 0.32, ease: "power3.out" }, 0)
+    .to(s, { ...trail, duration: 0.55, ease: "back.out(1.4)" }, 0.06)
+    .to(s, { q: 6, duration: 0.14, ease: "sine.out" }, 0)
+    .to(s, { q: 0, duration: 0.6, ease: "elastic.out(1.1, 0.45)" }, 0.16);
+}
+
 /* подложка активного раздела переезжает, а не перескакивает */
 let pill = null,
   pillAt = "";
@@ -171,27 +215,21 @@ function movePill(jump) {
   const tab = nav.querySelector(".btab.on");
   if (!tab) {
     pillAt = "";
-    gsap.to(pill, { opacity: 0, duration: 0.25, overwrite: true });
+    gsap.to(pill, { opacity: 0, duration: 0.25 });
     return;
   }
-  const to = {
-      x: tab.offsetLeft,
-      y: tab.offsetTop,
-      width: tab.offsetWidth,
-      height: tab.offsetHeight,
-    },
-    key = Object.values(to).join();
+  const key = [
+    tab.offsetLeft,
+    tab.offsetTop,
+    tab.offsetWidth,
+    tab.offsetHeight,
+  ].join();
   if (key === pillAt) return;
   jump ||= !pillAt;
   pillAt = key;
   pill.style.backgroundColor = getComputedStyle(tab).getPropertyValue("--tone");
-  gsap.to(pill, {
-    ...to,
-    opacity: 1,
-    duration: jump ? 0 : 0.6,
-    ease: "expo.out",
-    overwrite: true,
-  });
+  flow(pill, tab, jump);
+  gsap.to(pill, { opacity: 1, duration: jump ? 0 : 0.2, overwrite: "auto" });
 }
 
 /* отметка «готово»: кружок пружинит, вокруг разлетаются точки цветов логотипа */

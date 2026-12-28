@@ -20,6 +20,7 @@ import { ppPanel } from "../finance/payments.js";
 import { curSheet } from "./sheets.js";
 import { routeSync } from "./navigation.js";
 import { animate } from "../shared/motion.js";
+import "./liquidNav.js";
 
 export function showErr(e) {
   var m = (e && (e.stack || e.message)) || String(e);

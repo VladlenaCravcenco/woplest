@@ -9,16 +9,49 @@ html {
 }
 .btabs.hasp .btab {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 #app .btabs.nav.hasp .btab.on {
   background: transparent;
+}
+#app .btabs.nav.hasp .btab:hover {
+  background: transparent;
+}
+/* подсветка под мышью, всегда ниже выбранного раздела */
+.tabglow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 16px;
+  background: var(--shell-2);
+  opacity: 0;
+  pointer-events: none;
+}
+/* капля с названием раздела, контур рисует liquidNav.js */
+.raildrop {
+  position: fixed;
+  top: 0;
+  z-index: 42;
+  width: 320px;
+  height: 100vh;
+  color: var(--shell-ink);
+  background: var(--shell);
+  cursor: pointer;
+  visibility: hidden;
+}
+.raildrop span {
+  position: absolute;
+  left: 39px;
+  font: 500 14px/44px var(--font-body);
+  white-space: nowrap;
+  opacity: 0;
 }
 .tabpill {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 0;
+  z-index: 1;
   border-radius: 16px;
   pointer-events: none;
 }
