@@ -56,6 +56,7 @@ export var ICONS = {
   sliders:
     '<path d="M2 4.5h5M11 4.5h3M2 11.5h2M8 11.5h6"/><circle cx="9" cy="4.5" r="1.6"/><circle cx="6" cy="11.5" r="1.6"/>',
   mic: '<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.5 7.5a4 4 0 0 0 9 0M8 11.5v3"/>',
+  go: '<path d="M4.5 11.5l7-7M5.5 4.5h6v6"/>',
   prev: '<path d="M10 3L5 8l5 5"/>',
   next: '<path d="M6 3l5 5-5 5"/>',
   doc: '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/>',

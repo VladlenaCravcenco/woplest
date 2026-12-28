@@ -42,7 +42,9 @@ export function Dashboard() {
     if (config.hide[id]) return [];
     const result = widgets[id](stats);
     return (Array.isArray(result) ? result : [result]).map((card, index) => (
-      <div key={id + index} className={"dcell " + DASH_SPAN[id]}>
+      <div key={id + index} className={
+          "dcell " + DASH_SPAN[id] + " w-" + id + (index ? " more" : "")
+        }>
         {card}
       </div>
     ));
@@ -50,20 +52,22 @@ export function Dashboard() {
   return (
     <>
       <header className="dashhead">
-        <div>
-          <h1>
-            {dashHi()}
-            {name ? ", " + name : ""}
-          </h1>
-          <p className="dsub">{fullDay(stats.td, lang())}</p>
-        </div>
+        <p className="dsub">{fullDay(stats.td, lang())}</p>
+        <h1>
+          {dashHi()}
+          {name ? (
+            <>
+              , <span>{name}</span>
+            </>
+          ) : null}
+        </h1>
       </header>
-      <DomNode node={savedPanel()} />
       {cells.length ? (
         <div className="dgrid">{cells}</div>
       ) : (
         <p className="dw dsub">{dt("emptyHome")}</p>
       )}
+      <DomNode node={savedPanel()} />
       {AUTOFX.used && (
         <p className="dfoot">
           <a

@@ -1,0 +1,391 @@
+/* Обзор. Сверху «сегодня» цветом, ниже списки, затем деньги и сравнение недель. */
+.dash {
+  --panel: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  --r: 28px;
+}
+#app .dash {
+  gap: 16px;
+}
+#app .dashhead {
+  display: block;
+  padding: 8px 4px 12px;
+}
+#app .dashhead h1 {
+  margin-top: 6px;
+  font-size: clamp(30px, 4vw, 56px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.dashhead h1 span {
+  color: var(--ink-3);
+}
+#app .dashhead .dsub {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ширина карточек: ряд заполняется и тогда, когда часть скрыта в настройках */
+#app .dash .dgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+#app .dash .dcell {
+  flex: 1 1 calc(33.3% - 11px);
+}
+#app .dash :is(.w-budget, .w-limits, .w-goals.more) {
+  flex: 1 1 calc(25% - 12px);
+}
+#app .dash .w-priority {
+  flex: 58 1 calc(56% - 8px);
+}
+#app .dash .w-timeline {
+  flex: 42 1 calc(40% - 8px);
+}
+#app .dash .w-week {
+  flex: 2 1 calc(50% - 8px);
+}
+
+#app .dash :is(.dcard, .dw, .home-notes) {
+  padding: 20px;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: none;
+}
+#app .dash .dcard {
+  gap: 0;
+  min-height: 148px;
+}
+#app .dash button.dcard.go:hover {
+  transform: none;
+  background: var(--surface);
+}
+#app .dash .dl {
+  gap: 10px;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 500;
+}
+.dash .dlt {
+  flex: 1;
+  min-width: 0;
+}
+#app .dash .dl svg {
+  width: 18px;
+  height: 18px;
+}
+.dl > span:not(.dlt) {
+  display: grid;
+  place-items: center;
+}
+.dash .dgo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+#app .dash .dgo svg {
+  width: 16px;
+  height: 16px;
+}
+.dash button.dgo:hover,
+.dash .dcard:hover .dgo {
+  color: var(--surface);
+  background: var(--ink);
+}
+#app .dash .dv {
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: clamp(24px, 2vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+#app .dash .ds {
+  margin-top: 4px;
+  font-size: 14px;
+}
+#app .dash .dx {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+#app .dash .dbar {
+  height: 6px;
+  margin-top: 12px;
+}
+.dash .c-goal:not(.hero) .dbar.t-ok i {
+  background: #8f73d6;
+}
+
+/* цветные карточки: светлые тона логотипа держат только тёмный текст */
+#app .dash .hero {
+  min-height: 216px;
+  color: var(--logo-ink);
+}
+#app .dash .hero :is(.ds, .dx, .dv, .dwarn) {
+  color: inherit;
+}
+#app .dash .hero .dv {
+  font-size: clamp(38px, 3.7vw, 60px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+#app .dash .hero .ds {
+  margin-top: 8px;
+}
+#app .dash .h-blue,
+#app .dash button.h-blue.go:hover {
+  background:
+    radial-gradient(circle at 100% 0, #bda8f0, transparent 58%),
+    radial-gradient(circle at 0 110%, #80d9bc, transparent 52%),
+    radial-gradient(circle at 45% 25%, #a5c6fb, transparent 55%), #80abf0;
+}
+#app .dash .h-mint,
+#app .dash button.h-mint.go:hover {
+  background:
+    radial-gradient(circle at 100% 110%, #80abf0, transparent 60%),
+    radial-gradient(circle at 10% 0, #b9f3df, transparent 55%), #80d9bc;
+}
+#app .dash .h-lilac,
+#app .dash button.h-lilac.go:hover {
+  background:
+    radial-gradient(circle at 0 110%, #80abf0, transparent 55%),
+    radial-gradient(circle at 90% 0, #e0d3ff, transparent 55%), #bda8f0;
+}
+#app .dash .hero .dgo {
+  color: inherit;
+  background: #ffffff59;
+}
+#app .dash .hero:hover .dgo {
+  color: #fff;
+  background: var(--logo-ink);
+}
+.dash .hero .dbar {
+  background: #0a192826;
+}
+#app .dash .hero .dbar i {
+  background: var(--logo-ink);
+}
+.dsteps {
+  display: flex;
+  gap: 5px;
+  margin-top: 16px;
+}
+.dsteps i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #0a192826;
+}
+.dsteps i.on {
+  background: var(--logo-ink);
+}
+
+/* списки */
+#app .dash .dgrid .dw {
+  display: flex;
+  flex-direction: column;
+}
+.dwh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+#app .dash :is(.dw, .home-notes) h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+#app .dash .w-week h2 {
+  margin-bottom: 8px;
+}
+.dash .dlist {
+  gap: 8px;
+}
+.dash .dlist li {
+  min-height: 56px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+.dash .dprow {
+  gap: 0;
+  padding-left: 6px;
+}
+.dash .dlist .drow {
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 15px;
+}
+.dash .dprow .drow {
+  padding-left: 6px;
+}
+.dash .drow:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+/* метки уходят под длинное название, а не сжимают его */
+.dash .dprow .drow {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.dash .dprow .dtt {
+  flex: 1 1 170px;
+}
+.dash .dlist .dt {
+  min-width: 44px;
+  color: var(--ink-2);
+}
+/* видимый круг 24, зона нажатия 44 */
+.dash .dchk {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.dash .dchk:before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 2px solid var(--ink-3);
+  border-radius: 50%;
+}
+.dash .dchk:hover {
+  background: none;
+}
+.dash .dchk:hover:before {
+  border-color: var(--done);
+  background: var(--done-soft);
+}
+#app .dash .dempty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.dempty p {
+  margin: 0;
+}
+.dash .btn {
+  height: 44px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--surface);
+}
+.dash .btn.primary {
+  background: var(--accent);
+}
+#app .dash .dmsg {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.dash .wnow {
+  --accent: #3f6fcb;
+}
+[data-theme="dark"] .dash .wnow {
+  --accent: #80abf0;
+}
+.dash .w-week .dsub {
+  margin-top: 12px;
+}
+.dash .wrow {
+  border: 0;
+}
+#app .dash .home-notes {
+  margin: 0;
+}
+.home-notes > .row:first-child h2 {
+  flex: 1 1 150px;
+}
+.dash .home-notes .sv {
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  #app .dash :is(.w-budget, .w-limits, .w-goals.more) {
+    flex-basis: calc(33.3% - 11px);
+  }
+  #app .dash .w-week {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 767px) {
+  #app .dash {
+    --r: 24px;
+    gap: 10px;
+  }
+  #app .dash .dgrid {
+    gap: 10px;
+  }
+  #app .dash .dcell {
+    flex: 1 1 100%;
+  }
+  #app .dash :is(.w-tasks, .w-events, .w-budget, .w-limits, .w-goals.more) {
+    flex: 1 1 calc(50% - 5px);
+  }
+  #app .dash :is(.dcard, .dw, .home-notes) {
+    padding: 16px;
+  }
+  #app .dash .hero {
+    min-height: 172px;
+  }
+  #app .dash .dcard {
+    min-height: 132px;
+  }
+  #app .dash .dl {
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  #app .dash .dcard .dgo {
+    display: none;
+  }
+  #app .dash .dgo {
+    width: 44px;
+    height: 44px;
+    margin: -4px;
+  }
+  #app .dash :is(.ds, .dx) {
+    font-size: 13px;
+  }
+  #app .dash .hero .dv {
+    font-size: clamp(30px, 9.5vw, 40px);
+  }
+  .week-comparison summary {
+    font-size: 17px;
+    font-weight: 500;
+  }
+  #app .dash .week-comparison {
+    display: block;
+  }
+  #app .dash .week-comparison .dempty {
+    margin-top: 8px;
+  }
+}

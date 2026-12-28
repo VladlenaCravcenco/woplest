@@ -308,6 +308,8 @@ document.querySelector('[data-b="personal"]').click();
 assert(document.querySelector('.daypanel [data-fid="ev-title"]'));
 document.querySelector('[data-b="work"]').click();
 assert.equal(document.querySelectorAll(".grid.cols .day").length, 7);
+assert.equal(document.querySelectorAll(".nav .btab span").length, 5);
+assert.equal(document.querySelectorAll("#sync").length, 1);
 assert.equal(document.querySelector(".ttitle").textContent, "Edited task");
 const monday = ".grid.cols .day:first-child";
 const mondayInput = document.querySelector(monday + " form.add input");

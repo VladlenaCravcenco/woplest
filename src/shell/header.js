@@ -126,6 +126,7 @@ export function syncEl() {
     syncText(ui.sync),
   );
 }
+/* После загрузки статус синхронизации живёт в меню (десктоп) или в шапке (телефон). */
 export function headSync() {
-  return PHONE.matches ? null : syncEl();
+  return ui.loading && !PHONE.matches ? syncEl() : null;
 }

@@ -10,7 +10,7 @@ import { CalendarHeader, CalendarGrid } from "../calendar/Calendar";
 import { createRoot, type Root } from "react-dom/client";
 import { flushSync, createPortal } from "react-dom";
 import { Dashboard } from "../dashboard/Dashboard";
-import { Navigation, PhoneHeader } from "./BoardTabs";
+import { Navigation, SyncStatus } from "./BoardTabs";
 import { lang } from "../i18n/messages.js";
 import type { ComponentProps } from "react";
 
@@ -27,7 +27,7 @@ export function navigationNodes(
   phone: boolean,
   sync: string,
   label: string,
-  props: Omit<ComponentProps<typeof Navigation>, "phone">,
+  props: Omit<ComponentProps<typeof Navigation>, "phone" | "sync" | "label">,
   {
     container,
     week,
@@ -47,7 +47,7 @@ export function navigationNodes(
   flushSync(() =>
     navRoot.render(
       <>
-        <Navigation {...props} phone={phone} />
+        <Navigation {...props} phone={phone} sync={sync} label={label} />
         {week &&
           createPortal(
             <WeekHeader week={week} />,
@@ -79,7 +79,7 @@ export function navigationNodes(
             taskHost,
           )}
         {phone &&
-          createPortal(<PhoneHeader sync={sync} label={label} />, phoneBar)}
+          createPortal(<SyncStatus sync={sync} label={label} />, phoneBar)}
       </>,
     ),
   );

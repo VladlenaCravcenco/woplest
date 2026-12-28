@@ -54,7 +54,13 @@ export var DT = {
     spentOf: function (s) {
       return "Потрачено " + s;
     },
-    setPlan: "Задайте план месяца",
+    setPlan: "Задать план месяца",
+    spentM: "Расходы за месяц",
+    noLim: "Потрачено · лимит не задан",
+    openS: function (s) {
+      return "Открыть раздел «" + s + "»";
+    },
+    toCal: "Открыть календарь",
     mand: function (s) {
       return "Обязательные платежи: ещё " + s;
     },
@@ -167,6 +173,12 @@ export var DT = {
       return "Spent " + s;
     },
     setPlan: "Set up this month's plan",
+    spentM: "Spent this month",
+    noLim: "Spent · no limit set",
+    openS: function (s) {
+      return "Open " + s;
+    },
+    toCal: "Open calendar",
     mand: function (s) {
       return "Mandatory payments: " + s + " to go";
     },
@@ -246,12 +258,12 @@ export function dt(k) {
 export var DASH_W = [
   "tasks",
   "events",
+  "goals",
+  "priority",
+  "timeline",
   "budget",
   "limits",
-  "goals",
   "week",
-  "timeline",
-  "priority",
 ];
 export var DASH_SPAN = {
   tasks: "s",
@@ -520,6 +532,22 @@ export function dashTimeline(S) {
     return (a.t || "") < (b.t || "") ? -1 : (a.t || "") > (b.t || "") ? 1 : 0;
   });
   return items;
+}
+/** Что осталось на сегодня: счётчики в боковом меню. */
+export function navCounts() {
+  var td = today(),
+    n = 0;
+  state.weeks.forEach(function (w) {
+    w.tasks.forEach(function (x) {
+      if (!x.pin && x.day === td && x.status !== "done") n++;
+    });
+  });
+  return {
+    work: n,
+    personal: eventsOn(td).filter(function (e) {
+      return !e.done;
+    }).length,
+  };
 }
 /* ----- переходы ----- */
 export function dashGo(k, o) {

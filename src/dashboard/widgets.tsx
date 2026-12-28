@@ -16,7 +16,7 @@ import { ui, PHONE } from "../runtime.js";
 import { goalList, gt, goalStat } from "../finance/goals.js";
 import { openScreen, setBoard } from "../shell/navigation.js";
 import { dm } from "../shared/dates.js";
-import { lang } from "../i18n/messages.js";
+import { lang, t } from "../i18n/messages.js";
 import { setStatus } from "../tasks/actions.js";
 
 /* ----- виджеты ----- */
@@ -35,7 +35,10 @@ export function dcard(
         <span aria-hidden="true">
           <Icon name={ico} />
         </span>
-        {label}
+        <span className="dlt">{label}</span>
+        <span className="dgo" aria-hidden="true">
+          <Icon name="go" />
+        </span>
       </div>
       <div className="dv">{value}</div>
       {sub ? <div className="ds">{sub}</div> : null}
@@ -50,11 +53,47 @@ export function dbar(p: number, tone: string) {
     </div>
   );
 }
+/** По отрезку на задачу, пока их можно сосчитать взглядом; дальше обычная шкала. */
+function steps(done: number, total: number) {
+  if (total > 12) return dbar(done / total, "ok");
+  return (
+    <div className="dsteps" role="presentation">
+      {Array.from({ length: total }, (_, i) => (
+        <i key={i} className={i < done ? "on" : ""} />
+      ))}
+    </div>
+  );
+}
+function Head({
+  title,
+  section,
+  go,
+}: {
+  title: string;
+  section: string;
+  go: () => void;
+}) {
+  const label = dt("openS")(section);
+  return (
+    <div className="dwh">
+      <h2>{title}</h2>
+      <button
+        type="button"
+        className="dgo"
+        title={label}
+        aria-label={label}
+        onClick={go}
+      >
+        <Icon name="go" />
+      </button>
+    </div>
+  );
+}
 export function wTasks(S: Stats) {
-  const v = S.tTotal ? dt("ofN")(S.tDone, S.tTotal) : "—",
+  const v = S.tTotal ? dt("ofN")(S.tDone, S.tTotal) : "0",
     p = S.tTotal ? Math.round((S.tDone / S.tTotal) * 100) : 0;
   return dcard(
-    "c-tasks",
+    "c-tasks hero h-blue",
     "done",
     dt("tasks"),
     v,
@@ -62,17 +101,17 @@ export function wTasks(S: Stats) {
     function () {
       dashGo("work", { d: S.td });
     },
-    S.tTotal ? dbar(S.tDone / S.tTotal, "ok") : null,
+    S.tTotal ? steps(S.tDone, S.tTotal) : null,
   );
 }
 export function wEvents(S: Stats) {
   const n = S.evs.length,
     nx = S.evLeft[0];
   return dcard(
-    "c-events",
+    "c-events hero h-mint",
     "cal",
     dt("events"),
-    n ? dt("nEv")(n) : "—",
+    String(n),
     !n
       ? dt("noEv")
       : nx
@@ -89,8 +128,8 @@ export function wBudget(S: Stats) {
     return dcard(
       "c-budget",
       "wallet",
-      dt("budget"),
-      "—",
+      dt("spentM"),
+      dmoney(S.spent, base),
       dt("setPlan"),
       function () {
         dashGo("fin", {});
@@ -148,7 +187,7 @@ export function wLimits(S: Stats) {
         "target",
         nm,
         dmoney(r.spent, base),
-        dt("limNone"),
+        dt("noLim"),
         function () {
           dashGo("fin", {});
         },
@@ -177,7 +216,7 @@ export function wGoals(S: Stats) {
   if (!all.length)
     return [
       dcard(
-        "c-goal",
+        "c-goal hero h-lilac",
         "target",
         gt("dashNone"),
         "—",
@@ -191,12 +230,13 @@ export function wGoals(S: Stats) {
   if (!pins.length) pins = [all[0]];
   return pins
     .slice(0, 3)
-    .map(function (g: Goal) {
+    .map(function (g: Goal, index: number) {
+      const hero = index ? "" : " hero h-lilac";
       const st = goalStat(g),
         tone = st.done ? "t-ok" : st.late ? "t-bad" : "";
       if (st.norate)
         return dcard(
-          "c-goal",
+          "c-goal" + hero,
           goalIcon(g.ico),
           g.name,
           "—",
@@ -220,7 +260,7 @@ export function wGoals(S: Stats) {
           </div>
         ) : null;
       return dcard(
-        "c-goal " + tone,
+        "c-goal " + tone + hero,
         goalIcon(g.ico),
         g.name,
         Math.round(st.pct * 100) + "%",
@@ -290,16 +330,19 @@ export function wWeek(S: Stats) {
       return S.wBy[b] - S.wBy[a];
     })
     .slice(0, 3);
-  const comparison = (
+  const any =
+    S.wDone || S.pDone || S.wSpent || S.pSpent || S.wSaved || S.pSaved;
+  const comparison = !any ? (
+    <p className="dempty">{msg || dt("noPrev")}</p>
+  ) : (
     <>
-      <p className="dsub">{dt("weekSub")}</p>
       <div className="wlegend">
         <span className="lg wnow">
           {L === "en" ? "This week" : "Эта неделя"}
         </span>
         <span className="lg wprev">{L === "en" ? "Last week" : "Прошлая"}</span>
       </div>
-      {S.wDone || S.pDone || S.wSpent || S.pSpent || S.wSaved || S.pSaved ? (
+      {any ? (
         <div className="week-metrics">
           {wRow(
             dt("wDone"),
@@ -343,6 +386,7 @@ export function wWeek(S: Stats) {
           })}
         </p>
       ) : null}
+      <p className="dsub">{dt("weekSub")}</p>
     </>
   );
   return PHONE.matches ? (
@@ -361,7 +405,11 @@ export function wTimeline(S: Stats) {
   const items = dashTimeline(S);
   return (
     <section className="dw dw-h">
-      <h2>{dt("timeline")}</h2>
+      <Head
+        title={dt("timeline")}
+        section={t("boardPers")}
+        go={() => dashGo("personal", {})}
+      />
       {items.length ? (
         <ul className="dlist">
           {items.slice(0, 8).map(function (it, index) {
@@ -397,7 +445,16 @@ export function wTimeline(S: Stats) {
           })}
         </ul>
       ) : (
-        <p className="dempty">{dt("tlEmpty")}</p>
+        <div className="dempty">
+          <p>{dt("tlEmpty")}</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => dashGo("personal", {})}
+          >
+            {dt("toCal")}
+          </button>
+        </div>
       )}
     </section>
   );
@@ -407,10 +464,14 @@ export function wPriority(S: Stats) {
     td = S.td;
   return (
     <section className="dw dw-h">
-      <h2>{dt("prio")}</h2>
+      <Head
+        title={dt("prio")}
+        section={t("boardWork")}
+        go={() => dashGo("work", { d: td })}
+      />
       {list.length ? (
         <ul className="dlist">
-          {list.slice(0, 3).map(function (o: Priority) {
+          {list.slice(0, 4).map(function (o: Priority) {
             const x = o.x;
             return (
               <li key={x.id} className="dprow">

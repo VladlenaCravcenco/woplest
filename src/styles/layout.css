@@ -600,7 +600,7 @@ div.dhead {
     gap: 4px;
   }
 }
-@media (min-width: 1440px) {
+@media (min-width: 1600px) {
   .grid.cols {
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 10px;
@@ -1061,7 +1061,7 @@ body {
     height: auto !important;
   }
 }
-@media (min-width: 1440px) {
+@media (min-width: 1600px) {
   .grid.cols .dsum {
     font: 500 11.5px var(--font-body);
     flex-wrap: nowrap;
