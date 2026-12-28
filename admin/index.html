@@ -195,7 +195,7 @@ function viewUsers(){
  var inp=h('input',{type:'search',placeholder:t('search'),value:U.q,style:'flex:1;min-width:180px'});
  function go(){U.q=inp.value.trim();U.off=0;guard(async function(){await loadUsers();draw()})}
  inp.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
- return [h('div',{class:'card'},[h('div',{class:'row'},[inp,h('button',{class:'btn pri',onclick:go},L==='ru'?'Найти':'Search'))]),
+ return [h('div',{class:'card'},[h('div',{class:'row'},[inp,h('button',{class:'btn pri',onclick:go},L==='ru'?'Найти':'Search')]),
   h('div',{class:'muted small',style:'margin-top:8px'},t('found')+': '+U.total)]),
   h('div',{class:'card'},[U.rows.length?h('div',{class:'ulist'},U.rows.map(function(u){
    return h('div',{class:'urow',onclick:function(){guard(function(){return openUser(u)})}},[h('div',{class:'m'},[
