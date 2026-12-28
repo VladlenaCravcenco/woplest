@@ -370,14 +370,20 @@
   border: 0;
   border-radius: 22px;
   color: var(--ink-2);
-  background: none;
+  /* видна всегда: чуть светлее фона в любой теме */
+  background: color-mix(
+    in srgb,
+    #fff 5%,
+    color-mix(in srgb, var(--surface) 65%, transparent)
+  );
+  transition: background-color 0.25s;
   font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 .dedge:hover {
   color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  background: color-mix(in srgb, #fff 9%, var(--surface));
 }
 .dedge.dropok {
   outline: 2px dashed var(--ink-2);
@@ -405,7 +411,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 .dedge i {
   margin-left: auto;
