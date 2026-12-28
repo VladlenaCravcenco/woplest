@@ -77,7 +77,7 @@ export function openTask(id) {
     ui.focus = "task-" + id;
   } else ui.open = id;
   ui.pop = null;
-  render();
+  render(ui.open ? "sheet" : "");
 }
 export function pressCheck(x) {
   if (stepsRule(x)) openTask(x.id);

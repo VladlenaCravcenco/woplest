@@ -466,8 +466,11 @@ assert(
 assert(!document.querySelector(".cur .topen"));
 step("day-today");
 assert(document.querySelector(".cur .list").textContent.includes("Alex"));
+// Opening a task leaves the screen under the window as it is.
+const underneath = document.querySelector(".cur .tcard");
 document.querySelector(".cur .topen").click();
 assert(document.querySelector(".sh .tfull"));
+assert.equal(document.querySelector(".cur .tcard"), underneath);
 document.querySelector(".sh-h button").click();
 mobile = false;
 wide = true;

@@ -21,7 +21,7 @@ import { teamPanel } from "../reports/team.js";
 import { ppPanel } from "../finance/payments.js";
 import { curSheet } from "./sheets.js";
 import { routeSync } from "./navigation.js";
-import { animate } from "../shared/motion.js";
+import { animate, quiet } from "../shared/motion.js";
 import "./liquidNav.js";
 import { whileBuilding } from "../shared/press.js";
 import { pageY, setPageY } from "../shared/pageScroll.js";
@@ -48,14 +48,23 @@ function keepLava() {
   for (const a of document.getAnimations?.() || [])
     if (/^lava/.test(a.animationName)) a.startTime = 0;
 }
-export function render() {
+let held = 0;
+/** only === "sheet": открылось или закрылось окно, сам экран остаётся прежним. */
+export function render(only) {
+  const wait = quiet();
+  if (wait) {
+    clearTimeout(held);
+    held = setTimeout(render, wait + 20);
+    return;
+  }
+  clearTimeout(held);
   if (ui.dragId && Date.now() - (ui.dragAt || 0) < 10000) {
     ui.dragPending = true;
     return;
   }
   if (calBusy()) return;
   try {
-    whileBuilding(render0);
+    whileBuilding(() => render0(only === "sheet"));
   } catch (e) {
     showErr(e);
   }
@@ -81,7 +90,8 @@ export function renderSoon() {
   if (pressing) waiting = true;
   else render();
 }
-export function render0() {
+let shown = ""; /* что собрано в последний раз */
+export function render0(sheetOnly) {
   var sy = pageY(),
     ae = document.activeElement,
     fid = null,
@@ -121,14 +131,22 @@ export function render0() {
     renderToasts();
     return;
   }
+  const old = document.getElementById("main"),
+    place = [ui.settings, ui.board, ui.wDay, today(), PHONE.matches].join();
+  const keep = sheetOnly && !ui.changed && place === shown && old;
+  shown = place;
+  ui.changed = false;
   resetForms();
   const calendar = !ui.settings && ui.board === "personal";
   const planner = !ui.settings && ui.board === "work";
   if (calendar) pInit();
-  const panel = calendar ? dayPanel() : null;
+  const panel = calendar
+    ? (keep && old.querySelector(".daypanel")) || dayPanel()
+    : null;
   var phone = PHONE.matches,
-    body =
-      ui.settings === "settings"
+    body = keep
+      ? []
+      : ui.settings === "settings"
         ? [settingsPanel()]
         : ui.settings === "account" && window.WOPLEST_ACCOUNT
           ? [accountPanel()]
@@ -145,22 +163,24 @@ export function render0() {
                     ui.team && db && uid ? teamPanel() : null,
                     ui.pp ? ppPanel() : null,
                   ];
-  var main = overview
-    ? dashboardMain()
-    : h(
-        "main",
-        {
-          class:
-            "wrap" +
-            (["finance", "personal", "settings", "account"].includes(
-              ui.settings || ui.board,
-            )
-              ? " flat"
-              : ""),
-          id: "main",
-        },
-        body,
-      );
+  var main = keep
+    ? old
+    : overview
+      ? dashboardMain()
+      : h(
+          "main",
+          {
+            class:
+              "wrap" +
+              (["finance", "personal", "settings", "account"].includes(
+                ui.settings || ui.board,
+              )
+                ? " flat"
+                : ""),
+            id: "main",
+          },
+          body,
+        );
   const pane = app.querySelector(".tpane"),
     paneAt = pane?.scrollTop,
     paneTask = pane?.dataset.task,
@@ -180,6 +200,7 @@ export function render0() {
       },
       {
         container: main,
+        keep: !!keep,
         planner,
         panel,
         eventForm: sheet?.querySelector("form.evform"),
@@ -205,7 +226,7 @@ export function render0() {
     fid = "sheet-t";
   /* по нему lava.css красит плашки в цвет раздела */
   document.body.dataset.sec = ui.settings ? "account" : ui.board;
-  mountStrip();
+  if (!keep) mountStrip();
   if (paneAt) {
     const now = app.querySelector(".tpane");
     if (now?.dataset.task === paneTask) now.scrollTop = paneAt;
@@ -214,7 +235,7 @@ export function render0() {
     const now = app.querySelector(".day.cur");
     if (now?.dataset.date === listDay) now.scrollTop = listAt;
   }
-  keepLava();
+  if (!keep) keepLava();
   routeSync();
   var cur =
     ui.settings === "settings"

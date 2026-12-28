@@ -2,7 +2,14 @@ import { showDay } from "./tasks/week.js";
 import { loadPlan } from "./settings/plan.js";
 import { render, showErr } from "./shell/render.js";
 import { checkReminders, soundCfg, play } from "./tasks/reminders.js";
-import { mondayOf, today, inWeek, addDays, dow, nextMonth } from "./shared/dates.js";
+import {
+  mondayOf,
+  today,
+  inWeek,
+  addDays,
+  dow,
+  nextMonth,
+} from "./shared/dates.js";
 import { weeksSorted, normalize, loadLocal } from "./store/planner.js";
 import { merge3, canon, same } from "./services/merge.js";
 import { setSync } from "./services/storage.js";
@@ -255,6 +262,8 @@ export function mergeInto(remoteJson) {
 
 /* ---------- save ---------- */
 export function save() {
+  /* данные новее того, что на экране: собирать его надо целиком */
+  ui.changed = true;
   if (!loaded) return;
   try {
     localStorage.setItem(storeKey, JSON.stringify(state));
@@ -1203,6 +1212,7 @@ export function resetForms() {
   FORMS = {};
 }
 export function queueNoteSave() {
+  ui.changed = true;
   dirty = true;
   clearTimeout(noteTimer);
   noteTimer = setTimeout(save, 500);

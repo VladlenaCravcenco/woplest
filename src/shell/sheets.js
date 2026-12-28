@@ -75,7 +75,7 @@ export function sheetClose() {
     ui.focus = "task-" + o;
     takeSub(o);
     const fold = foldSheet(o);
-    render();
+    render("sheet");
     fold();
     return;
   }

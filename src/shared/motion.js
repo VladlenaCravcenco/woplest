@@ -383,14 +383,29 @@ function asSheet(el) {
     clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(el).borderRadius})`,
   };
 }
-function growSheet(sheet) {
+/* Пока окно раскрывается или складывается, фоновые обновления экрана ждут:
+   пересборка посреди движения обрывала бы его. Человек ждать не должен. */
+let quietUntil = 0;
+export function quiet() {
+  return Math.max(0, quietUntil - performance.now());
+}
+for (const name of ["pointerdown", "click", "keydown", "input"])
+  document.addEventListener(name, () => (quietUntil = 0), true);
+
+const GROW = 560;
+let grown = { id: "", at: 0 };
+/** at — сколько миллисекунд движения уже прошло, если окно пересобрали на ходу. */
+function growSheet(sheet, at) {
   const el = sheet.querySelector(".sh"),
     from = sheet.dataset.task && el.animate && rowOf(sheet.dataset.task);
   if (!from) return false;
   sheet.classList.add("sh-grow");
-  const time = { duration: 560, easing: OPEN };
-  el.animate([asRow(el, from), asSheet(el)], time);
-  sheet.animate(SHADE, time);
+  const time = { duration: GROW, easing: OPEN },
+    /* сначала измеряем, потом двигаем: лишних пересчётов страницы нет */
+    path = [asRow(el, from), asSheet(el)];
+  for (const a of [el.animate(path, time), sheet.animate(SHADE, time)])
+    if (at) a.currentTime = at;
+  quietUntil = performance.now() + GROW - at;
   return true;
 }
 /** Снимок окна до пересборки экрана; возвращает то, что нужно сделать после неё. */
@@ -426,26 +441,41 @@ export function foldSheet(id) {
       fill: "forwards",
     });
     ghost.animate([...SHADE].reverse(), time);
+    quietUntil = performance.now() + 380;
     setTimeout(() => ghost.remove(), 380);
   };
 }
 function openSheet(sheet) {
-  if (!sheet?.classList.contains("sh-new")) return;
+  if (!sheet) return;
+  const id = sheet.dataset.task,
+    fresh = sheet.classList.contains("sh-new"),
+    gone = performance.now() - grown.at,
+    at = fresh ? 0 : gone;
+  if (!fresh && (!id || grown.id !== id || gone >= GROW)) return;
   let body = sheet.querySelector(".sh-b");
   while (body?.children.length === 1) body = body.children[0];
   let rows = [...(body?.children || [])].slice(0, 14);
   /* название уже на месте: оно выросло из строки */
-  if (growSheet(sheet)) rows = rows.slice(1);
+  if (growSheet(sheet, at)) {
+    rows = rows.slice(1);
+    if (fresh) grown = { id, at: performance.now() };
+  }
   if (rows.length)
-    gsap.from(rows, {
-      y: 7,
-      opacity: 0,
-      duration: 0.65,
-      delay: 0.08,
-      ease: "power2.out",
-      stagger: { amount: 0.15 },
-      clearProps: CLEAR,
-    });
+    gsap
+      .timeline()
+      .from(
+        rows,
+        {
+          y: 7,
+          opacity: 0,
+          duration: 0.65,
+          ease: "power2.out",
+          stagger: { amount: 0.15 },
+          clearProps: CLEAR,
+        },
+        0.08,
+      )
+      .time(at / 1000);
 }
 
 /** Вызывается после каждой сборки экрана. */

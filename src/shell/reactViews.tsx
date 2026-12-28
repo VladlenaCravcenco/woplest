@@ -11,7 +11,7 @@ import { Dashboard } from "../dashboard/Dashboard";
 import { Navigation, SyncStatus } from "./BoardTabs";
 import { AccountChip, Crumbs } from "./TopBar";
 import { lang } from "../i18n/messages.js";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 // Keep React event delegation on stable nodes while other screens still use DOM.
 const phoneBar = document.createElement("header");
@@ -24,6 +24,8 @@ const navRoot = createRoot(nav);
 const main = document.createElement("main");
 main.id = "main";
 let dashboard: Root | undefined;
+/* экран под окном: тот же элемент React не пересобирает */
+let below: ReactNode = null;
 export function navigationNodes(
   phone: boolean,
   screen: string,
@@ -36,26 +38,22 @@ export function navigationNodes(
     panel,
     taskHost,
     eventForm,
+    keep,
   }: {
     container: HTMLElement;
     planner: boolean;
     panel: HTMLElement | null;
     eventForm?: HTMLFormElement | null;
     taskHost?: HTMLElement | null;
+    keep?: boolean;
   },
 ) {
   const detail = taskHost && findTask(plannerUI().open);
-  nav.setAttribute("aria-label", lang() === "en" ? "Sections" : "Разделы");
-  flushSync(() =>
-    navRoot.render(
+  if (!keep)
+    below = (
       <>
-        <Navigation {...props} phone={phone} sync={sync} label={label} />
         {planner &&
-          createPortal(
-            <DayHeader />,
-            container.querySelector("header.top")!,
-          )}
-        {eventForm && createPortal(<EventFields />, eventForm)}
+          createPortal(<DayHeader />, container.querySelector("header.top")!)}
         {planner && createPortal(<Planner />, container)}
         {panel &&
           createPortal(
@@ -74,6 +72,15 @@ export function navigationNodes(
             </>,
             container,
           )}
+      </>
+    );
+  nav.setAttribute("aria-label", lang() === "en" ? "Sections" : "Разделы");
+  flushSync(() =>
+    navRoot.render(
+      <>
+        <Navigation {...props} phone={phone} sync={sync} label={label} />
+        {eventForm && createPortal(<EventFields />, eventForm)}
+        {below}
         {taskHost &&
           detail &&
           createPortal(
