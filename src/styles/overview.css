@@ -1,6 +1,7 @@
 /* Обзор. Сверху «сегодня» цветом, ниже списки, затем деньги и сравнение недель. */
 .dash {
-  --panel: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  --panel: var(--surface);
+  --row: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
   --r: 28px;
 }
 #app .dash {
@@ -38,6 +39,10 @@
 #app .dash :is(.w-budget, .w-limits, .w-goals.more) {
   flex: 1 1 calc(25% - 12px);
 }
+/* несколько целей встают в верхний ряд, а не тянутся рядом со списком */
+#app .dash .dgrid:has(.w-goals.more) :is(.w-tasks, .w-events, .w-goals) {
+  flex: 1 1 17%;
+}
 #app .dash .w-priority {
   flex: 58 1 calc(56% - 8px);
 }
@@ -61,7 +66,7 @@
 }
 #app .dash button.dcard.go:hover {
   transform: none;
-  background: var(--surface);
+  background: var(--row);
 }
 #app .dash .dl {
   gap: 10px;
@@ -123,14 +128,11 @@
   height: 6px;
   margin-top: 12px;
 }
-.dash .c-goal:not(.hero) .dbar.t-ok i {
-  background: #8f73d6;
-}
 
-/* цветные карточки: светлые тона логотипа держат только тёмный текст */
+/* цветные только две карточки «сегодня»: синий и фиолетовый уходят в тёмный, текст белый */
 #app .dash .hero {
   min-height: 216px;
-  color: var(--logo-ink);
+  color: #fff;
 }
 #app .dash .hero :is(.ds, .dx, .dv, .dwarn) {
   color: inherit;
@@ -143,38 +145,31 @@
 #app .dash .hero .ds {
   margin-top: 8px;
 }
-#app .dash .h-blue,
-#app .dash button.h-blue.go:hover {
+#app .dash .h-one,
+#app .dash button.h-one.go:hover {
   background:
-    radial-gradient(circle at 100% 0, #bda8f0, transparent 58%),
-    radial-gradient(circle at 0 110%, #80d9bc, transparent 52%),
-    radial-gradient(circle at 45% 25%, #a5c6fb, transparent 55%), #80abf0;
+    radial-gradient(ellipse 90% 110% at 100% 0, #6a63d2, transparent 75%),
+    radial-gradient(ellipse 100% 110% at 0 110%, #151837, transparent 80%),
+    #3f55ae;
 }
-#app .dash .h-mint,
-#app .dash button.h-mint.go:hover {
+#app .dash .h-two,
+#app .dash button.h-two.go:hover {
   background:
-    radial-gradient(circle at 100% 110%, #80abf0, transparent 60%),
-    radial-gradient(circle at 10% 0, #b9f3df, transparent 55%), #80d9bc;
-}
-#app .dash .h-lilac,
-#app .dash button.h-lilac.go:hover {
-  background:
-    radial-gradient(circle at 0 110%, #80abf0, transparent 55%),
-    radial-gradient(circle at 90% 0, #e0d3ff, transparent 55%), #bda8f0;
+    radial-gradient(ellipse 90% 110% at 0 0, #4a63bd, transparent 75%),
+    radial-gradient(ellipse 100% 110% at 100% 110%, #1b1539, transparent 80%),
+    #6452b4;
 }
 #app .dash .hero .dgo {
   color: inherit;
-  background: #ffffff59;
+  background: #ffffff26;
 }
 #app .dash .hero:hover .dgo {
-  color: #fff;
-  background: var(--logo-ink);
+  color: var(--logo-ink);
+  background: #fff;
 }
-.dash .hero .dbar {
-  background: #0a192826;
-}
-#app .dash .hero .dbar i {
-  background: var(--logo-ink);
+#app .dash .hero .dbar,
+.dsteps i {
+  background: #ffffff40;
 }
 .dsteps {
   display: flex;
@@ -185,10 +180,13 @@
   flex: 1;
   height: 6px;
   border-radius: 3px;
-  background: #0a192826;
 }
+#app .dash .hero .dbar i,
 .dsteps i.on {
-  background: var(--logo-ink);
+  background: #fff;
+}
+#app .dash .dcard:not(.hero) .dbar.t-ok i {
+  background: var(--ink);
 }
 
 /* списки */
@@ -218,7 +216,7 @@
 .dash .dlist li {
   min-height: 56px;
   border-radius: 20px;
-  background: var(--surface);
+  background: var(--row);
 }
 .dash .dprow {
   gap: 0;
@@ -271,6 +269,31 @@
   border-color: var(--done);
   background: var(--done-soft);
 }
+/* выполненное сегодня: на месте, но тише */
+.dash .dprow.done .dtt {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.dash .dprow.done .dchk:before,
+.dash .dprow.done .dchk:hover:before {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.dash .dprow.done .dchk:after {
+  content: "";
+  position: absolute;
+  left: 18.5px;
+  top: 15px;
+  width: 6px;
+  height: 10px;
+  border: solid var(--surface);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.dash .dmore {
+  align-self: flex-start;
+  margin-top: 10px;
+}
 #app .dash .dempty {
   flex: 1;
   display: flex;
@@ -290,7 +313,7 @@
   padding-inline: 18px;
   border: 0;
   border-radius: 22px;
-  background: var(--surface);
+  background: var(--row);
 }
 .dash .btn.primary {
   background: var(--accent);
@@ -299,14 +322,11 @@
   margin: 14px 0 0;
   padding: 12px 16px;
   border-radius: 16px;
-  background: var(--surface);
+  background: var(--row);
   font-size: 14px;
 }
 .dash .wnow {
-  --accent: #3f6fcb;
-}
-[data-theme="dark"] .dash .wnow {
-  --accent: #80abf0;
+  --accent: var(--ink);
 }
 .dash .w-week .dsub {
   margin-top: 12px;
@@ -324,11 +344,14 @@
   padding: 14px 16px;
   border: 0;
   border-radius: 20px;
-  background: var(--surface);
+  background: var(--row);
   box-shadow: none;
 }
 
 @media (min-width: 768px) and (max-width: 1099px) {
+  #app .dash .dgrid:has(.w-goals.more) :is(.w-tasks, .w-events, .w-goals) {
+    flex-basis: calc(50% - 8px);
+  }
   #app .dash :is(.w-budget, .w-limits, .w-goals.more) {
     flex-basis: calc(33.3% - 11px);
   }
@@ -347,22 +370,73 @@
   #app .dash .dcell {
     flex: 1 1 100%;
   }
-  #app .dash :is(.w-tasks, .w-events, .w-budget, .w-limits, .w-goals.more) {
+  #app .dash .dgrid :is(.w-tasks, .w-events, .w-budget, .w-limits),
+  #app .dash .dgrid:has(.w-goals.more) :is(.w-tasks, .w-events) {
     flex: 1 1 calc(50% - 5px);
+  }
+  #app .dash .dgrid:has(.w-goals.more) .w-goals {
+    flex: 1 1 100%;
   }
   #app .dash :is(.dcard, .dw, .home-notes) {
     padding: 16px;
   }
-  #app .dash .hero {
-    min-height: 172px;
-  }
   #app .dash .dcard {
-    min-height: 132px;
+    min-height: 104px;
+    padding: 14px 16px;
+  }
+  #app .dash .hero {
+    min-height: 116px;
+  }
+  #app .dash .hero .ds {
+    margin-top: 4px;
+  }
+  .dsteps {
+    margin-top: 10px;
+  }
+  .dash .dlist {
+    gap: 6px;
+  }
+  .dash .dlist li,
+  .dash .dlist .drow {
+    min-height: 48px;
+    border-radius: 16px;
+  }
+  .dwh {
+    margin-bottom: 10px;
+  }
+  /* цель во всю ширину: процент и сумма одной строкой */
+  #app .dash .w-goals .dcard {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 12px;
+    min-height: 0;
+  }
+  #app .dash .w-goals .dcard > :is(.dl, div:not([class])) {
+    grid-column: 1 / -1;
+  }
+  #app .dash .w-goals .dv {
+    padding-top: 8px;
+  }
+  #app .dash .w-goals .ds {
+    text-align: right;
+  }
+  #app .dash .w-goals .dbar {
+    margin-top: 10px;
   }
   #app .dash .dl {
     align-items: flex-start;
     font-size: 14px;
     line-height: 1.25;
+  }
+  #app .dash .hero .dl {
+    gap: 6px;
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+  #app .dash .hero .dl svg {
+    width: 16px;
+    height: 16px;
   }
   #app .dash .dcard .dgo {
     display: none;
@@ -376,7 +450,8 @@
     font-size: 13px;
   }
   #app .dash .hero .dv {
-    font-size: clamp(30px, 9.5vw, 40px);
+    padding-top: 8px;
+    font-size: clamp(28px, 8.5vw, 36px);
   }
   .week-comparison summary {
     font-size: 17px;

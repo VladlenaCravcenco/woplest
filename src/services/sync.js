@@ -9,6 +9,7 @@ import {
   adoptMerged,
   ui,
   replaceAll,
+  settleWeek,
 } from "../runtime.js";
 import { same, merge3 } from "./merge.js";
 import { setSync } from "./storage.js";
@@ -315,6 +316,7 @@ export async function pollTick() {
       ui.sync === "saving"
     )
       markSynced();
+    settleWeek();
   } catch (e) {
     failCloud(e);
   }

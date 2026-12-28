@@ -93,7 +93,7 @@ export function wTasks(S: Stats) {
   const v = S.tTotal ? dt("ofN")(S.tDone, S.tTotal) : "0",
     p = S.tTotal ? Math.round((S.tDone / S.tTotal) * 100) : 0;
   return dcard(
-    "c-tasks hero h-blue",
+    "c-tasks hero h-one",
     "done",
     dt("tasks"),
     v,
@@ -108,7 +108,7 @@ export function wEvents(S: Stats) {
   const n = S.evs.length,
     nx = S.evLeft[0];
   return dcard(
-    "c-events hero h-mint",
+    "c-events hero h-two",
     "cal",
     dt("events"),
     String(n),
@@ -216,7 +216,7 @@ export function wGoals(S: Stats) {
   if (!all.length)
     return [
       dcard(
-        "c-goal hero h-lilac",
+        "c-goal",
         "target",
         gt("dashNone"),
         "—",
@@ -230,13 +230,12 @@ export function wGoals(S: Stats) {
   if (!pins.length) pins = [all[0]];
   return pins
     .slice(0, 3)
-    .map(function (g: Goal, index: number) {
-      const hero = index ? "" : " hero h-lilac";
+    .map(function (g: Goal) {
       const st = goalStat(g),
         tone = st.done ? "t-ok" : st.late ? "t-bad" : "";
       if (st.norate)
         return dcard(
-          "c-goal" + hero,
+          "c-goal",
           goalIcon(g.ico),
           g.name,
           "—",
@@ -260,7 +259,7 @@ export function wGoals(S: Stats) {
           </div>
         ) : null;
       return dcard(
-        "c-goal " + tone + hero,
+        "c-goal " + tone,
         goalIcon(g.ico),
         g.name,
         Math.round(st.pct * 100) + "%",
@@ -459,9 +458,18 @@ export function wTimeline(S: Stats) {
     </section>
   );
 }
+const PRIO_ROWS = 6;
+const isDone = (o: Priority) => o.x.status === "done";
 export function wPriority(S: Stats) {
-  const list = dashPrio(S),
+  const all: Priority[] = dashPrio(S),
     td = S.td;
+  /* если всё не помещается, невыполненное важнее, но порядок строк не меняем */
+  const shown = new Set(
+    [...all]
+      .sort((a, b) => Number(isDone(a)) - Number(isDone(b)))
+      .slice(0, PRIO_ROWS),
+  );
+  const list = all.filter((o) => shown.has(o));
   return (
     <section className="dw dw-h">
       <Head
@@ -471,17 +479,20 @@ export function wPriority(S: Stats) {
       />
       {list.length ? (
         <ul className="dlist">
-          {list.slice(0, 4).map(function (o: Priority) {
-            const x = o.x;
+          {list.map(function (o) {
+            const x = o.x,
+              done = isDone(o),
+              act = done ? dt("undoAct") : dt("doneAct");
             return (
-              <li key={x.id} className="dprow">
+              <li key={x.id} className={"dprow" + (done ? " done" : "")}>
                 <button
                   type="button"
                   className="dchk"
-                  title={dt("doneAct")}
-                  aria-label={dt("doneAct")}
+                  title={act}
+                  aria-label={act + ": " + x.title}
+                  aria-pressed={done}
                   onClick={function () {
-                    setStatus(x.id, "done");
+                    setStatus(x.id, done ? "todo" : "done");
                   }}
                 />
                 <button
@@ -493,13 +504,13 @@ export function wPriority(S: Stats) {
                 >
                   <span className="dtt">{x.title}</span>
                   <span className="dtags">
-                    {x.urgent ? (
+                    {x.urgent && !done ? (
                       <span className="dtag u">{dt("urgent")}</span>
                     ) : null}
                     {o.over ? (
                       <span className="dtag o">{dt("overdue")}</span>
                     ) : null}
-                    {x.remind && x.day === td ? (
+                    {x.remind && x.day === td && !done ? (
                       <span className="dtag">{x.remind}</span>
                     ) : null}
                   </span>
@@ -511,6 +522,15 @@ export function wPriority(S: Stats) {
       ) : (
         <p className="dempty">{dt("prioEmpty")}</p>
       )}
+      {all.length > list.length ? (
+        <button
+          type="button"
+          className="btn dmore"
+          onClick={() => dashGo("work", { d: td })}
+        >
+          {dt("moreN")(all.length - list.length)}
+        </button>
+      ) : null}
     </section>
   );
 }
@@ -546,6 +566,7 @@ export interface Priority {
   x: {
     id: string;
     title: string;
+    status: string;
     day: string;
     urgent?: boolean;
     remind?: string;

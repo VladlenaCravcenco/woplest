@@ -104,10 +104,14 @@ export var DT = {
     tlAny: "В течение дня",
     tlPay: "Платёж",
     prio: "Важные задачи",
-    prioEmpty: "Всё важное сделано",
+    prioEmpty: "На сегодня важных задач нет",
     overdue: "просрочено",
     urgent: "важное",
     doneAct: "Отметить выполненной",
+    undoAct: "Вернуть в работу",
+    moreN: function (n) {
+      return "Ещё " + n;
+    },
     cust: "Настроить",
     custT: "Главная страница",
     emptyHome:
@@ -218,10 +222,14 @@ export var DT = {
     tlAny: "Any time today",
     tlPay: "Payment",
     prio: "Priority tasks",
-    prioEmpty: "All important tasks are done",
+    prioEmpty: "No priority tasks for today",
     overdue: "overdue",
     urgent: "important",
     doneAct: "Mark as done",
+    undoAct: "Mark as not done",
+    moreN: function (n) {
+      return n + " more";
+    },
     cust: "Customize",
     custT: "Home screen",
     emptyHome: "All cards are hidden. Choose cards in Account → Home screen.",
@@ -479,11 +487,13 @@ export function dashPrio(S) {
   var td = S.td,
     out = S.all.filter(function (o) {
       var x = o.x;
-      return x.status !== "done" && (x.urgent || x.day <= td);
+      /* выполненное сегодня остаётся в списке до конца дня */
+      if (x.status === "done") return (x.doneOn || x.day) === td;
+      return x.urgent || x.day <= td;
     });
   out.forEach(function (o) {
     var x = o.x;
-    o.over = x.day < td;
+    o.over = x.status !== "done" && x.day < td;
     o.sc =
       (x.urgent ? 0 : 4) +
       (o.over ? 0 : 2) +

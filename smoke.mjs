@@ -274,11 +274,28 @@ assert.equal(paymentTask.day, payment.due);
 assert.equal(paymentTask.ppId, payment.id);
 assert.equal(paymentTask.repeat, "monthly");
 assert.equal(paymentTask.repeatDate, payment.due);
+// Another tab's copy arrives as is; also lets a test undo a jump in time.
+const loadState = (value) =>
+  w.dispatchEvent(
+    Object.assign(new Event("storage"), {
+      key: "weekplanner.v1.test",
+      newValue: JSON.stringify(value),
+    }),
+  );
+const beforeJump = quickState();
 clock = new Date(2027, 0, 28, 12);
 document.dispatchEvent(new Event("visibilitychange"));
 assert(document.querySelector("#toasts .toast"));
 document.querySelector("#toasts .toast button:last-child").click();
+// An unpaid promise follows the calendar into the new week.
+assert.equal(
+  quickState()
+    .weeks.flatMap((week) => week.tasks)
+    .find((task) => task.id === payment.taskId).day,
+  "2027-01-28",
+);
 clock = new Date(2026, 11, 25, 12);
+loadState(beforeJump);
 document.dispatchEvent(new Event("visibilitychange"));
 document.querySelector('.nav [data-b="account"]').click();
 document.querySelector('[data-fid="to-settings"]').click();
@@ -348,6 +365,53 @@ deleteControl(".ib");
 deleteControl(".sure");
 assert.equal(tennis(), undefined);
 assert.equal(document.querySelector(".ttitle").textContent, "Edited task");
+// Priority list: a finished task stays until midnight, an open one moves to the next day and week.
+for (const title of ["Close today", "Leave open"]) {
+  const field = document.querySelector(monday + " form.add input");
+  field.value = title;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  field.form.requestSubmit();
+}
+const stored = () => JSON.parse(localStorage.getItem("weekplanner.v1.test"));
+const planner = stored();
+for (const task of planner.weeks.flatMap((week) => week.tasks))
+  if (/^(Close today|Leave open)$/.test(task.title)) {
+    task.day = task.from = "2026-12-25";
+    delete task.stay;
+  }
+loadState(planner);
+document.querySelector('[data-b="today"]').click();
+await wait();
+const row = (title) =>
+  [...document.querySelectorAll(".dprow")].find((el) =>
+    el.textContent.includes(title),
+  );
+row("Close today").querySelector(".dchk").click();
+assert(row("Close today").classList.contains("done"));
+row("Close today").querySelector(".dchk").click();
+assert(!row("Close today").classList.contains("done"));
+row("Close today").querySelector(".dchk").click();
+const nextDay = (date) => {
+  clock = date;
+  document.activeElement?.blur();
+  document.dispatchEvent(new Event("visibilitychange"));
+};
+nextDay(new Date(2026, 11, 26, 9));
+assert(!row("Close today"));
+assert(row("Leave open"));
+nextDay(new Date(2026, 11, 28, 9));
+assert(row("Leave open"));
+const newest = stored().weeks.find((week) => week.id === "2026-12-28");
+assert.equal(
+  newest.tasks.find((task) => task.title === "Leave open").day,
+  "2026-12-28",
+);
+assert.equal(
+  stored()
+    .weeks.flatMap((week) => week.tasks)
+    .filter((task) => task.title === "Leave open").length,
+  1,
+);
 assert(!document.querySelector("#errbox"));
 console.log(
   "Login, dashboard, navigation, tasks, subtasks, reminders, calendar and responsive layouts OK",

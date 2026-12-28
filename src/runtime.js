@@ -399,11 +399,15 @@ export async function initCloud() {
     CL.pending = false;
     CL.locked = true;
     setSync("locked");
+    settleWeek();
     return;
   }
   CL.on = true;
   CL.pending = false;
-  if (await syncOnce()) startPolling();
+  if (await syncOnce()) {
+    startPolling();
+    settleWeek();
+  }
   try {
     if (navigator.storage && navigator.storage.persist)
       navigator.storage.persist();
@@ -489,6 +493,70 @@ export async function replaceAll(newState, okMsg) {
     pushLoop(true);
   }
 }
+/* Новая неделя наступает сама: невыполненное из прошлой переезжает на сегодня,
+   закреплённые дела повторяются. Задачи, нарочно записанные прошлым числом, не трогаем. */
+export function rollWeek() {
+  var td = today(),
+    start = mondayOf(td),
+    prev = weeksSorted()
+      .filter(function (w) {
+        return w.id < start;
+      })
+      .pop(),
+    cur = state.weeks.find(function (w) {
+      return inWeek(w, td);
+    }),
+    ch = false;
+  if (!prev) return false;
+  if (!cur) {
+    cur = { id: start, tasks: [] };
+    /* id выводим из прежнего: два устройства не создадут один повтор дважды */
+    recurring(prev).forEach(function (x) {
+      var d = addDays(start, dow(x.from || x.day));
+      cur.tasks.push(recurTask(x, d, x.id + "." + start));
+    });
+    state.weeks.push(cur);
+    viewWeek = start;
+    ch = true;
+  }
+  prev.tasks = prev.tasks.filter(function (x) {
+    if (x.status === "done" || x.stay === x.day) return true;
+    x.day = td;
+    x.firedOn = "";
+    x.snooze = 0;
+    cur.tasks.push(x);
+    ch = true;
+    return false;
+  });
+  if (ch) normalize();
+  return ch;
+}
+/* С облаком ждём свежих данных: иначе вернули бы задачу, уже закрытую на другом устройстве. */
+export function settleWeek() {
+  if (db || !loaded || CL.pending) return;
+  if (CL.on && (CL.dirty || CL.busy || ui.sync !== "saved")) return;
+  var a = document.activeElement;
+  if (ui.dragId || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if (!rollWeek()) return;
+  save();
+  render();
+}
+function recurTask(x, d, id) {
+  return {
+    id: id,
+    title: x.title,
+    day: d,
+    from: d,
+    status: "todo",
+    urgent: !!x.urgent,
+    pin: true,
+    notes: x.notes || "",
+    remind: x.remind || "",
+    firedOn: "",
+    snooze: 0,
+    doneOn: "",
+  };
+}
 export function newWeek() {
   var last = lastWeek(),
     start = nextStart();
@@ -507,20 +575,7 @@ export function newWeek() {
   });
   recur.forEach(function (x) {
     var d = addDays(start, dow(x.from || x.day));
-    tasks.push({
-      id: newId(),
-      title: x.title,
-      day: d,
-      from: d,
-      status: "todo",
-      urgent: !!x.urgent,
-      pin: true,
-      notes: x.notes || "",
-      remind: x.remind || "",
-      firedOn: "",
-      snooze: 0,
-      doneOn: "",
-    });
+    tasks.push(recurTask(x, d, newId()));
   });
   state.weeks.push({ id: start, tasks: tasks });
   normalize();
@@ -867,6 +922,7 @@ export function tick() {
   lastDay = td;
   var ch = normalize();
   if (ch) save();
+  if (!CL.on) settleWeek();
   var before = ui.toasts.length;
   checkReminders();
   var minChanged =
@@ -1003,6 +1059,7 @@ export async function migrateLegacy() {
     setSync("local");
     render();
     if (ACC()) initCloud();
+    else settleWeek();
     return;
   }
   storeKey = KEY + "." + uid;
