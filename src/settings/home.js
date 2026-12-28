@@ -1,11 +1,16 @@
 import { h } from "../shared/ui.js";
 import { lang, t } from "../i18n/messages.js";
-import { ui, save } from "../runtime.js";
-import { render } from "../shell/render.js";
+import { ui } from "../runtime.js";
 import { openScreen } from "../shell/navigation.js";
 import { dt, dashCfg, dashSet } from "../dashboard/stats.js";
 import { startArrange } from "../dashboard/arrange.js";
-import { fmin, outCats, catName, parseAmt } from "../finance/transactions.js";
+import {
+  limitOf,
+  setLimit,
+  outCats,
+  catName,
+  parseAmt,
+} from "../finance/transactions.js";
 
 /** С карточки «Лимиты», если категории ещё не выбраны. */
 export function openLimits() {
@@ -16,8 +21,7 @@ export function openLimits() {
 
 /** Всё о главной, кроме порядка карточек: он меняется прямо на ней. */
 export function homeBody() {
-  const c = dashCfg(),
-    own = fmin().limits || {};
+  const c = dashCfg();
   const limit = (cat) => {
     const on = c.cats.includes(cat);
     return h(
@@ -46,17 +50,10 @@ export function homeBody() {
             inputMode: "decimal",
             class: "inp",
             placeholder: dt("limitPh"),
-            value: own[cat] > 0 ? String(own[cat]) : "",
+            value: limitOf(cat) ? String(limitOf(cat)) : "",
             "aria-label": dt("limit") + " " + catName(cat),
             onchange(e) {
-              const v = parseAmt(e.target.value),
-                f = fmin(),
-                all = { ...f.limits };
-              if (v) all[cat] = v;
-              else delete all[cat];
-              f.limits = all;
-              save();
-              render();
+              setLimit(cat, parseAmt(e.target.value));
             },
           })
         : null,

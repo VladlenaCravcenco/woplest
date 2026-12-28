@@ -355,3 +355,34 @@
     flex: 1;
   }
 }
+.ratelist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ratelist li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--row);
+}
+.ratelist b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ratelist li > * {
+  white-space: nowrap;
+}
+.moneyset a {
+  color: inherit;
+}
+@media (max-width: 767px) {
+  .ratelist {
+    grid-template-columns: 1fr;
+  }
+}

@@ -17,6 +17,8 @@ import {
   money,
   txCur,
   curSel,
+  fxField,
+  fxHint,
   outCats,
 } from "../finance/transactions.js";
 import { h, icon } from "../shared/ui.js";
@@ -293,8 +295,7 @@ export function costBlock(e) {
     };
     ui.cDraft = d;
   }
-  var foreign = d.cur !== base;
-  if (foreign && !d.fx && rateOf(d.cur)) d.fx = String(rateOf(d.cur));
+  if (d.cur !== base && !d.fx && rateOf(d.cur)) d.fx = String(rateOf(d.cur));
   function fld(cap, input, cls) {
     return h(
       "label",
@@ -396,6 +397,7 @@ export function costBlock(e) {
           value: d.amount,
           oninput: function (x) {
             d.amount = x.target.value;
+            fxHint(d, x.target);
           },
         }),
       ),
@@ -407,21 +409,7 @@ export function costBlock(e) {
           render();
         }),
       ),
-      foreign
-        ? fld(
-            t("fRate") + " · " + t("fRateHint", d.cur, base),
-            h("input", {
-              type: "text",
-              inputMode: "decimal",
-              maxLength: 12,
-              value: d.fx,
-              oninput: function (x) {
-                d.fx = x.target.value;
-              },
-            }),
-            "span2",
-          )
-        : null,
+      fxField(d),
       fld(
         t("evCat"),
         h(

@@ -16,7 +16,6 @@ import {
   addCustomCat,
   money,
   catName,
-  isAutoFx,
 } from "../finance/transactions.js";
 import { today, znow, newId, inWeek, mondayOf } from "../shared/dates.js";
 import { lang } from "../i18n/messages.js";
@@ -239,8 +238,6 @@ export function qaCreate() {
   } else if (money && mode === "event" && d.useEvent) {
     made.push(amt + " " + cur);
   }
-  if (cur !== base && fx > 0 && !f.rates[cur] && !isAutoFx(cur, fx))
-    f.rates[cur] = fx;
   qaFinish(made, nav, noRate, cur);
 }
 export function qaGo(n) {

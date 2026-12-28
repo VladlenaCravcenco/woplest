@@ -8,17 +8,19 @@ import {
   conv,
   parseAmt,
   curSel,
+  fxField,
+  fxHint,
   money,
   txCur,
   saveSav,
   delSav,
 } from "./transactions.js";
 import { today, parse, newId, dm } from "../shared/dates.js";
-import { ui, save, AUTOFX } from "../runtime.js";
+import { ui, save } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
 import { hostForm, sheetOpen } from "../shell/sheets.js";
-import { autoRate } from "./rates.js";
+import { rateDay, rateNum } from "./rates.js";
 import { tone } from "../tasks/reminders.js";
 
 /* ---------- Цели накоплений (1.3b) ---------- */
@@ -255,65 +257,19 @@ export function goalRates(list) {
     if (g.cur !== base) seen[g.cur] = 1;
   });
   Object.keys(seen).forEach(function (c) {
-    var man = f.rates[c] > 0,
-      r = rateOf(c);
+    var r = rateOf(c);
     if (!(r > 0)) return;
-    var per = 1 / r,
-      txt =
-        "1 " +
-        c +
-        " = " +
-        r.toLocaleString("ru-RU", { maximumFractionDigits: 6 }) +
-        " " +
-        base +
-        "  (1 " +
-        base +
-        " = " +
-        per.toLocaleString("ru-RU", { maximumFractionDigits: 4 }) +
-        " " +
-        c +
-        ")";
-    var when = AUTOFX.t
-      ? new Date(AUTOFX.t).toLocaleString(lang() === "ru" ? "ru-RU" : "en-US", {
-          day: "numeric",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-        })
-      : "";
     rows.push(
       h(
-        "div",
-        { class: "small row", style: "gap:8px;flex-wrap:wrap;margin:6px 0" },
-        h(
-          "span",
-          {},
-          (lang() === "ru" ? "Курс: " : "Rate: ") +
-            txt +
-            " · " +
-            (man
-              ? lang() === "ru"
-                ? "задан вручную"
-                : "manual"
-              : lang() === "ru"
-                ? "авто" + (when ? ", обновлён " + when : "")
-                : "auto" + (when ? ", updated " + when : "")),
-        ),
-        man && autoRate(c) > 0
-          ? h(
-              "button",
-              {
-                type: "button",
-                class: "btn",
-                onclick: function () {
-                  delete f.rates[c];
-                  save();
-                  render();
-                },
-              },
-              lang() === "ru" ? "Использовать авто-курс" : "Use auto rate",
-            )
-          : null,
+        "p",
+        { class: "small", style: "margin:6px 0" },
+        "1 " +
+          c +
+          " = " +
+          rateNum(r) +
+          " " +
+          base +
+          (rateDay() ? " · " + t("fRateOn") + " " + rateDay() : ""),
       ),
     );
   });
@@ -716,8 +672,7 @@ export function savBody() {
     );
   }
   if (!d.cur) d.cur = ui.fLast.sav || base;
-  var foreign = d.cur !== base;
-  if (foreign && !d.fx && rateOf(d.cur)) d.fx = String(rateOf(d.cur));
+  if (d.cur !== base && !d.fx && rateOf(d.cur)) d.fx = String(rateOf(d.cur));
   function fld(cap, input, cls) {
     return h(
       "label",
@@ -795,6 +750,7 @@ export function savBody() {
         value: d.amount,
         oninput: function (e) {
           d.amount = e.target.value;
+          fxHint(d, e.target);
         },
       }),
     ),
@@ -806,21 +762,7 @@ export function savBody() {
         render();
       }),
     ),
-    foreign
-      ? fld(
-          t("fRate") + " · " + t("fRateHint", d.cur, base),
-          h("input", {
-            type: "text",
-            inputMode: "decimal",
-            maxLength: 12,
-            value: d.fx,
-            oninput: function (e) {
-              d.fx = e.target.value;
-            },
-          }),
-          "span2",
-        )
-      : null,
+    fxField(d),
     fld(
       t("evDate"),
       h("input", {

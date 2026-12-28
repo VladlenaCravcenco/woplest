@@ -464,6 +464,19 @@
 #app .dash .dcell {
   position: relative;
 }
+#app .dash .dgrid {
+  isolation: isolate;
+}
+#app .dash .w-notes {
+  flex-basis: 100%;
+}
+.dnotes {
+  display: flex;
+}
+.dnotes .home-notes {
+  flex: 1;
+  min-width: 0;
+}
 .dcell {
   -webkit-touch-callout: none;
 }
@@ -472,17 +485,14 @@
     -webkit-user-select: none;
     user-select: none;
   }
+  .dcell .sv {
+    -webkit-user-select: text;
+    user-select: text;
+  }
 }
 .dgrid.edit .dcell {
-  --turn: 0.55deg;
   -webkit-user-select: none;
   user-select: none;
-}
-.dgrid.edit .dcell.h {
-  --turn: 0.35deg;
-}
-.dgrid.edit .dcell.f {
-  --turn: 0.25deg;
 }
 #app .dash .dgrip,
 #app .dash .dhide {
@@ -526,7 +536,7 @@
   position: absolute;
   inset: -7px;
 }
-#app .dash .dgrid .lifted {
+#app .dash .dgrid :is(.lifted, .landing) {
   z-index: 5;
 }
 #app .dash .dgrid .lifted > :first-child {
@@ -536,24 +546,36 @@
 .arranging .dgrip {
   cursor: grabbing !important;
 }
+/* место, куда карточка встанет, и форма, которую она примет */
+.arrslot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--slot, var(--ink)) 20%, transparent);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--slot, var(--ink)) 55%, transparent);
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   .dgrid.edit .dcell {
-    animation: jiggle 0.15s ease-in-out infinite alternate;
+    will-change: transform;
   }
-  .dgrid.edit .dcell:nth-child(even) {
-    animation-duration: 0.17s;
-    animation-direction: alternate-reverse;
+  .dgrid.edit .dcell > :first-child {
+    transition: box-shadow 0.4s;
   }
-  .dgrid.edit .lifted {
-    animation: none;
+  .dhide {
+    animation: arr-in 0.4s 0.1s backwards;
+  }
+  .arrbar {
+    animation: arr-in 0.4s backwards;
   }
 }
-@keyframes jiggle {
+@keyframes arr-in {
   from {
-    rotate: calc(var(--turn) * -1);
-  }
-  to {
-    rotate: var(--turn);
+    scale: 0.6;
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -646,14 +668,19 @@
   background: #fff;
 }
 @media (max-width: 767px) {
-  .dgrid.edit .dcell.s {
-    --turn: 0.7deg;
-  }
-  .dgrid.edit .dcell:is(.h, .f) {
-    --turn: 0.45deg;
-  }
   .arrbar {
     bottom: calc(var(--fade-end) + 2px);
     left: 50%;
   }
+}
+/* нижняя плашка правки не закрывает последний блок */
+.dgrid.edit,
+.arradd {
+  scroll-margin-bottom: 90px;
+}
+.dash:has(> .arrbar) > :nth-last-child(2) {
+  margin-bottom: 76px;
+}
+.arradd button {
+  scroll-margin-bottom: 90px;
 }

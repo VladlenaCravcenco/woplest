@@ -42,6 +42,11 @@ const widgets = {
   week: wWeek,
   timeline: wTimeline,
   priority: wPriority,
+  notes: () => (
+    <div className="dnotes">
+      <DomNode node={savedPanel()} />
+    </div>
+  ),
 };
 type Widget = keyof typeof widgets;
 export function Dashboard() {
@@ -136,7 +141,6 @@ export function Dashboard() {
           </div>
         </section>
       )}
-      <DomNode node={savedPanel()} />
       {edit ? (
         <div className="arrbar" role="toolbar" aria-label={dt("arrEdit")}>
           {picked ? (

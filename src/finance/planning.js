@@ -14,6 +14,8 @@ import {
   balanceBefore,
   money,
   curSel,
+  fxField,
+  fxHint,
   ym,
   fInit,
   fTx,
@@ -211,9 +213,16 @@ export function togglePlanUsed(id) {
   render();
 }
 export function mandPaidSoFar(mid, k) {
-  var sum = 0;
+  var sum = 0,
+    bill = fmin().mand.filter(function (m) {
+      return m.id === mid;
+    })[0],
+    cur = (bill && bill.cur) || fmin().cur;
   fmin().tx.forEach(function (x) {
-    if (x.mid === mid + ":" + k) sum += x.amount;
+    if (x.mid !== mid + ":" + k) return;
+    /* платёж записан в другой валюте: приводим к валюте самого счёта */
+    var r = txCur(x) === cur ? 0 : cur === fmin().cur ? 1 : rateOf(cur);
+    sum += r ? conv(x) / r : x.amount;
   });
   return Math.round(sum * 100) / 100;
 }
@@ -484,8 +493,7 @@ export function planBody() {
     );
   }
   if (!d.cur) d.cur = ui.fLast.plan || base;
-  var foreign = d.cur !== base;
-  if (foreign && !d.fx && rateOf(d.cur)) d.fx = String(rateOf(d.cur));
+  if (d.cur !== base && !d.fx && rateOf(d.cur)) d.fx = String(rateOf(d.cur));
   var nameIn = h("input", {
     type: "text",
     fid: "bud-name",
@@ -554,6 +562,7 @@ export function planBody() {
         value: d.amount,
         oninput: function (e) {
           d.amount = e.target.value;
+          fxHint(d, e.target);
         },
       }),
     ),
@@ -565,21 +574,7 @@ export function planBody() {
         render();
       }),
     ),
-    foreign
-      ? fld(
-          t("fRate") + " · " + t("fRateHint", d.cur, base),
-          h("input", {
-            type: "text",
-            inputMode: "decimal",
-            maxLength: 12,
-            value: d.fx,
-            oninput: function (e) {
-              d.fx = e.target.value;
-            },
-          }),
-          "span2",
-        )
-      : null,
+    fxField(d),
     h(
       "div",
       { class: "row span2" },

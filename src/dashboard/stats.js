@@ -1,7 +1,7 @@
 import { lang } from "../i18n/messages.js";
 import { state, save, _dnf, selectWeek, ui } from "../runtime.js";
 import { render } from "../shell/render.js";
-import { fmin, noRate, conv, dueDate } from "../finance/transactions.js";
+import { fmin, limitOf, noRate, conv, dueDate } from "../finance/transactions.js";
 import { znow, today, mondayOf, dow, addDays } from "../shared/dates.js";
 import { addMonths, eventsOn } from "../calendar/events.js";
 import { planOf, fixedLeft } from "../finance/planning.js";
@@ -142,6 +142,7 @@ export var DT = {
       week: "Неделя к неделе",
       timeline: "Хронология",
       priority: "Важные задачи",
+      notes: "Заметки",
     },
     rates: "Курсы валют: ExchangeRate-API",
     noCat: "Выберите категории в настройках",
@@ -264,6 +265,7 @@ export var DT = {
       week: "Week vs week",
       timeline: "Timeline",
       priority: "Priority tasks",
+      notes: "Notes",
     },
     rates: "Exchange rates: ExchangeRate-API",
     noCat: "Pick categories in settings",
@@ -282,6 +284,7 @@ export var DASH_W = [
   "budget",
   "limits",
   "week",
+  "notes",
 ];
 export var DASH_SPAN = {
   tasks: "s",
@@ -292,6 +295,7 @@ export var DASH_SPAN = {
   week: "f",
   timeline: "h",
   priority: "h",
+  notes: "f",
 };
 export function dashCfg() {
   var c = state.dash || {},
@@ -484,8 +488,7 @@ export function dashStats() {
   return S;
 }
 export function dashLimit(S, cat) {
-  var f = fmin(),
-    ov = f.limits && f.limits[cat];
+  var ov = limitOf(cat);
   var lim = ov > 0 ? ov : S.byPlan[cat] || 0,
     sp = S.byM[cat] || 0;
   return { lim: lim, spent: sp, custom: ov > 0, pct: lim > 0 ? sp / lim : 0 };

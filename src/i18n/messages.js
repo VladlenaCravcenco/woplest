@@ -188,6 +188,7 @@ export var D = {
     },
     remindOff: "Напоминание не активно: задача выполнена",
     fRate: "Курс",
+    fRateOn: "курс на",
     fRateHint: function (c, b) {
       return "1 " + c + " = ? " + b;
     },
@@ -195,7 +196,7 @@ export var D = {
     fWarn: function (n) {
       return "Записей без курса: " + n + " — укажите курс в записи (карандаш).";
     },
-    fBaseL: "Валюта счёта",
+    fBaseL: "Валюта приложения",
     fConv: "пересчёт",
     finOps: "Операции",
     finSav: "Сбережения",
@@ -741,6 +742,7 @@ export var D = {
     },
     remindOff: "Reminder inactive: the task is done",
     fRate: "Rate",
+    fRateOn: "rate of",
     fRateHint: function (c, b) {
       return "1 " + c + " = ? " + b;
     },
@@ -748,7 +750,7 @@ export var D = {
     fWarn: function (n) {
       return "Entries without a rate: " + n + " — edit them to set a rate.";
     },
-    fBaseL: "Account currency",
+    fBaseL: "App currency",
     fConv: "converted",
     finOps: "Operations",
     finSav: "Savings",

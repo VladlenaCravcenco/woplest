@@ -701,12 +701,14 @@ else document.addEventListener("DOMContentLoaded", qaFab);
 export var _dnf = {};
 
 /* ----- автокурсы валют (раз в сутки, ручной курс всегда главнее) ----- */
-export var AUTOFX = { used: false, r: null, t: 0 };
+export var AUTOFX = { used: false, r: null, t: 0, day: 0, next: 0 };
 try {
   var _fx = JSON.parse(localStorage.getItem("woplest.fx") || "null");
   if (_fx && _fx.r && _fx.r.USD) {
     AUTOFX.r = _fx.r;
     AUTOFX.t = _fx.t || 0;
+    AUTOFX.day = _fx.day || 0;
+    AUTOFX.next = _fx.next || 0;
   }
 } catch (e) {}
 /* ---------- boards + personal board ---------- */

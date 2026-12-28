@@ -64,6 +64,14 @@ const run = (name) =>
       files.find((f) => f.startsWith(name + "-") && f.endsWith(".js"))
   );
 const wait = () => new Promise((resolve) => setTimeout(resolve, 80));
+localStorage.setItem(
+  "woplest.fx",
+  JSON.stringify({
+    t: Date.now(),
+    next: Date.now() + 864e5,
+    r: { USD: 1, EUR: 0.8, MDL: 16 },
+  }),
+);
 await run("index");
 await wait();
 assert(document.querySelector("#g-email"));
@@ -72,7 +80,10 @@ await wait();
 assert.equal(document.querySelector("#g-pass").autocomplete, "new-password");
 localStorage.setItem(
   "weekplanner.v1.test",
-  JSON.stringify({ weeks: [], finance: { cur: "EUR" } }),
+  JSON.stringify({
+    weeks: [],
+    finance: { cur: "EUR", limits: { food: 100 } },
+  }),
 );
 // Friday: tasks explicitly entered under Monday must stay there.
 let clock = new Date(2026, 11, 25, 12);
@@ -96,7 +107,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
   assert(document.querySelector('[data-b="' + k + '"][aria-current]'));
   if (k === "today") {
     const tabs = document.querySelector("nav.btabs");
-    assert.equal(document.querySelectorAll(".dgrid .dcell").length, 8);
+    assert.equal(document.querySelectorAll(".dgrid .dcell").length, 9);
     assert(!document.querySelector(".custb"));
     // Cards are arranged on Home itself, settings only link there.
     const openEditor = () => {
@@ -107,10 +118,10 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
       assert(document.querySelector(".dgrid.edit"));
     };
     openEditor();
-    assert.equal(document.querySelectorAll(".dhide").length, 8);
+    assert.equal(document.querySelectorAll(".dhide").length, 9);
     document.querySelector(".w-tasks .dhide").click();
     assert(!document.querySelector(".c-tasks"));
-    assert.equal(document.querySelectorAll(".dcell").length, 7);
+    assert.equal(document.querySelectorAll(".dcell").length, 8);
     document.querySelector(".arrbar .ok").click();
     assert(!document.querySelector(".dgrid.edit"));
     assert(!document.querySelector(".c-tasks"));
@@ -123,7 +134,7 @@ for (let k of ["today", "work", "personal", "finance", "settings", "account"]) {
     document.querySelector(".w-tasks .dgrip").click();
     assert(document.querySelector('[data-b="today"][aria-current]'));
     assert(document.querySelector(".w-tasks.picked"));
-    for (let i = 0; i < 6; i++)
+    for (let i = 0; i < 7; i++)
       document.querySelector(".arrbar button:first-child").click();
     assert(document.querySelector(".dcell:nth-child(2) .c-tasks"));
     document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
@@ -516,6 +527,24 @@ assert.deepEqual(
 );
 document.querySelector(".weeknav .btn").click();
 assert(document.querySelector(".grid.cols.cur .day.today.wide"));
+// Changing the app currency converts at the current rate, never just the sign.
+document.querySelector('[data-b="settings"]').click();
+const pickCurrency = (value) => {
+  const select = document.querySelector(".moneyset select");
+  select.value = value;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+};
+pickCurrency("USD");
+assert.equal(stored().finance.cur, "USD");
+assert.equal(stored().finance.limits.food, 100);
+assert.equal(stored().finance.limCur.food, "EUR");
+assert(
+  /1 EUR\s*1[.,]25 USD/.test(document.querySelector(".ratelist").textContent),
+);
+// Without a rate the currency stays as it was.
+pickCurrency("GBP");
+assert.equal(stored().finance.cur, "USD");
+assert(document.querySelector(".moneyset [role=alert]"));
 console.log(
   "Login, dashboard, navigation, tasks, subtasks, reminders, calendar and responsive layouts OK",
 );

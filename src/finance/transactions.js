@@ -13,7 +13,8 @@ import {
 import { save, state, ui, _nf, AUTOFX, beep } from "../runtime.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
-import { autoRate } from "./rates.js";
+import { openMoney } from "../settings/money.js";
+import { autoRate, fxRefresh, rateDay, rateNum } from "./rates.js";
 import { addMonths, monthLabel } from "../calendar/events.js";
 import { formDone, sheetEdit, hostForm, addBtn } from "../shell/sheets.js";
 import {
@@ -274,37 +275,103 @@ export function money(n, cur) {
 export function txCur(x) {
   return x.cur || fmin().cur;
 }
+/** Запись навсегда хранит сумму в своей валюте, а в итоги входит по сегодняшнему курсу. */
 export function conv(x) {
   var b = fmin().cur,
     c = txCur(x);
   return (
     Math.round(
-      (c === b ? x.amount : x.amount * (x.fx > 0 ? x.fx : rateOf(c))) * 100,
+      (c === b ? x.amount : x.amount * (rateOf(c) || x.fx || 0)) * 100,
     ) / 100
   );
 }
 export function noRate(x) {
   return txCur(x) !== fmin().cur && !(x.fx > 0) && !rateOf(txCur(x));
 }
-export function isAutoFx(c, fx) {
-  var a = autoRate(c);
-  return a > 0 && Math.abs(fx - a) < 1e-9;
-}
 export function keepRate(f, cur, fx) {
   var base = f.cur;
   if (cur === base || !(fx > 0)) return;
-  if (isAutoFx(cur, fx)) return;
+  if (autoRate(cur) > 0) return;
   f.rates[cur] = fx;
 }
 export function rateOf(c) {
-  var r = fmin().rates[c];
-  if (r > 0) return r;
   var a = autoRate(c);
   if (a > 0) {
     AUTOFX.used = true;
     return a;
   }
-  return 0;
+  /* введённый вручную курс нужен, только пока свежего нет */
+  var r = fmin().rates[c];
+  return r > 0 ? r : 0;
+}
+/** Лимит категории в валюте приложения; сам он хранится в той, в которой задан. */
+export function limitOf(cat) {
+  var f = fmin(),
+    v = (f.limits && f.limits[cat]) || 0,
+    c = (f.limCur && f.limCur[cat]) || f.cur;
+  return v > 0 ? conv({ amount: v, cur: c }) : 0;
+}
+export function setLimit(cat, v) {
+  var f = fmin(),
+    all = Object.assign({}, f.limits),
+    cur = Object.assign({}, f.limCur);
+  delete all[cat];
+  delete cur[cat];
+  if (v > 0) {
+    all[cat] = v;
+    cur[cat] = f.cur;
+  }
+  f.limits = all;
+  f.limCur = cur;
+  save();
+  render();
+}
+/** Строка под суммой в чужой валюте: сколько это в валюте приложения. */
+function fxText(d) {
+  var base = fmin().cur,
+    r = rateOf(d.cur),
+    amt = parseAmt(d.amount);
+  return (
+    (amt ? "≈ " + money(conv({ amount: amt, cur: d.cur })) + " · " : "") +
+    "1 " +
+    d.cur +
+    " = " +
+    rateNum(r) +
+    " " +
+    base +
+    (rateDay() ? " · " + t("fRateOn") + " " + rateDay() : "")
+  );
+}
+export function fxHint(d, input) {
+  var e = input.form && input.form.querySelector(".fxhint");
+  if (e) e.textContent = fxText(d);
+}
+export function fxField(d) {
+  if (d.cur === fmin().cur) return null;
+  if (rateOf(d.cur))
+    return h(
+      "p",
+      { class: "small span2 fxhint", "aria-live": "polite" },
+      fxText(d),
+    );
+  return h(
+    "label",
+    { class: "fld span2" },
+    h(
+      "span",
+      { class: "small" },
+      t("fRate") + " · " + t("fRateHint", d.cur, fmin().cur),
+    ),
+    h("input", {
+      type: "text",
+      inputMode: "decimal",
+      maxLength: 12,
+      value: d.fx,
+      oninput: function (e) {
+        d.fx = e.target.value;
+      },
+    }),
+  );
 }
 export function parseRate(v) {
   var n = parseFloat(String(v).replace(/\s/g, "").replace(",", "."));
@@ -446,6 +513,25 @@ export function setCur(c) {
     old = f.cur;
   if (c === old) return;
   var k = rateOf(c); // old-base units per 1 new-base unit
+  var limits = f.limits || {},
+    any =
+      f.tx.length ||
+      f.sav.length ||
+      f.mand.length ||
+      Object.keys(f.plan).length ||
+      Object.keys(limits).length ||
+      (f.goals || []).length ||
+      state.personal.events.some(function (e) {
+        return (e.costs || []).length;
+      });
+  ui.curErr = "";
+  if (!(k > 0) && any) {
+    /* без курса сменился бы только значок, а суммы стали бы неверными */
+    ui.curErr = c;
+    fxRefresh(true);
+    render();
+    return;
+  }
   var nr = {};
   if (k > 0) {
     Object.keys(f.rates).forEach(function (x) {
@@ -474,11 +560,24 @@ export function setCur(c) {
       x.fx = k > 0 && x.fx > 0 ? x.fx / k : 0;
     }
   });
+  f.mand.forEach(function (m) {
+    if (!m.cur) m.cur = old;
+  });
+  (f.goals || []).forEach(function (g) {
+    if (!g.cur) g.cur = old;
+  });
+  f.limCur = Object.assign({}, f.limCur);
+  Object.keys(limits).forEach(function (x) {
+    if (!f.limCur[x]) f.limCur[x] = old;
+  });
   f.cur = c;
   ui.fLast = {};
   ui.fDraft.cur = "";
   ui.fDraft.fx = "";
   ui.mDraft.cur = "";
+  ["bDraft", "sDraft", "cDraft"].forEach(function (k) {
+    if (ui[k]) ui[k].cur = ui[k].fx = "";
+  });
   save();
   render();
 }
@@ -746,17 +845,16 @@ export function financeHeader() {
       "div",
       { class: "actions awrap" },
       h(
-        "select",
+        "button",
         {
-          "aria-label": t("fBaseL"),
+          type: "button",
+          class: "btn curbtn",
+          fid: "to-money",
+          "aria-label": t("fBaseL") + ": " + fmin().cur,
           title: t("fBaseL"),
-          onchange: function (e) {
-            setCur(e.target.value);
-          },
+          onclick: openMoney,
         },
-        CURS.map(function (c) {
-          return h("option", { value: c, selected: fmin().cur === c }, c);
-        }),
+        fmin().cur,
       ),
       ui.fTab === "sav" || ui.fTab === "plan"
         ? null
@@ -1112,8 +1210,7 @@ export function txForm() {
   }
   if (cats.indexOf(d.cat) < 0) d.cat = cats[0];
   if (!d.cur) d.cur = ui.fLast[d.type] || base;
-  var foreign = d.cur !== base;
-  if (foreign && !d.fx && rateOf(d.cur)) d.fx = String(rateOf(d.cur));
+  if (d.cur !== base && !d.fx && rateOf(d.cur)) d.fx = String(rateOf(d.cur));
   function pickType(tp) {
     d.type = tp;
     d.cat = tp === "in" ? "salary" : "food";
@@ -1168,6 +1265,7 @@ export function txForm() {
         value: d.amount,
         oninput: function (e) {
           d.amount = e.target.value;
+          fxHint(d, e.target);
         },
       }),
     ),
@@ -1179,21 +1277,7 @@ export function txForm() {
         render();
       }),
     ),
-    foreign
-      ? fld(
-          t("fRate") + " · " + t("fRateHint", d.cur, base),
-          h("input", {
-            type: "text",
-            inputMode: "decimal",
-            maxLength: 12,
-            value: d.fx,
-            oninput: function (e) {
-              d.fx = e.target.value;
-            },
-          }),
-          "span2",
-        )
-      : null,
+    fxField(d),
     fld(
       t("evCat"),
       h(
@@ -1328,6 +1412,7 @@ export function mandPanel() {
         value: d.amount,
         oninput: function (e) {
           d.amount = e.target.value;
+          fxHint(d, e.target);
         },
       }),
     ),

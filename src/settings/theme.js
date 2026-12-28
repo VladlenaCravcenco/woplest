@@ -26,6 +26,7 @@ import {
 } from "../services/sync.js";
 import { settingsHead } from "./tabs.js";
 import { homeBody } from "./home.js";
+import { moneyBody } from "./money.js";
 import { dt } from "../dashboard/stats.js";
 import { setLang } from "../tasks/actions.js";
 import { soundBody } from "../tasks/saved.js";
@@ -606,6 +607,7 @@ export function settingsPanel() {
       "div",
       { class: "setgrid" },
       grp(t("setLook"), themeBody()),
+      grp(en ? "Currency" : "Валюта", moneyBody()),
       grp(dt("custT"), homeBody()),
       grp(
         en ? "Language and time" : "Язык и время",
