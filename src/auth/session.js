@@ -15,7 +15,14 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
   var T = {
     ru: {
       title: "Woplest",
-      sub: "Work. Plan. Rest.",
+      lead: "Задачи, календарь и финансы в одном месте.",
+      hIn: "С возвращением",
+      hUp: "Создайте аккаунт",
+      show: "Показать",
+      hide: "Скрыть",
+      passHint: "Не меньше 8 символов",
+      ePassIn: "Введите пароль.",
+      langL: "Язык",
       tIn: "Вход",
       tUp: "Регистрация",
       email: "Почта",
@@ -80,7 +87,14 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
     },
     en: {
       title: "Woplest",
-      sub: "Work. Plan. Rest.",
+      lead: "Tasks, calendar and money in one place.",
+      hIn: "Welcome back",
+      hUp: "Create your account",
+      show: "Show",
+      hide: "Hide",
+      passHint: "At least 8 characters",
+      ePassIn: "Enter your password.",
+      langL: "Language",
       tIn: "Sign in",
       tUp: "Sign up",
       email: "Email",
@@ -160,6 +174,14 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
     sb = null;
   }
 
+  /* тема как в приложении: своя, если выбрана, иначе системная */
+  try {
+    var th = JSON.parse(localStorage.getItem("weekplanner.theme") || "null"),
+      tm = th && (th.mode === "custom" ? th.base : th.mode);
+    if (tm === "light" || tm === "dark")
+      document.documentElement.setAttribute("data-theme", tm);
+  } catch (e) {}
+
   var root = document.createElement("div");
   root.id = "gate";
   root.setAttribute("role", "dialog");
@@ -203,22 +225,46 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
     return t("eOther") + m;
   }
 
-  function card() {
-    clear();
-    mount();
-    var c = el("div", "gcard");
-    var head = el("div", "ghead");
+  function logo(size) {
     var img = el("img");
     img.src = "/icons/icon-192.png";
     img.alt = "";
-    img.width = 44;
-    img.height = 44;
-    head.appendChild(img);
-    head.appendChild(el("div", "gname", t("title")));
-    head.appendChild(el("div", "gsub", t("sub")));
-    c.appendChild(head);
+    img.width = size;
+    img.height = size;
+    return img;
+  }
+  /* пока проверяем сессию, показываем только логотип: у вошедших форма не мелькает */
+  function splash() {
+    clear();
+    mount();
+    root.lang = LANG;
+    var c = el("div", "gload");
+    c.appendChild(logo(64));
+    c.appendChild(el("p", null, t("loading")));
     root.appendChild(c);
+  }
+  function card() {
+    clear();
+    mount();
+    root.lang = LANG;
+    var box = el("div", "gbox");
+    var side = el("div", "gside");
+    var head = el("div", "ghead");
+    head.appendChild(logo(44));
+    head.appendChild(el("span", null, t("title")));
+    side.appendChild(head);
+    var words = el("p", "gwords");
+    ["Work.", "Plan.", "Rest."].forEach(function (w) {
+      words.appendChild(el("span", null, w));
+      words.appendChild(document.createTextNode(" "));
+    });
+    side.appendChild(words);
+    side.appendChild(el("p", "glead", t("lead")));
+    box.appendChild(side);
+    var c = el("div", "gpanel");
     var lang = el("div", "glang");
+    lang.setAttribute("role", "group");
+    lang.setAttribute("aria-label", t("langL"));
     ["ru", "en"].forEach(function (l) {
       var b = el("button", null, l.toUpperCase());
       b.type = "button";
@@ -228,17 +274,21 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
         try {
           localStorage.setItem("woplest.lang", l);
         } catch (e) {}
-        render();
+        redraw();
       };
       lang.appendChild(b);
     });
-    root.appendChild(lang);
+    head.appendChild(lang);
+    box.appendChild(c);
+    root.appendChild(box);
     return c;
   }
 
   function field(label, type, id, auto) {
-    var w = el("label", "gfield");
-    w.appendChild(el("span", null, label));
+    var w = el("div", "gfield");
+    var l = el("label", null, label);
+    l.htmlFor = id;
+    w.appendChild(l);
     var i = el("input");
     i.type = type;
     i.id = id;
@@ -250,11 +300,23 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
       i.spellcheck = false;
     }
     w.appendChild(i);
+    if (type === "password") {
+      var b = el("button", "gshow", t("show"));
+      b.type = "button";
+      b.onclick = function () {
+        var open = i.type === "password";
+        i.type = open ? "text" : "password";
+        b.textContent = t(open ? "hide" : "show");
+      };
+      w.appendChild(b);
+    }
     return w;
   }
 
+  var redraw = render;
   function render() {
     if (recovering) return showNewPassword();
+    redraw = render;
     var c = card();
     mountLogin(c, {
       t,
@@ -263,11 +325,11 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
       oauth,
       showReset,
     });
-    setTimeout(() => document.getElementById("g-email")?.focus(), 30);
   }
   function showReset() {
+    redraw = showReset;
     var c = card();
-    c.appendChild(el("h2", "gh2", t("resetT")));
+    c.appendChild(el("h1", "gh1", t("resetT")));
     c.appendChild(el("p", "ghint", t("resetHint")));
     var f = el("form", "gform");
     f.noValidate = true;
@@ -319,8 +381,9 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
   }
 
   function showNewPassword() {
+    redraw = showNewPassword;
     var c = card();
-    c.appendChild(el("h2", "gh2", t("newT")));
+    c.appendChild(el("h1", "gh1", t("newT")));
     var f = el("form", "gform");
     f.noValidate = true;
     f.appendChild(field(t("pass2"), "password", "g-pass", "new-password"));
@@ -412,7 +475,7 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
     }
     if ((mode === "up" && pw.length < 8) || !pw) {
       msg.className = "gmsg err";
-      msg.textContent = t("ePass");
+      msg.textContent = t(mode === "up" ? "ePass" : "ePassIn");
       return;
     }
     var label = btn.textContent;
@@ -499,8 +562,11 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
     }
   }
   function askImport(uid, done) {
+    redraw = function () {
+      askImport(uid, done);
+    };
     var c = card();
-    c.appendChild(el("h2", "gh2", t("importT")));
+    c.appendChild(el("h1", "gh1", t("importT")));
     c.appendChild(el("p", "ghint", t("importD")));
     var row = el("div", "grow");
     var yes = el("button", "gbtn", t("importYes"));
@@ -589,7 +655,10 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
   }
 
   function boot() {
-    if (import.meta.env.DEV && new URLSearchParams(location.search).has("demo")) {
+    if (
+      import.meta.env.DEV &&
+      new URLSearchParams(location.search).has("demo")
+    ) {
       window.WOPLEST_KEY = "woplest.preview.v1";
       window.WOPLEST_ACCOUNT = {
         demo: true,
@@ -603,13 +672,13 @@ import { mountLogin, unmountLogin, useAuthMode } from "./Login";
       return;
     }
     if (!sb) {
-      card();
-      var p = el("p", "gmsg err", t("eNet"));
-      root.firstChild.appendChild(p);
+      redraw = function () {
+        card().appendChild(el("p", "gmsg err", t("eNet")));
+      };
+      redraw();
       return;
     }
-    var c = card();
-    c.appendChild(el("p", "ghint", t("loading")));
+    splash();
     sb.auth.onAuthStateChange(function (ev, session) {
       if (ev === "PASSWORD_RECOVERY") {
         recovering = true;
