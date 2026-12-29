@@ -569,6 +569,9 @@ body::after {
   html:has(> body.qa-lock) {
     background: color-mix(in srgb, var(--bg) 20%, #0d1016);
   }
+  html[data-theme="light"]:has(> body.qa-lock) {
+    background: color-mix(in srgb, var(--bg) 14%, #e7e9ec);
+  }
 }
 /* пока пишут, меню и напоминания не закрывают поле; потом вернутся */
 @media (max-width: 767px) {

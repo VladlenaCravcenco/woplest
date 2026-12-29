@@ -649,7 +649,7 @@ function start() {
     el.value = text;
     grow(el);
     qaOnText(text);
-    el.focus();
+    if (!touch()) el.focus();
   };
   return [
     h("p", { class: "qa-ex" }, qt("tries")),
@@ -776,16 +776,17 @@ function micLook(why) {
       note.textContent = why ? qt(why) : "";
     });
 }
+/* на телефоне курсор в поле открывает клавиатуру: ждём, пока в поле нажмут сами */
+const touch = () => matchMedia("(pointer: coarse)").matches;
 let stopped = 0;
 function listen() {
   /* это же нажатие только что остановило */
   if (performance.now() - stopped < 700) return;
   if (hearing()) return heardAll();
   const inp = document.getElementById("qa-in"),
-    touch = matchMedia("(pointer: coarse)").matches,
     before = inp.value.trim();
   /* на телефоне клавиатура только мешает; на компьютере Enter сразу добавит */
-  if (touch) inp.blur();
+  if (touch()) inp.blur();
   else inp.focus();
   hear(
     (text) => {
@@ -854,6 +855,7 @@ export function qaOpen(prefill) {
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "qa-t",
+        tabindex: "-1",
         onpointerdown: (e) => {
           /* слушает до слова «добавь»: нажатие мимо не мешает, правка руками останавливает */
           if (hearing()) {
@@ -984,8 +986,8 @@ export function qaOpen(prefill) {
   else qaBody();
   mood();
   grow(inp);
-  /* сразу, пока длится нажатие: иначе айфон не покажет клавиатуру */
-  inp.focus({ preventScroll: true });
+  /* с телефона сначала видно орб, поле и микрофон, без клавиатуры */
+  (touch() ? ov : inp).focus({ preventScroll: true });
   orbEnter();
 }
 /** Возвращает фокус без рамки: она появится, когда начнут ходить клавишами. */

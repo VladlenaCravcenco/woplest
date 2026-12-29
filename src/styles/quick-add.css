@@ -167,13 +167,32 @@ body:has(#qa-snack) .orb-ask {
   --ink-3: rgb(255 255 255 / 0.7);
   --surface: #14171d;
   --surface-2: rgb(255 255 255 / 0.13);
+  --veil: rgb(13 16 22 / 0.8);
+  --solid: #2b2f37;
+  --soft: rgb(255 255 255 / 0.13);
+  --soft-2: rgb(255 255 255 / 0.22);
+  --ring: rgb(255 255 255 / 0.55);
   color-scheme: dark;
   position: fixed;
   inset: 0;
   z-index: 300;
   color: var(--ink);
-  background: rgb(13 16 22 / 0.8);
+  background: var(--veil);
   backdrop-filter: blur(18px);
+  outline: none;
+}
+:root[data-theme="light"] .qa-ov {
+  --ink: #14171d;
+  --ink-2: rgb(20 23 29 / 0.84);
+  --ink-3: rgb(20 23 29 / 0.72);
+  --surface: #fff;
+  --surface-2: rgb(255 255 255 / 0.85);
+  --veil: rgb(231 233 236 / 0.86);
+  --solid: #fff;
+  --soft: rgb(20 23 29 / 0.07);
+  --soft-2: rgb(20 23 29 / 0.13);
+  --ring: rgb(20 23 29 / 0.45);
+  color-scheme: light;
 }
 /* позади размытого фона ничего не движется: иначе он размывается заново каждый кадр */
 body.qa-lock #app *::before,
@@ -224,7 +243,7 @@ body.qa-lock #app *::after {
   content: "";
   position: absolute;
   inset: 0;
-  border: 2px solid rgb(255 255 255 / 0.6);
+  border: 2px solid var(--ring);
   border-radius: 50%;
   opacity: 0;
   animation: qa-hear 2.4s ease-out infinite;
@@ -263,7 +282,7 @@ body .qa-ov > button.ib {
   border: 0;
   border-radius: 50%;
   color: var(--ink);
-  background: #2b2f37;
+  background: var(--solid);
 }
 .qa-ov > .ib svg {
   width: 16px;
@@ -286,12 +305,28 @@ body .qa-ov > button.ib {
   --o3: #7c5ac9;
   --d: 64px;
   --lvl: 0;
+  /* прозрачное стекло подхватывает то, на чём лежит шар */
+  --glass: rgb(16 21 49 / 0.72);
+  --glass-2: rgb(16 21 49 / 0.34);
+  --shine: rgb(255 255 255 / 0.5);
+  --shade: rgb(8 11 32 / 0.55);
+  --eye: #fff;
+  --eye-2: rgb(10 14 40 / 0.45);
   position: relative;
   display: block;
   flex: none;
   width: var(--d);
   height: var(--d);
   border-radius: 50%;
+}
+/* светлая тема: светлое стекло и тёмные глаза; в меню фон тёмный всегда */
+:root[data-theme="light"] .orb:not(.nav-add .orb, .night) {
+  --glass: rgb(240 243 252 / 0.6);
+  --glass-2: rgb(240 243 252 / 0.2);
+  --shine: rgb(255 255 255 / 0.9);
+  --shade: rgb(62 78 160 / 0.3);
+  --eye: #171b33;
+  --eye-2: rgb(255 255 255 / 0.4);
 }
 .orb[data-tone="work"] {
   --o1: #4573d2;
@@ -324,11 +359,7 @@ body .qa-ov > button.ib {
   overflow: hidden;
   border-radius: 50%;
   /* полупрозрачный: плотнее в середине, под глазами */
-  background: radial-gradient(
-    circle,
-    rgb(16 21 49 / 0.72) 30%,
-    rgb(16 21 49 / 0.34)
-  );
+  background: radial-gradient(circle, var(--glass) 30%, var(--glass-2));
   backdrop-filter: blur(5px);
 }
 /* мягкий свет вокруг, того же цвета */
@@ -399,12 +430,8 @@ body .qa-ov > button.ib {
   filter: none;
   opacity: 1;
   background:
-    radial-gradient(
-      ellipse 42% 26% at 36% 20%,
-      rgb(255 255 255 / 0.5),
-      transparent
-    ),
-    radial-gradient(circle at 42% 34%, transparent 52%, rgb(8 11 32 / 0.55));
+    radial-gradient(ellipse 42% 26% at 36% 20%, var(--shine), transparent),
+    radial-gradient(circle at 42% 34%, transparent 52%, var(--shade));
 }
 @media (prefers-reduced-motion: no-preference) {
   .orb-in {
@@ -471,8 +498,8 @@ body .qa-ov > button.ib {
   height: calc(var(--d) * 0.26);
   margin: calc(var(--d) * -0.13) 0 0 calc(var(--d) * -0.06);
   border-radius: calc(var(--d) * 0.07);
-  background: #fff;
-  box-shadow: 0 0 calc(var(--d) * 0.1) rgb(10 14 40 / 0.45);
+  background: var(--eye);
+  box-shadow: 0 0 calc(var(--d) * 0.1) var(--eye-2);
   transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg))
     scale(var(--w, 1), var(--h, 1));
   transition:
@@ -742,18 +769,18 @@ body .qa-ov > button.ib {
   border: 0;
   border-radius: 50%;
   color: var(--ink);
-  background: var(--surface-2);
+  background: var(--soft);
   cursor: pointer;
   transition:
     color 0.3s,
     background-color 0.3s;
 }
 .qa .qa-mic:hover {
-  background: rgb(255 255 255 / 0.22);
+  background: var(--soft-2);
 }
 .qa .qa-mic[aria-pressed="true"] {
-  color: #14171d;
-  background: #fff;
+  color: var(--surface);
+  background: var(--ink);
 }
 .qa-mic svg {
   width: 20px;
@@ -776,10 +803,10 @@ body .qa-ov > button.ib {
   text-align: left;
 }
 .qa select option {
-  background: #22262e;
+  background: var(--solid);
 }
 .qa :is(.qa-in, .qa-f input, .qa-f select):focus {
-  outline: 2px solid rgb(255 255 255 / 0.55);
+  outline: 2px solid var(--ring);
   outline-offset: 0;
 }
 .qa-bodyw {
@@ -929,7 +956,7 @@ body .qa-ov > button.ib {
     --d: clamp(60px, calc(var(--vh, 100dvh) * 0.115), 96px);
   }
   .qa .qa-foot .btn:not(.primary) {
-    background: #2b2f37;
+    background: var(--solid);
   }
   .orb-say {
     font-size: 19px;

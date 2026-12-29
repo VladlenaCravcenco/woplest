@@ -280,6 +280,7 @@ function swirl(from, spot) {
     W = innerWidth,
     H = innerHeight,
     dpr = Math.min(2, devicePixelRatio || 1),
+    light = document.documentElement.dataset.theme === "light",
     can = document.createElement("canvas"),
     ctx = can.getContext("2d");
   if (!ctx) return;
@@ -320,7 +321,8 @@ function swirl(from, spot) {
       [cx, cy] = middle(at);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
+    /* на светлом сложение света выбелило бы частицы */
+    ctx.globalCompositeOperation = light ? "source-over" : "lighter";
     for (const b of bits) {
       const dx = b.x - cx,
         dy = b.y - cy,
@@ -391,7 +393,7 @@ export function orbEnter() {
   if (!from || !moving() || !el.animate) return;
   inStep(el);
   /* в меню: крутанулся и исчез */
-  const ghost = make("orb-fly");
+  const ghost = make(old.closest(".nav-add") ? "orb-fly night" : "orb-fly");
   ghost.style.cssText = `--d:${from.width}px;left:${from.x}px;top:${from.y}px`;
   document.body.append(ghost);
   ghost.animate(
