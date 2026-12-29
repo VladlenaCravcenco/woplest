@@ -49,16 +49,14 @@ export var DT = {
     allPast: "Все события прошли",
     budget: "Бюджет месяца",
     left: "Осталось на расходы",
-    nextM: function (m, s) {
-      return "Уже записано на " + m + ": " + s;
-    },
+    planW: "План на месяц",
+    spentW: "Потрачено без платежей и накоплений",
+    mandW: "Обязательные платежи, ещё не оплачены",
+    nextW: (m) => "Уже записано на " + m,
     leftP: function (p) {
       return "Осталось " + p + "%";
     },
     over: "Превышение",
-    planOf: function (s) {
-      return "План " + s;
-    },
     spentOf: function (s) {
       return "Потрачено " + s;
     },
@@ -69,9 +67,6 @@ export var DT = {
       return "Открыть раздел «" + s + "»";
     },
     toCal: "Открыть календарь",
-    mand: function (s) {
-      return "Обязательные платежи: ещё " + s;
-    },
     missRate: function (n) {
       return "Нет курса для " + n + " оп.";
     },
@@ -79,8 +74,8 @@ export var DT = {
     limLeft: function (s) {
       return "Осталось " + s;
     },
-    limOf: function (a, b) {
-      return "Из " + a + " · потрачено " + b;
+    limOf: function (a) {
+      return "Из " + a;
     },
     limNone: "Лимит не задан",
     limSpent: function (s) {
@@ -181,16 +176,14 @@ export var DT = {
     allPast: "All events are over",
     budget: "Monthly budget",
     left: "Left to spend",
-    nextM: function (m, s) {
-      return "Already set for " + m + ": " + s;
-    },
+    planW: "Plan for the month",
+    spentW: "Spent, without bills and savings",
+    mandW: "Bills still to pay",
+    nextW: (m) => "Already set for " + m,
     leftP: function (p) {
       return p + "% left";
     },
     over: "Over budget",
-    planOf: function (s) {
-      return "Plan " + s;
-    },
     spentOf: function (s) {
       return "Spent " + s;
     },
@@ -201,9 +194,6 @@ export var DT = {
       return "Open " + s;
     },
     toCal: "Open calendar",
-    mand: function (s) {
-      return "Mandatory payments: " + s + " to go";
-    },
     missRate: function (n) {
       return "No rate for " + n + " items";
     },
@@ -211,8 +201,8 @@ export var DT = {
     limLeft: function (s) {
       return s + " left";
     },
-    limOf: function (a, b) {
-      return "Of " + a + " · spent " + b;
+    limOf: function (a) {
+      return "Of " + a;
     },
     limNone: "No limit set",
     limSpent: function (s) {

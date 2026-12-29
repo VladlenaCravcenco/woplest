@@ -70,6 +70,13 @@ const phone = () =>
   /android|iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let now = null;
+/* айфон держит микрофон включённым, пока страница числится записывающей: говорим, что запись кончилась */
+function capture(on) {
+  try {
+    if (navigator.audioSession)
+      navigator.audioSession.type = on ? "auto" : "ambient";
+  } catch (e) {}
+}
 export const hearing = () => !!now;
 /* отпускаем микрофон после того, как экран уже обновился: на айфоне это может занять время */
 function free(ear) {
@@ -98,7 +105,9 @@ export function hear(onText, onEnd) {
   hush();
   /* на телефонах непрерывный режим повторяет слова и зависает: слушаем по фразе */
   const byPhrase = phone(),
-    me = { ear: null };
+    me = { ear: null },
+    /* каждую открытую за это время запись потом закрываем, даже если она сказала, что кончилась */
+    ears = [];
   let said = "",
     part = "",
     word = "",
@@ -120,7 +129,7 @@ export function hear(onText, onEnd) {
       if (now !== me) return;
       now = null;
       me.quiet();
-      free(me.ear);
+      me.free();
       onEnd(why || (all() ? "" : "silence"), word);
     },
     /* фраза кончилась: сама или мы перестали ждать */
@@ -147,6 +156,7 @@ export function hear(onText, onEnd) {
         return setTimeout(() => finish("off"));
       }
       me.ear = ear;
+      ears.push(ear);
       began = Date.now();
       ear.lang = lang() === "ru" ? "ru-RU" : "en-US";
       ear.interimResults = true;
@@ -211,7 +221,12 @@ export function hear(onText, onEnd) {
     for (const t of [again, sure, idle, watch]) clearTimeout(t);
   };
   me.stop = () => finish("");
+  me.free = () => {
+    ears.forEach(free);
+    setTimeout(() => now || capture(false), 1500);
+  };
   now = me;
+  capture(true);
   waiting();
   open();
 }
@@ -224,7 +239,7 @@ export function hush() {
   const me = now;
   now = null;
   me?.quiet();
-  free(me?.ear);
+  me?.free();
 }
 /* приложение свернули: микрофон не держим */
 document.addEventListener("visibilitychange", () => {

@@ -116,7 +116,11 @@ function enter(main) {
     timeline.from(
       bars,
       {
-        scaleX: 0,
+        /* полоса остатка убывает от полной, остальные растут от нуля */
+        scaleX: (i, el) =>
+          el.parentElement.matches(".left") && el.offsetWidth
+            ? el.parentElement.offsetWidth / el.offsetWidth
+            : 0,
         transformOrigin: "left center",
         duration: 1.4,
         ease: "power2.inOut",

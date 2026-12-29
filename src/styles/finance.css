@@ -438,3 +438,52 @@
   outline: 2px solid var(--accent);
   outline-offset: 0;
 }
+
+/* бюджет месяца: слева главное, справа из чего оно сложилось */
+.budget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px 40px;
+  align-items: center;
+}
+.budget-n {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.budget-n b {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.budget :is(p, dl, dd) {
+  margin: 0;
+}
+.budget dl {
+  display: grid;
+  gap: 12px;
+}
+.budget dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.budget dt {
+  color: var(--ink-2);
+}
+.budget dd {
+  white-space: nowrap;
+  font-weight: 500;
+}
+.budget > .dwarn {
+  grid-column: 1 / -1;
+}
+@media (max-width: 767px) {
+  .budget {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -35,6 +35,7 @@ import { addMonths, monthLabel } from "../calendar/events.js";
 import { line } from "../reports/summary.js";
 import { h, icon } from "../shared/ui.js";
 import { savBody } from "./goals.js";
+import { budgetPanel } from "./budget.js";
 import { aiBar, aiPanel } from "./analysis.js";
 
 export function bInit() {
@@ -804,6 +805,7 @@ export function planBody() {
       planOf(addMonths(ui.bMonth, -1).slice(0, 7)).inc.length +
         planOf(addMonths(ui.bMonth, -1).slice(0, 7)).exp.length >
       0;
+  const budget = budgetPanel();
   form.append(h("p", { class: "small span2" }, t("plHint")));
   hostForm("bud", t("plT") + " · " + monthLabel(ui.bMonth, L), form);
   return h(
@@ -820,6 +822,7 @@ export function planBody() {
         k("in", t("plInc"), inc),
         k(carry < 0 ? "out" : "", t("plCarry"), carry),
       ),
+      budget,
       miss
         ? h(
             "p",
@@ -831,10 +834,8 @@ export function planBody() {
         ? h(
             "div",
             { class: "small" },
-            t("plFixed") +
-              ": " +
-              money(fx0.sum) +
-              " · " +
+            /* в сводке бюджета эта сумма уже есть */
+            (budget ? "" : t("plFixed") + ": " + money(fx0.sum) + " · ") +
               t("plFree") +
               ": " +
               money(Math.max(0, free)),
@@ -1186,6 +1187,7 @@ export function financeBody() {
       "div",
       { class: "fmain" },
       fSummary(list),
+      budgetPanel(),
       aiBar(),
       aiPanel(),
       ops,

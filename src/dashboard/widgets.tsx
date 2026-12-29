@@ -59,6 +59,8 @@ export function dbar(p: number, tone: string) {
     </div>
   );
 }
+/** Сколько осталось: сначала полная, с каждой тратой короче. */
+const lbar = (p: number, tone: string) => dbar(p, tone + " left");
 /** По отрезку на задачу, пока их можно сосчитать взглядом; дальше обычная шкала. */
 function steps(done: number, total: number) {
   if (total > 12) return dbar(done / total, "ok");
@@ -132,11 +134,10 @@ export function wEvents(S: Stats) {
     },
   );
 }
+/* здесь только цифра и полоса; из чего она сложилась, видно в Финансах */
 export function wBudget(S: Stats) {
   const base = fmin().cur,
-    next = S.next?.sum ? (
-      <div>{dt("nextM")(S.next.name, dmoney(S.next.sum, base))}</div>
-    ) : null;
+    go = () => dashGo("fin", {});
   if (!S.plan)
     return dcard(
       "c-budget",
@@ -144,42 +145,18 @@ export function wBudget(S: Stats) {
       dt("spentM"),
       dmoney(S.spent, base),
       dt("setPlan"),
-      function () {
-        dashGo("fin", {});
-      },
-      next && <div className="dx">{next}</div>,
+      go,
     );
-  const pct = S.left / S.plan,
+  const left = Math.max(0, S.left / S.plan),
     tone = S.left < 0 ? "bad" : dashTone(S.spent / S.plan);
-  const sub =
-    S.left < 0 ? dt("over") : dt("leftP")(Math.max(0, Math.round(pct * 100)));
-  const ex = (
-    <div className="dx">
-      <div>
-        {dt("planOf")(dmoney(S.plan, base)) +
-          " · " +
-          dt("spentOf")(dmoney(S.spent, base))}
-      </div>
-      {S.fixed && S.fixed.sum > 0 ? (
-        <div>{dt("mand")(dmoney(S.fixed.sum, base))}</div>
-      ) : null}
-      {next}
-      {S.miss ? <div className="dwarn">{dt("missRate")(S.miss)}</div> : null}
-    </div>
-  );
   return dcard(
     "c-budget t-" + tone,
     "wallet",
     dt("left"),
     dmoney(S.left, base),
-    sub,
-    function () {
-      dashGo("fin", {});
-    },
-    <div>
-      {dbar(Math.max(0, S.spent / S.plan), tone)}
-      {ex}
-    </div>,
+    S.left < 0 ? dt("over") : dt("leftP")(Math.round(left * 100)),
+    go,
+    lbar(left, tone),
   );
 }
 export function wLimits(S: Stats) {
@@ -213,13 +190,11 @@ export function wLimits(S: Stats) {
       "target",
       nm,
       dmoney(r.lim - r.spent, base),
-      r.pct >= 1
-        ? dt("over")
-        : dt("limOf")(dmoney(r.lim, base), dmoney(r.spent, base)),
+      r.pct >= 1 ? dt("over") : dt("limOf")(dmoney(r.lim, base)),
       function () {
         dashGo("fin", {});
       },
-      dbar(r.pct, tone),
+      lbar(1 - r.pct, tone),
     );
   });
 }
