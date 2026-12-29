@@ -19,6 +19,7 @@ import { understand } from "./understand.js";
 import { h, icon } from "../shared/ui.js";
 import { appear } from "../shared/motion.js";
 import { qaCreate } from "./create.js";
+import { orbNew, orbSay } from "./orb.js";
 import { blank, leaving } from "../shared/press.js";
 
 /* Быстрое добавление: одно поле. Человек пишет как получится, окно сразу показывает,
@@ -29,6 +30,18 @@ export var QA_T = {
     ph: "теннис пятница 10 утра 500 лей раз в неделю",
     open: "Быстро добавить (клавиша Q)",
     fab: "Быстро добавить",
+    listen: "Слушаю тебя",
+    think: "Думаю…",
+    unsure: "Почти поняла, уточни день",
+    noName: "Как это назвать?",
+    sCal: "Личное. Положу в календарь",
+    sCalFin: "Личное. В календарь и финансы",
+    sWork: "По работе. Положу в «Рабочий»",
+    sWorkFin: "По работе. В «Рабочий» и финансы",
+    sOut: "Трата. Запишу в финансы",
+    sIn: "Доход. Запишу в финансы",
+    sBill: "Платёж. Напомню каждый месяц",
+    sBillQuiet: "Платёж. Запишу на каждый месяц",
     intro:
       "Можно коротко и с ошибками. Я сама разберу дату, время, сумму и повтор и пойму, куда это положить.",
     tries: "Например",
@@ -42,13 +55,6 @@ export var QA_T = {
     life: "Личное",
     job: "Работа",
     whose: "Личное или работа",
-    sayLife: "Это личное: поставлю в календарь, на Главной напомню.",
-    sayLifeQuiet: "Это личное: поставлю в календарь, на Главной будет видно.",
-    sayWork: "Это по работе: добавлю в «Рабочий».",
-    sayMoney: "Это трата: запишу в финансы.",
-    sayIncome: "Это доход: запишу в финансы.",
-    sayBill: "Это обязательный платёж: буду напоминать каждый месяц.",
-    sayCost: " Сумму посчитаю в финансах.",
     ask: "Тут два дня. Как правильно?",
     askOnce: (a, b) => `${a} один раз, дальше ${b}`,
     askBoth: (a) => `Каждую неделю: ${a}`,
@@ -97,6 +103,18 @@ export var QA_T = {
     ph: "tennis friday 10am 500 lei weekly",
     open: "Quick add (press Q)",
     fab: "Quick add",
+    listen: "Listening",
+    think: "Thinking…",
+    unsure: "Almost there, which day?",
+    noName: "What should I call it?",
+    sCal: "Personal. Goes to Calendar",
+    sCalFin: "Personal. Calendar and Finance",
+    sWork: "Work. Goes to your tasks",
+    sWorkFin: "Work. Tasks and Finance",
+    sOut: "Expense. Goes to Finance",
+    sIn: "Income. Goes to Finance",
+    sBill: "Bill. I will remind you monthly",
+    sBillQuiet: "Bill. Saved for every month",
     intro:
       "Short and messy is fine. I work out the date, time, amount and repeat, and where it belongs.",
     tries: "For example",
@@ -110,13 +128,6 @@ export var QA_T = {
     life: "Personal",
     job: "Work",
     whose: "Personal or work",
-    sayLife: "Personal: it goes to Calendar, and Home will remind you.",
-    sayLifeQuiet: "Personal: it goes to Calendar and shows on Home.",
-    sayWork: "Work: it goes to your Work tasks.",
-    sayMoney: "An expense: it goes to Finance.",
-    sayIncome: "Income: it goes to Finance.",
-    sayBill: "A regular bill: I will remind you every month.",
-    sayCost: " Finance counts the cost.",
     ask: "There are two days here. Which is right?",
     askOnce: (a, b) => `${a} once, then ${b}`,
     askBoth: (a) => `Every week: ${a}`,
@@ -262,12 +273,14 @@ export function qaOnText(text) {
     QA.d = d;
   }
   qaBody();
+  mood(true);
 }
 /** Человек поправил догадку. */
 function fix(values) {
   Object.assign(QA.d, values);
   for (const k in values) QA.touched[k] = true;
   qaBody();
+  mood();
 }
 export function qaReady() {
   const d = QA.d;
@@ -303,14 +316,29 @@ function monthSum(d) {
     month,
   );
 }
-function say(d) {
-  if (d.place === "money")
-    return qt(d.type === "in" ? "sayIncome" : "sayMoney");
-  if (d.place === "bill") return qt("sayBill");
-  return (
-    qt(d.place === "work" ? "sayWork" : d.remind ? "sayLife" : "sayLifeQuiet") +
-    (d.useMoney && d.amount ? qt("sayCost") : "")
-  );
+/** Что сейчас думает орб: цвет раздела и короткая фраза. */
+function mood(typing) {
+  const d = QA.d;
+  if (!d) return orbSay("", qt("listen"));
+  const when = d.useWhen && /^(cal|work)$/.test(d.place) ? d.place : "",
+    fin = d.useMoney && parseAmt(d.amount) > 0 ? "fin" : "",
+    tone = [when, fin].filter(Boolean).join("-"),
+    text = d.split
+      ? "unsure"
+      : when
+        ? !d.title.trim()
+          ? "noName"
+          : (when === "cal" ? "sCal" : "sWork") + (fin ? "Fin" : "")
+        : !fin
+          ? "listen"
+          : d.place === "bill"
+            ? d.remind
+              ? "sBill"
+              : "sBillQuiet"
+            : d.type === "in"
+              ? "sIn"
+              : "sOut";
+  orbSay(tone, qt(text), typing, qt("think"));
 }
 
 function plate(part, tint, ico, name, on, big, small) {
@@ -542,7 +570,6 @@ function answer(d) {
         name,
       );
   return [
-    h("p", { class: "qa-say", role: "status" }, icon("spark"), say(d)),
     h("input", {
       type: "text",
       class: "qa-name",
@@ -700,7 +727,8 @@ export function qaOpen(prefill) {
   QA.part = "";
   shown = "";
   QA.prevFocus = document.activeElement;
-  const inp = h("textarea", {
+  const [orbEl, orbLine] = orbNew(),
+    inp = h("textarea", {
       id: "qa-in",
       class: "qa-in",
       rows: 1,
@@ -738,7 +766,13 @@ export function qaOpen(prefill) {
         h(
           "div",
           { class: "qa-head" },
-          h("h2", { id: "qa-t" }, qt("title")),
+          orbEl,
+          h(
+            "div",
+            { class: "qa-ht" },
+            h("h2", { id: "qa-t" }, qt("title")),
+            orbLine,
+          ),
           h(
             "button",
             {
@@ -779,6 +813,7 @@ export function qaOpen(prefill) {
   inp.value = QA.text;
   if (typed()) qaOnText(QA.text);
   else qaBody();
+  mood();
   grow(inp);
   /* сразу, пока длится нажатие: иначе айфон не покажет клавиатуру */
   inp.focus({ preventScroll: true });

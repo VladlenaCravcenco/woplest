@@ -1,3 +1,4 @@
+import { orbFly } from "./orb.js";
 import { QA, state, save, ui } from "../runtime.js";
 import {
   qaFmtDate,
@@ -172,8 +173,10 @@ export function qaCreate() {
     state.qa = { ...state.qa, side: { ...state.qa?.side, ...taught } };
   QA.text = "";
   save();
+  const fly = orbFly();
   render();
   qaClose();
+  fly();
   const act = (label, run) =>
     h(
       "button",
