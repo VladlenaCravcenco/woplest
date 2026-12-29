@@ -598,6 +598,70 @@ body .qa-ov > button.ib {
   text-align: left;
   cursor: pointer;
 }
+/* несколько записей: карточки по две, лишнюю можно убрать */
+.qa-plates.many {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.qa-plates.many > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.qp-w {
+  position: relative;
+  display: grid;
+}
+.many .qp {
+  min-height: 116px;
+}
+.many .qp b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.qp-w:has(.qp-x) .qp-h svg:last-child {
+  display: none;
+}
+.qp-w:has(.qp-x) .qp-h {
+  padding-right: 30px;
+}
+.qa .qp-x {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: none;
+  cursor: pointer;
+}
+.qa .qp-x:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}
+.qp-x svg {
+  width: 14px;
+  height: 14px;
+}
+.qa-rest {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+}
+/* ответ на вопрос */
+.qa-say {
+  margin: 0;
+  padding: 20px 22px;
+  border-radius: 24px;
+  background: var(--surface-2);
+  font-size: 17px;
+  line-height: 1.5;
+}
 .qp-h {
   display: flex;
   align-items: center;
@@ -847,6 +911,10 @@ body .qa-ov > button.ib {
 }
 
 /* примеры */
+/* подсказка микрофона встаёт на место «Например», а примеры остаются где были */
+#qa-note:not([hidden]) + .qa-bodyw > .qa-ex {
+  display: none;
+}
 .qa-chips {
   display: flex;
   justify-content: center;

@@ -15,20 +15,22 @@ import {
 } from "../finance/transactions.js";
 import { today, parse, dow, addDays, nextMonth } from "../shared/dates.js";
 import { daysOf } from "../calendar/repeats.js";
-import { understand } from "./understand.js";
+import { read } from "./brain.js";
+import { goalList, goalById, goalStat } from "../finance/goals.js";
 import { h, icon } from "../shared/ui.js";
 import { appear, moving } from "../shared/motion.js";
+import { dmoney } from "../dashboard/stats.js";
 import { qaCreate } from "./create.js";
 import { orbNew, orbSay, orbEnter, orbLeave, orbStop } from "./orb.js";
 import { blank, leaving } from "../shared/press.js";
-import { canHear, hear, heardAll, hearing, hush } from "./voice.js";
+import { canHear, command, hear, heardAll, hearing, hush } from "./voice.js";
 
 /* Быстрое добавление: одно поле. Человек пишет как получится, окно сразу показывает,
    что поняло и куда это попадёт; любую догадку можно поправить нажатием. */
 export var QA_T = {
   ru: {
     title: "Напиши как есть",
-    ph: "теннис пятница 10 утра 500 лей раз в неделю",
+    ph: "Что нужно сделать?",
     open: "Быстро добавить (клавиша Q)",
     fab: "Быстро добавить",
     listen: "Слушаю тебя",
@@ -38,6 +40,10 @@ export var QA_T = {
     denied: "Нет доступа к микрофону. Разреши его в настройках браузера",
     silence: "Ничего не расслышал. Нажми на микрофон и скажи ещё раз",
     off: "Голос сейчас не работает, напиши текстом",
+    offTouch:
+      "Микрофон не отвечает. Нажми на поле и диктуй через микрофон на клавиатуре",
+    dictation:
+      "Включи диктовку: Настройки, Основные, Клавиатура, Диктовка. Потом нажми на микрофон ещё раз",
     cut: "Микрофон отключился. Нажми на него, чтобы продолжить",
     until: "Скажи «добавь» или «готово», когда закончишь",
     think: "Думаю…",
@@ -108,16 +114,38 @@ export var QA_T = {
     undo: "Отменить",
     noUndo: "Уже есть новые изменения, отменить не получится.",
     noRate: (c) => `Курса ${c} пока нет, сумма появится в отчётах вместе с ним`,
+    dep: "Накопления",
+    wd: "Снять",
+    goalNew: "Новая цель",
+    goalNext: "Цель",
+    noGoal: "Без цели",
+    newGoal: (n) => "＋ " + n + " (новая цель)",
+    goal: "Цель",
+    target: "Сколько нужно накопить",
+    link: "Учесть в остатке месяца",
+    saved: (a, b) => `Будет ${a} из ${b}`,
+    savedOnly: (a) => `Будет ${a}`,
+    lack: (a) => `Накоплено только ${a}`,
+    setTarget: "Нажми и укажи, сколько нужно накопить",
+    have: (a, b) => `Накоплено ${a} из ${b}`,
+    remains: (a, b) => `Из ${a} остаётся ${b}`,
+    paidBill: "Отмечу платёж оплаченным",
+    drop: (n) => "Не добавлять: " + n,
+    sMany: (n) => `Поняла ${n} ${n < 5 ? "записи" : "записей"}, разложу каждую`,
+    sSave: (n) => (n ? `Отложу на «${n}»` : "Отложу в накопления"),
+    sTake: (n) => (n ? `Возьму из «${n}»` : "Возьму из накоплений"),
+    sGoal: "Создам цель накоплений",
+    sAsk: "Вот что я знаю",
     examples: [
+      "получила 400 долларов, 100 из них на дом",
       "теннис пятница 10 утра 500 лей раз в неделю",
       "отчёт клиенту завтра срочно",
-      "кофе 45 лей",
-      "интернет 250 лей каждый месяц 5 числа",
+      "сколько я потратила за месяц?",
     ],
   },
   en: {
     title: "Just write it",
-    ph: "tennis friday 10am 500 lei weekly",
+    ph: "What needs doing?",
     open: "Quick add (press Q)",
     fab: "Quick add",
     listen: "Listening",
@@ -127,6 +155,10 @@ export var QA_T = {
     denied: "No access to the microphone. Allow it in your browser settings",
     silence: "I did not catch that. Tap the microphone and try again",
     off: "Voice is not working right now, please type",
+    offTouch:
+      "The microphone does not respond. Tap the field and dictate with the keyboard microphone",
+    dictation:
+      "Turn on Dictation: Settings, General, Keyboard, Enable Dictation. Then tap the microphone again",
     cut: "The microphone turned off. Tap it to continue",
     until: "Say “add” or “done” when you finish",
     think: "Thinking…",
@@ -198,11 +230,33 @@ export var QA_T = {
     noUndo: "There are newer changes, so this cannot be undone.",
     noRate: (c) =>
       `There is no ${c} rate yet, so reports will include it later`,
+    dep: "To savings",
+    wd: "From savings",
+    goalNew: "New goal",
+    goalNext: "Goal",
+    noGoal: "No goal",
+    newGoal: (n) => "＋ " + n + " (new goal)",
+    goal: "Goal",
+    target: "How much do you need",
+    link: "Count in the monthly balance",
+    saved: (a, b) => `Will be ${a} of ${b}`,
+    savedOnly: (a) => `Will be ${a}`,
+    lack: (a) => `Only ${a} saved`,
+    setTarget: "Tap to set how much you need",
+    have: (a, b) => `${a} of ${b} saved`,
+    remains: (a, b) => `${b} left of ${a}`,
+    paidBill: "The bill will be marked as paid",
+    drop: (n) => "Do not add: " + n,
+    sMany: (n) => `Got ${n} entries, each goes to its place`,
+    sSave: (n) => (n ? `Saving for ${n}` : "Putting it into savings"),
+    sTake: (n) => (n ? `Taking from ${n}` : "Taking from savings"),
+    sGoal: "I will create a savings goal",
+    sAsk: "Here is what I know",
     examples: [
+      "got 400 dollars, 100 of them for the house",
       "tennis friday 10am 500 lei weekly",
       "report to client tomorrow urgent",
-      "coffee 45 lei",
-      "internet 250 lei every month on the 5th",
+      "how much did I spend this month?",
     ],
   },
 };
@@ -220,7 +274,14 @@ export function qaCustomByName(ru, en) {
 }
 function finCat(d) {
   if (d.type === "in")
-    return /зарплат|salary|аванс/i.test(QA.text) ? "salary" : "inother";
+    return /зарплат|salary|аванс|преми|paycheck/i.test(d.src)
+      ? "salary"
+      : /подар|gift/i.test(d.src)
+        ? "gift"
+        : /клиент|заказчик|проект|гонорар|client|freelance|project/i.test(d.src)
+          ? "business"
+          : "inother";
+  if (d.mid) return "bills";
   const c = d.cat;
   if (!c) return "other";
   if (c.fin) return c.fin;
@@ -241,42 +302,71 @@ export function qaFmtDate(s) {
 }
 
 const typed = () => QA.text.trim() !== "";
+/** Черновик к показу: категория, что включено, что поправлено руками. */
+function dress(d) {
+  d.touched = {};
+  d.useMoney = d.amount > 0 || d.place === "save";
+  d.amount = d.amount ? String(d.amount) : "";
+  if (d.place === "save" || d.place === "ask") {
+    d.useWhen = false;
+    return d;
+  }
+  d.ecat = d.cat?.ecat || "other";
+  d.fcat = finCat(d);
+  d.fnew = d.cat ? d.cat[lang()] : "";
+  d.useWhen = d.place !== "money" && d.place !== "bill";
+  return d;
+}
 export function qaOnText(text) {
   QA.text = text;
-  if (!typed()) {
-    QA.touched = {};
-    QA.d = null;
-    QA.part = "";
-  } else {
-    const d = understand(text, state.qa?.side);
-    d.ecat = d.cat?.ecat || "other";
-    d.fcat = finCat(d);
-    d.fnew = d.cat ? d.cat[lang()] : "";
-    d.useWhen = d.place !== "money" && d.place !== "bill";
-    d.useMoney = d.amount > 0;
-    d.amount = d.amount ? String(d.amount) : "";
-    /* исправленное руками новая буква не отменяет */
-    for (const k in QA.touched) if (k in d) d[k] = QA.d[k];
-    if (QA.touched.side && /^(cal|work)$/.test(d.place))
+  const was = QA.all,
+    all = typed()
+      ? read(text, state.qa?.side)
+          .filter((d) => !QA.gone.includes(d.src))
+          .map(dress)
+      : [];
+  if (!typed()) QA.gone = [];
+  /* исправленное руками новая буква не отменяет */
+  all.forEach((d, i) => {
+    const old =
+      was.find((x) => x.src === d.src) ||
+      (was.length === all.length ? was[i] : null);
+    if (!old || (old.place === "save") !== (d.place === "save")) return;
+    d.touched = old.touched;
+    for (const k in d.touched) if (k in d) d[k] = old[k];
+    if (d.touched.side && /^(cal|work)$/.test(d.place))
       d.place = d.side === "work" ? "work" : "cal";
-    QA.d = d;
+  });
+  /* спрашиваем про два дня, только когда дело одно */
+  if (all.length > 1) for (const d of all) d.split = null;
+  if (all.length !== was.length) {
+    QA.at = 0;
+    QA.part = "";
   }
+  QA.all = all;
+  QA.d = all[QA.at] || null;
   qaBody();
   mood(true);
 }
 /** Человек поправил догадку. */
 function fix(values) {
   Object.assign(QA.d, values);
-  for (const k in values) QA.touched[k] = true;
+  for (const k in values) QA.d.touched[k] = true;
   qaBody();
   mood();
 }
-export function qaReady() {
-  const d = QA.d;
-  if (!d) return false;
+function good(d) {
+  if (d.place === "ask") return false;
   const paid = d.useMoney && parseAmt(d.amount) > 0;
+  if (d.place === "save") return paid && (d.kind !== "goal" || !!d.name.trim());
   return d.useWhen ? !!d.title.trim() && !!d.date : paid;
 }
+export function qaReady() {
+  return QA.all.length > 0 && QA.all.every(good);
+}
+/* несколько записей, накопления и ответы показываем карточками */
+const asCards = () =>
+  QA.all.length > 1 || /^(save|ask)$/.test(QA.d?.place || "");
 
 const dayNames = (days) => days.map((i) => D[lang()].days[i]).join(", ");
 function every(d) {
@@ -309,6 +399,25 @@ function monthSum(d) {
 function mood(typing) {
   const d = QA.d;
   if (!d) return orbSay("", qt(canHear() && !hearing() ? "idle" : "listen"), 0);
+  if (asCards()) {
+    const places = QA.all.map((x) => x.place),
+      day = places.find((x) => x === "cal" || x === "work") || "",
+      fin = QA.all.some((x) => x.useMoney && x.amount) ? "fin" : "",
+      name = goalById(d.gid)?.name || d.name;
+    return orbSay(
+      [day, fin].filter(Boolean).join("-"),
+      d.place === "ask"
+        ? qt("sAsk")
+        : QA.all.length > 1
+          ? qt("sMany")(QA.all.length)
+          : d.kind === "goal"
+            ? qt("sGoal")
+            : qt(d.kind === "wd" ? "sTake" : "sSave")(name),
+      d.place === "ask" ? 0 : 0.85,
+      typing,
+      qt("think"),
+    );
+  }
   const when = d.useWhen && /^(cal|work)$/.test(d.place) ? d.place : "",
     fin = d.useMoney && parseAmt(d.amount) > 0 ? "fin" : "",
     tone = [when, fin].filter(Boolean).join("-"),
@@ -466,21 +575,13 @@ function whenFields(d) {
   ];
 }
 function moneyFields(d) {
-  const base = fmin().cur,
-    cats = (d.type === "in" ? INC : outCats()).map((c) => [c, catName(c)]);
+  const cats = (d.type === "in" ? INC : outCats()).map((c) => [c, catName(c)]);
   if (d.type === "out" && d.fcat === "__new" && d.fnew)
     cats.push(["__new", qt("newcat")(d.fnew)]);
   return [
     d.useWhen || !d.useMoney ? useSwitch("useMoney") : null,
     field(qt("amount"), input("text", "amount", { inputMode: "decimal" })),
-    field(
-      qt("cur"),
-      pick(
-        CURS.map((c) => [c, c]),
-        d.cur || base,
-        (cur) => fix({ cur }),
-      ),
-    ),
+    field(qt("cur"), currency(d)),
     d.place === "bill"
       ? null
       : field(
@@ -500,6 +601,234 @@ function moneyFields(d) {
           qt("cat"),
           pick(cats, d.fcat, (fcat) => fix({ fcat })),
         ),
+  ];
+}
+/* ---------- несколько записей сразу и накопления ---------- */
+const sumOf = (d) => dmoney(parseAmt(d.amount) || 0, d.cur || fmin().cur);
+/** Сколько будет накоплено на цель после этой записи. */
+function progress(d) {
+  const goal = goalById(d.gid);
+  if (!goal) return "";
+  const st = goalStat(goal),
+    base = fmin().cur,
+    rate = (c) => (c === base ? 1 : rateOf(c)),
+    k = d.cur === goal.cur ? 1 : rate(d.cur) / (rate(goal.cur) || Infinity),
+    add = (parseAmt(d.amount) || 0) * k;
+  if (st.norate || !k) return goal.name;
+  if (d.kind === "wd" && add > st.saved + 0.005)
+    return goal.name + ". " + qt("lack")(dmoney(st.saved, goal.cur));
+  const then = dmoney(st.saved + (d.kind === "wd" ? -add : add), goal.cur);
+  return (
+    goal.name +
+    ". " +
+    (st.target
+      ? qt("saved")(then, dmoney(st.target, goal.cur))
+      : qt("savedOnly")(then))
+  );
+}
+const dayText = (d) =>
+  [d.date, ...(d.more || [])]
+    .map((x) => (x === today() ? qt("today") : qaFmtDate(x)))
+    .join(" · ") + (d.time ? " · " + d.time : "");
+/** [цвет, значок, раздел, крупно, мелко] */
+function face(d) {
+  if (d.place === "save")
+    return d.kind === "goal"
+      ? [
+          "h-two",
+          "target",
+          qt(d.gid ? "goalNext" : "goalNew"),
+          d.name,
+          parseAmt(d.amount) ? sumOf(d) : qt("setTarget"),
+        ]
+      : [
+          "h-two",
+          "target",
+          qt(d.kind),
+          (d.kind === "wd" ? "−" : "+") + sumOf(d),
+          progress(d) || d.name || qt("noGoal"),
+        ];
+  if (d.place === "money" || d.place === "bill" || !d.useWhen)
+    return [
+      "h-two",
+      "wallet",
+      qt(d.place === "bill" ? "fin" : d.type),
+      (d.type === "in" ? "+" : "") + sumOf(d),
+      [
+        d.title,
+        d.place === "bill"
+          ? every(d)
+          : d.mid
+            ? qt("paidBill")
+            : d.fcat === "__new"
+              ? d.fnew
+              : catName(d.fcat),
+        d.date === today() || d.place === "bill" ? "" : qaFmtDate(d.date),
+      ]
+        .filter((x, i, all) => x && all.indexOf(x) === i)
+        .join(" · "),
+    ];
+  return [
+    d.place === "work" ? "h-one" : "h-one q-cal",
+    d.place === "work" ? "board" : "cal",
+    qt(d.place),
+    d.title,
+    [
+      dayText(d),
+      d.urgent && qt("urgent"),
+      d.every && every(d),
+      d.useMoney && d.amount && sumOf(d),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  ];
+}
+function saveFields(d) {
+  const goals = goalList().map((g) => [g.id, g.name]),
+    named = d.name && !d.gid;
+  if (d.kind === "goal")
+    return [
+      field(qt("what"), input("text", "name", { maxLength: 40 }), true),
+      field(qt("target"), input("text", "amount", { inputMode: "decimal" })),
+      field(qt("cur"), currency(d)),
+    ];
+  return [
+    field(
+      qt("goal"),
+      pick(
+        [
+          ...goals,
+          ["", named ? qt("newGoal")(d.name) : qt("noGoal")],
+          ...(named ? [["-", qt("noGoal")]] : []),
+        ],
+        d.gid,
+        (gid) => fix(gid === "-" ? { gid: "", name: "" } : { gid }),
+      ),
+      true,
+    ),
+    field(qt("amount"), input("text", "amount", { inputMode: "decimal" })),
+    field(qt("cur"), currency(d)),
+    named
+      ? field(
+          qt("target"),
+          input("text", "target", { inputMode: "decimal" }),
+          true,
+        )
+      : null,
+    h(
+      "label",
+      { class: "qa-fk wide" },
+      h("input", {
+        type: "checkbox",
+        checked: d.link,
+        onchange: (e) => fix({ link: e.target.checked }),
+      }),
+      h("span", {}, qt("link")),
+    ),
+  ];
+}
+const currency = (d) =>
+  pick(
+    CURS.map((c) => [c, c]),
+    d.cur || fmin().cur,
+    (cur) => fix({ cur }),
+  );
+function card(d, i) {
+  const [tint, ico, name, big, small] = face(d),
+    part = "c" + i,
+    open = QA.part === part;
+  return h(
+    "div",
+    { class: "qp-w" },
+    h(
+      "button",
+      {
+        type: "button",
+        class: "qp " + tint,
+        "data-part": part,
+        "aria-expanded": String(open),
+        onclick: () => {
+          QA.at = i;
+          QA.d = d;
+          QA.part = open ? "" : part;
+          qaBody();
+        },
+      },
+      h("span", { class: "qp-h" }, icon(ico), name, icon("edit")),
+      h("b", {}, big || qt("noName")),
+      small ? h("small", {}, small) : null,
+      h("i", { class: "glass", "aria-hidden": "true" }),
+    ),
+    QA.all.length > 1
+      ? h(
+          "button",
+          {
+            type: "button",
+            class: "qp-x",
+            "aria-label": qt("drop")(name + ", " + big),
+            onclick: () => {
+              QA.gone.push(d.src);
+              QA.all = QA.all.filter((x) => x !== d);
+              QA.at = 0;
+              QA.d = QA.all[0];
+              QA.part = "";
+              qaBody();
+              mood();
+            },
+          },
+          icon("close"),
+        )
+      : null,
+  );
+}
+/** «Из 400 остаётся 300»: доход минус то, что из него сразу разложили. */
+function remains() {
+  const got = QA.all.filter((d) => d.type === "in" && d.place === "money"),
+    cur = got[0]?.cur || fmin().cur,
+    out = QA.all.filter(
+      (d) =>
+        (d.place === "save" && d.kind === "dep" && d.link) ||
+        (d.place === "money" && d.type === "out"),
+    );
+  if (
+    got.length !== 1 ||
+    !out.length ||
+    out.some((d) => (d.cur || fmin().cur) !== cur)
+  )
+    return null;
+  const all = parseAmt(got[0].amount) || 0,
+    left = out.reduce((n, d) => n - (parseAmt(d.amount) || 0), all);
+  return h(
+    "p",
+    { class: "qa-rest" },
+    qt("remains")(dmoney(all, cur), dmoney(left, cur)),
+  );
+}
+function cards() {
+  const d = QA.d;
+  if (d.place === "ask") return [h("p", { class: "qa-say" }, d.say)];
+  return [
+    h("div", { class: "qa-plates many" }, QA.all.map(card)),
+    remains(),
+    QA.part
+      ? h(
+          "div",
+          { class: "qa-grid", id: "qa-part" },
+          d.place === "save"
+            ? saveFields(d)
+            : [
+                field(
+                  qt("what"),
+                  input("text", "title", { maxLength: 200 }),
+                  true,
+                ),
+                ...(d.place === "cal" || d.place === "work"
+                  ? whenFields(d)
+                  : []),
+                ...(d.amount || !d.useWhen ? moneyFields(d) : []),
+              ],
+        )
+      : null,
   ];
 }
 function answer(d) {
@@ -551,7 +880,9 @@ function answer(d) {
             ? monthSum(d)
             : d.fcat === "__new"
               ? d.fnew
-              : catName(d.fcat),
+              : d.mid
+                ? qt("paidBill")
+                : catName(d.fcat),
       ),
     );
   const open = { task: whenFields, when: whenFields, money: moneyFields }[
@@ -590,7 +921,7 @@ function answer(d) {
       "aria-label": qt("what"),
       oninput: (e) => {
         d.title = e.target.value;
-        QA.touched.title = true;
+        d.touched.title = true;
         ready();
       },
       onkeydown: enter,
@@ -732,10 +1063,12 @@ function fillBody(box) {
   const a = document.activeElement,
     key = box.contains(a) && a.dataset.k,
     was = shown;
-  box.replaceChildren(...(QA.d ? answer(QA.d) : start()).filter(Boolean));
+  box.replaceChildren(
+    ...(QA.d ? (asCards() ? cards() : answer(QA.d)) : start()).filter(Boolean),
+  );
   settle(box);
   if (key) box.querySelector(`[data-k="${key}"]`)?.focus();
-  document.getElementById("qa-foot").hidden = !QA.d;
+  document.getElementById("qa-foot").hidden = !QA.d || QA.d.place === "ask";
   ready();
   /* мягко появляется только новое: от буквы к букве ничего не прыгает */
   shown = QA.d ? "answer " + QA.d.place + " " + QA.part : "start";
@@ -788,24 +1121,55 @@ function listen() {
   /* на телефоне клавиатура только мешает; на компьютере Enter сразу добавит */
   if (touch()) inp.blur();
   else inp.focus();
+  /* слова видно сразу, а плашки пересчитываем не чаще нескольких раз в секунду */
+  let later = 0;
+  const catchUp = () => {
+    clearTimeout(later);
+    later = 0;
+    if (!inp.isConnected || !QA.open || QA.text === inp.value) return;
+    glide(() => grow(inp));
+    inp.scrollTop = inp.scrollHeight;
+    qaOnText(inp.value);
+    /* вопрос задан: можно не говорить «готово» */
+    clearTimeout(asked);
+    if (QA.d?.place === "ask") asked = setTimeout(heardAll, 1500);
+  };
   hear(
     (text) => {
       if (!inp.isConnected || !QA.open) return hush();
       inp.value = (before ? before + " " + text : text).slice(0, 300);
-      glide(() => grow(inp));
-      inp.scrollTop = inp.scrollHeight;
-      qaOnText(inp.value);
+      later ||= setTimeout(catchUp, 180);
     },
     (why, word) => {
+      clearTimeout(asked);
       if (!QA.open) return;
+      catchUp();
       /* день под вопросом или нет названия: сначала уточнит */
       if (word === "add" && qaReady() && !QA.d.split) return qaCreate();
-      micLook(why);
+      micLook(why === "off" && touch() ? "offTouch" : why);
       if (!typed()) mood();
     },
   );
   micLook();
   if (hearing() && !typed()) mood();
+}
+let asked = 0,
+  told = 0;
+/* Диктуют через микрофон на клавиатуре: слово вставляется целиком, а не по букве.
+   Тогда «добавь» или «готово» в конце тоже завершает ввод. */
+function dictated(inp, was) {
+  clearTimeout(told);
+  if (!touch() || inp.value.length - was < 3) return false;
+  const text = inp.value,
+    [rest, word] = command(text);
+  if (word !== "add" || !rest) return false;
+  qaOnText(rest);
+  told = setTimeout(() => {
+    if (!QA.open || inp.value !== text) return;
+    inp.value = rest;
+    if (qaReady() && !QA.d.split) qaCreate();
+  }, 1600);
+  return true;
 }
 
 export function qaOpen(prefill) {
@@ -818,13 +1182,16 @@ export function qaOpen(prefill) {
   orbStop();
   QA.open = true;
   QA.text = prefill || "";
-  QA.touched = {};
+  QA.all = [];
+  QA.at = 0;
+  QA.gone = [];
   QA.d = null;
   QA.part = "";
   shown = "";
   born = {};
   missed = false;
   QA.prevFocus = document.activeElement;
+  let length = QA.text.length;
   const [orbEl, orbLine] = orbNew(),
     inp = h("textarea", {
       id: "qa-in",
@@ -840,7 +1207,9 @@ export function qaOpen(prefill) {
         if (hearing()) hush();
         micLook();
         glide(() => grow(e.target));
-        qaOnText(e.target.value);
+        const was = length;
+        length = e.target.value.length;
+        if (!dictated(e.target, was)) qaOnText(e.target.value);
       },
       onkeydown: enter,
       onblur: (e) => {
@@ -857,11 +1226,10 @@ export function qaOpen(prefill) {
         "aria-labelledby": "qa-t",
         tabindex: "-1",
         onpointerdown: (e) => {
-          /* слушает до слова «добавь»: нажатие мимо не мешает, правка руками останавливает */
-          if (hearing()) {
-            if (e.target.closest(".qa-bodyw input,.qa-bodyw select"))
-              heardAll();
-            else if (blank(e.target)) {
+          /* пока слушает, нажатие мимо кнопок только останавливает микрофон */
+          if (hearing() && !e.target.closest(".qa-mic,.ib,.qa-foot")) {
+            heardAll();
+            if (blank(e.target)) {
               missed = true;
               return;
             }

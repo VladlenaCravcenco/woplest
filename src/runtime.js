@@ -666,7 +666,9 @@ export var QA = {
   text: "",
   d: null,
   /* что человек поправил сам и какая плашка раскрыта */
-  touched: {},
+  all: [],
+  at: 0,
+  gone: [],
   part: "",
   prevFocus: null,
   snackT: null,

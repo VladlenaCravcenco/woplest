@@ -16,12 +16,17 @@ import {
   conv,
   noRate,
   addCustomCat,
+  ym,
   catName,
 } from "../finance/transactions.js";
 import { today, znow, newId, dow, addDays, pad } from "../shared/dates.js";
+import { goalById, goalList, goalStat } from "../finance/goals.js";
+import { mandPaidSoFar } from "../finance/planning.js";
+import { D, lang } from "../i18n/messages.js";
 import { syncEvCosts } from "../calendar/events.js";
 import { addRepeat, daysOf } from "../calendar/repeats.js";
 import { weekFor } from "../store/planner.js";
+import { dismissToast } from "../tasks/reminders.js";
 import { showDay, inReach, openCalendar } from "../tasks/week.js";
 import { taskDates } from "../tasks/actions.js";
 import { render } from "../shell/render.js";
@@ -87,24 +92,112 @@ function starts(d) {
 const copy = () =>
   JSON.stringify([state.weeks, state.personal, state.finance, state.qa]);
 
-export function qaCreate() {
-  const d = QA.d;
-  if (!qaReady()) return;
-  const before = copy(),
-    base = fmin().cur,
+/** Взнос, снятие или новая цель: те же записи, что делает раздел «Накопления». */
+function addSaving(d, steps) {
+  const f = fmin(),
+    amount = parseAmt(d.amount),
+    goalNew = (target) => {
+      const goal = {
+        id: newId(),
+        name: d.name.trim().slice(0, 40),
+        ico: iconFor(d.name),
+        target,
+        cur: d.cur,
+        start: 0,
+        date: "",
+        pin: false,
+      };
+      f.goals = [...goalList(), goal];
+      return goal;
+    };
+  let goal = goalById(d.gid);
+  const step = (text) =>
+    steps.push({ tone: "fin", text, seen: ".dash :is(.c-goal, .c-budget)" });
+  if (d.kind === "goal") {
+    if (goal)
+      f.goals = goalList().map((g) =>
+        g === goal
+          ? {
+              ...g,
+              name: d.name.trim().slice(0, 40),
+              target: amount,
+              cur: d.cur,
+            }
+          : g,
+      );
+    else goal = goalNew(amount);
+    return step(
+      `${d.name}, ${qt("goal").toLowerCase()} ${dmoney(amount, d.cur)}`,
+    );
+  }
+  if (!goal && d.name && parseAmt(d.target) > 0)
+    goal = goalNew(parseAmt(d.target));
+  const fx = d.cur === f.cur ? 1 : rateOf(d.cur) || 0,
+    /* цели нет, и сумму для неё не назвали: оставим хотя бы название */
+    note = goal ? "" : d.name,
+    id = newId(),
+    plus = d.kind === "dep";
+  f.sav.push({
+    id,
+    kind: d.kind,
+    amount,
+    cur: d.cur,
+    fx,
+    date: d.date,
+    note,
+    ...(goal ? { gid: goal.id } : {}),
+  });
+  if (d.link)
+    f.tx.push({
+      id: newId(),
+      type: plus ? "out" : "in",
+      amount,
+      cur: d.cur,
+      fx,
+      cat: plus ? "savings" : "fromsav",
+      date: d.date,
+      note: goal?.name || note || D[lang()].savTag[d.kind],
+      sid: id,
+    });
+  const st = goal && goalStat(goal);
+  step(
+    `${goal?.name || note || qt(d.kind)} ${plus ? "+" : "−"}${dmoney(amount, d.cur)}` +
+      (st && !st.norate && st.target
+        ? ". " +
+          qt("have")(dmoney(st.saved, goal.cur), dmoney(st.target, goal.cur))
+        : ""),
+  );
+}
+const iconFor = (name) =>
+  [
+    [/дом|квартир|жил|house|home|flat/i, "home"],
+    [/машин|авто|car/i, "car"],
+    [/отпуск|мор|vacation|beach/i, "beach"],
+    [/путеш|поезд|билет|trip|travel/i, "plane"],
+    [/ноут|мак|комп|laptop|mac/i, "laptop"],
+    [/свадьб|кольц|wedding|ring/i, "ring"],
+    [/подар|gift/i, "gift"],
+    [/уч[её]б|курс|study|course/i, "study"],
+    [/ремонт|repair/i, "tools"],
+    [/подушк|резерв|emergency/i, "shield"],
+    [/реб[её]н|дет|baby|kid|child/i, "child"],
+  ].find(([re]) => re.test(name))?.[1] || "target";
+
+/** Кладёт одну запись на место и дописывает в steps, что сделано. Возвращает, где её смотреть. */
+function place(d, steps) {
+  if (d.place === "save") {
+    addSaving(d, steps);
+    return { k: "fin", date: d.date, tab: "sav" };
+  }
+  const base = fmin().cur,
     cur = d.cur || base,
     amount = d.useMoney ? parseAmt(d.amount) : 0,
     fx = cur === base ? 1 : rateOf(cur) || 0,
-    steps = [];
+    said = steps.length;
   d.title = d.title.trim().slice(0, 200);
   let nav = null;
   const fcat = () =>
     d.fcat === "__new" ? addCustomCat(d.fnew) || "other" : d.fcat || "other";
-  /* человек сам решил, личное это или работа: в следующий раз поймём так же */
-  const taught = QA.touched.side
-    ? Object.fromEntries(stems(d.title).map((w) => [w, d.side]))
-    : null;
-
   if (d.place === "bill" && amount) {
     fmin().mand.push({
       id: newId(),
@@ -167,7 +260,9 @@ export function qaCreate() {
         cat: fcat(),
         date: d.date,
         note: d.title,
+        ...(d.mid ? { mid: d.mid + ":" + ym(today()) } : {}),
       });
+    if (d.mid) payBill(d.mid);
     nav ??= { k: "fin", date: d.date };
   }
   /* задача с датой видна и в календаре */
@@ -184,7 +279,7 @@ export function qaCreate() {
     steps.push({
       tone: "fin",
       text:
-        (steps.length || !d.title ? "" : d.title + ", ") +
+        (steps.length > said || !d.title ? "" : d.title + ", ") +
         (d.type === "in" ? "+" : "") +
         amount +
         " " +
@@ -192,8 +287,38 @@ export function qaCreate() {
         (fx ? "" : ". " + qt("noRate")(cur)),
       seen: ".dash :is(.c-budget, .c-limit)",
     });
+  return nav;
+}
+/** Обязательный платёж этого месяца закрыт, если внесена вся сумма. */
+function payBill(id) {
+  const m = fmin().mand.find((x) => x.id === id),
+    k = ym(today()),
+    paid = m ? mandPaidSoFar(id, k) : 0;
+  if (!m || (m.amount && paid < m.amount - 0.005)) return;
+  (m.paid ||= {})[k] = true;
+  (m.paidAmt ||= {})[k] = paid;
+  dismissToast("mp-" + id);
+}
 
-  if (taught)
+export function qaCreate() {
+  if (!qaReady()) return;
+  const before = copy(),
+    steps = [],
+    all = QA.all,
+    /* человек сам решил, личное это или работа: в следующий раз поймём так же */
+    taught = Object.fromEntries(
+      all
+        .filter((d) => d.touched.side)
+        .flatMap((d) => stems(d.title).map((w) => [w, d.side])),
+    ),
+    nav = all.map((d) => place(d, steps)).find(Boolean),
+    costly = all.filter((d) => d.useMoney && d.place !== "save"),
+    last =
+      costly
+        .map((d) => d.date)
+        .sort()
+        .at(-1) || "";
+  if (Object.keys(taught).length)
     state.qa = { ...state.qa, side: { ...state.qa?.side, ...taught } };
   QA.text = "";
   save();
@@ -214,7 +339,7 @@ export function qaCreate() {
       );
   talk(
     steps,
-    amount ? d.date : "",
+    last,
     h(
       "span",
       { class: "qa-sa" },
@@ -311,6 +436,7 @@ export function qaGo(n) {
     showDay(n.date);
     setBoard("work");
   } else {
+    if (n.tab) ui.fTab = n.tab;
     ui.fAnchor = n.date;
     setBoard("finance");
   }

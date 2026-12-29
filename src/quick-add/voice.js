@@ -54,111 +54,162 @@ export function command(text) {
 
 /* сколько ждать после завершающего слова: вдруг это «добавь молоко в список» */
 const SURE = 1000,
+  /* «получила 400, добавь…» почти всегда продолжают: «…100 на дом» */
+  SURE_MONEY = 2400,
+  MONEY_IN =
+    /получил|зарплат|пришл|аванс|заработал|received|earned|salary|got \d/i,
   /* столько тишины подряд значит, что микрофон забыли */
-  FORGOT = 120000;
+  FORGOT = 60000,
+  /* телефон не прислал ничего: ни начала, ни слов */
+  DEAF = 6000,
+  /* первый раз человек ещё отвечает на вопрос о доступе */
+  DEAF_FIRST = 25000,
+  /* слова перестали меняться, а фразу телефон сам не закончил */
+  STUCK = 3500;
+const phone = () =>
+  /android|iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let now = null;
 export const hearing = () => !!now;
+/* отпускаем микрофон после того, как экран уже обновился: на айфоне это может занять время */
+function free(ear) {
+  if (!ear) return;
+  ear.onstart =
+    ear.onaudiostart =
+    ear.onresult =
+    ear.onerror =
+    ear.onend =
+      null;
+  setTimeout(() => {
+    try {
+      ear.abort();
+    } catch (e) {}
+  });
+}
 
 /**
- * Слушает, пока не скажут «добавь», «готово» и подобное; молчать можно сколько нужно.
+ * Слушает, пока не скажут «добавь», «готово» и подобное.
  * onText получает всё, что уже услышано, без завершающего слова.
- * onEnd(why, word): why — "", denied, silence, off или cut; word — "add", если просили добавить.
+ * onEnd(why, word): why — "", denied, dictation, silence, off или cut; word — "add", если просили добавить.
+ * Что бы ни делал браузер, остановка срабатывает сразу, а новые попытки не бесконечны.
  */
 export function hear(onText, onEnd) {
   hush();
-  /* андроид в непрерывном режиме повторяет слова: там слушаем по фразе и начинаем снова */
-  const whole = !/android/i.test(navigator.userAgent),
-    me = { ear: null, last: false };
+  /* на телефонах непрерывный режим повторяет слова и зависает: слушаем по фразе */
+  const byPhrase = phone(),
+    me = { ear: null };
   let said = "",
     part = "",
-    why = "",
     word = "",
-    fails = 0,
+    /* подряд: оборвалось сразу и прошло молча */
+    short = 0,
+    silent = 0,
+    first = true,
     began = 0,
     sure = 0,
-    idle = 0;
+    idle = 0,
+    watch = 0,
+    again = 0;
   const all = () => (said + " " + part).trim(),
     waiting = () => {
       clearTimeout(idle);
       idle = setTimeout(() => me.stop(), FORGOT);
     },
-    finish = () => {
-      me.quiet();
+    finish = (why) => {
       if (now !== me) return;
       now = null;
-      /* браузер не подтвердил, что замолчал: выключаем микрофон сами */
-      if (me.on) me.ear?.abort();
+      me.quiet();
+      free(me.ear);
       onEnd(why || (all() ? "" : "silence"), word);
+    },
+    /* фраза кончилась: сама или мы перестали ждать */
+    next = (ended) => {
+      clearTimeout(watch);
+      if (!ended) free(me.ear);
+      me.ear = null;
+      if (part) short = silent = 0;
+      else {
+        silent++;
+        if (Date.now() - began < 1000) short++;
+      }
+      said = all();
+      part = "";
+      if (short > 2 || silent > 6) finish(said ? "cut" : "silence");
+      else again = setTimeout(open, byPhrase ? 300 : 120);
     },
     open = () => {
       if (now !== me) return;
-      const ear = new (Listener())();
+      let ear;
+      try {
+        ear = new (Listener())();
+      } catch (e) {
+        return setTimeout(() => finish("off"));
+      }
       me.ear = ear;
-      me.on = true;
       began = Date.now();
       ear.lang = lang() === "ru" ? "ru-RU" : "en-US";
       ear.interimResults = true;
-      ear.continuous = whole;
+      ear.continuous = !byPhrase;
+      ear.onstart = ear.onaudiostart = () => {
+        first = false;
+        clearTimeout(watch);
+      };
       ear.onresult = (e) => {
-        if (now !== me || me.ear !== ear || word) return;
+        if (now !== me || word) return;
+        const was = part;
         part = [...e.results]
           .map((r) => r[0].transcript.trim())
           .join(" ")
           .trim();
-        if (!all()) return;
-        fails = 0;
+        if (!all() || part === was) return;
         waiting();
+        clearTimeout(watch);
+        if (byPhrase) watch = setTimeout(next, STUCK);
         clearTimeout(sure);
         const [text, end] = command(all());
         onText(digits(text));
         if (end)
-          sure = setTimeout(() => {
-            word = end;
-            me.stop();
-          }, SURE);
+          sure = setTimeout(
+            () => {
+              word = end;
+              finish("");
+            },
+            end === "add" &&
+              MONEY_IN.test(text) &&
+              /(?:добав|запи|сохран|add|save)[^ ]*$/i.test(bare(all()))
+              ? SURE_MONEY
+              : SURE,
+          );
       };
       ear.onerror = (e) => {
         if (/^(?:no-speech|aborted)$/.test(e.error)) return;
-        why = /^(?:not-allowed|audio-capture)$/.test(e.error)
-          ? said || fails || part
-            ? "cut"
-            : "denied"
-          : "off";
+        finish(
+          e.error === "service-not-allowed"
+            ? "dictation"
+            : /^(?:not-allowed|audio-capture)$/.test(e.error)
+              ? all() || !first
+                ? "cut"
+                : "denied"
+              : "off",
+        );
       };
-      /* браузер сам замолкает после паузы: слушаем дальше */
       ear.onend = () => {
-        if (now !== me || me.ear !== ear) return;
-        me.on = false;
-        said = all();
-        part = "";
-        if (Date.now() - began < 700) fails++;
-        if (fails > 4) why ||= "cut";
-        if (me.last || why) finish();
-        else me.again = setTimeout(open, 120);
+        if (now === me && me.ear === ear) next(true);
       };
+      watch = setTimeout(
+        () => finish(all() ? "cut" : "off"),
+        first ? DEAF_FIRST : DEAF,
+      );
       try {
         ear.start();
       } catch (e) {
-        why = "off";
-        finish();
+        setTimeout(() => finish("off"));
       }
     };
   me.quiet = () => {
-    clearTimeout(me.again);
-    clearTimeout(sure);
-    clearTimeout(idle);
-    clearTimeout(me.late);
+    for (const t of [again, sure, idle, watch]) clearTimeout(t);
   };
-  me.stop = () => {
-    if (me.last) return;
-    me.last = true;
-    me.quiet();
-    try {
-      me.ear.stop();
-    } catch (e) {}
-    /* между фразами или если браузер не ответил */
-    me.late = setTimeout(finish, 600);
-  };
+  me.stop = () => finish("");
   now = me;
   waiting();
   open();
@@ -172,7 +223,7 @@ export function hush() {
   const me = now;
   now = null;
   me?.quiet();
-  me?.ear?.abort();
+  free(me?.ear);
 }
 /* приложение свернули: микрофон не держим */
 document.addEventListener("visibilitychange", () => {
@@ -319,6 +370,8 @@ export function digits(text) {
           : m,
       )
       .replace(/\b([ap])\.\s?m\b\.?/gi, "$1m")
+      /* конец предложения остаётся запятой: по нему отличаем одно дело от другого */
+      .replace(/([a-zа-яё]{4,}|\d)\.+(?=\s+\S)/gi, "$1,")
       .replace(/\.+(?=\s|$)/g, "")
       .split(/\s+/)
       .filter(Boolean),

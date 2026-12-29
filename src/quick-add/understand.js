@@ -1,4 +1,4 @@
-import { qaParse, qaNum, QA_CATS, QA_TASKV } from "./parser.js";
+import { qaParse, qaNum, QA_CATS, QA_IN, QA_TASKV } from "./parser.js";
 import { addDays, dow, nextMonth, today, znow, pad } from "../shared/dates.js";
 
 /* Понимает короткую небрежную фразу и решает, куда она относится: в работу, в календарь
@@ -88,7 +88,7 @@ function spell(word) {
     ) || word
   );
 }
-function words(text) {
+export function words(text) {
   const s = String(text || "")
     .replace(/\s+/g, " ")
     /* «1,5к» и «2 тыс» — тысячи; «к врачу» не трогаем */
@@ -111,7 +111,7 @@ const DEBT =
 const TO_ME =
   / мне (?:должен|должна|должны|вернут|отдадут)| (?:должен|должна|должны) мне | одолжил[аи]? | owes me | lent /i;
 const PAST =
-  / (?:потратил|заплатил|купил|оплатил|отдал|съел|взял|получил|заработал|spent|paid|bought|received|earned|got)[аи]?(?= )/i;
+  / (?:потратил|заплатил|купил|оплатил|отдал|съел|взял|получил|заработал|подарил|перев[её]л|скинул|продал|вернул|приш[её]л|пришл|spent|paid|bought|received|earned|got|sold)[аиоу]?(?= )/i;
 
 const stem = (w) => w.toLowerCase().slice(0, 5);
 /** Слова, по которым узнаём дело; глаголы вроде «купить» общие, по ним не судим. */
@@ -145,8 +145,9 @@ function monthDay(n) {
  * Разбирает фразу в черновик записи.
  * @param {string} text
  * @param {Record<string, string>} [taught] слова, для которых человек сам выбрал «личное» или «работа»
+ * @param {string} [base] день, названный раньше в той же фразе
  */
-export function understand(text, taught = {}) {
+export function understand(text, taught = {}, base = "") {
   let s = words(text);
   const whole = s,
     cut = (r) => {
@@ -154,7 +155,21 @@ export function understand(text, taught = {}) {
       if (m) s = s.replace(m[0], " ");
       return m;
     };
-  const past = PAST.test(s);
+  const past = PAST.test(s),
+    owed = DEBT.test(s),
+    /* «вернула долг»: он уже отдан, напоминать не о чем */
+    repaid = past && / вернул[аи]? | returned | paid back /i.test(s);
+  if (past && !owed) {
+    cut(re("(?:я|мы|i|we)(?= )"));
+    cut(re("(?:мне|нам)"));
+    cut(re("(?:еще|ещё|another)"));
+    /* глагол здесь только сообщает, что деньги пришли */
+    cut(
+      re(
+        "(?:пришл[аои]|приш[её]л|подарили|перевели|скинули|заплатили|вернули)",
+      ),
+    );
+  }
   let side = "",
     every = "",
     days = [],
@@ -254,7 +269,9 @@ export function understand(text, taught = {}) {
       re(`(?:(?:в|к|с|at|from) )?(\\d{1,2})[:.-](\\d{2})(?: ?${HALF})?${TILL}`),
     )) ||
     (m = cut(
-      re(`(?:в|к|с|at|from) (\\d{1,2})()(?: ?${HALF})?${TILL}(?! (?:лей|раз))`),
+      re(
+        `(?:в|к|с|at|from) (\\d{1,2})()(?: ?${HALF})?${TILL}(?! (?:лей|раз|январ|феврал|март|апрел|ма[яй] |июн|июл|август|сентябр|октябр|ноябр|декабр|числ))`,
+      ),
     ))
   ) {
     const half = (m[3] || "").toLowerCase(),
@@ -333,7 +350,8 @@ export function understand(text, taught = {}) {
   }
   /* «в пятницу … раз в неделю в субботу»: это два разных дня */
   const extra = every === "week" ? named.filter((d) => !days.includes(d)) : [];
-  if (!date) date = p.date || "";
+  if (!date) date = p.date || base;
+  const dated = !!date || dom > 0;
   if (!date && dom && every !== "week") date = monthDay(dom);
   let more = [];
   if (!date && every === "week") {
@@ -358,9 +376,13 @@ export function understand(text, taught = {}) {
   if (every === "month" && !dom) dom = +(date || today()).slice(8);
 
   /* что это */
-  const debt = amount > 0 && DEBT.test(whole),
+  const debt = amount > 0 && owed && !repaid,
     toMe = debt && TO_ME.test(whole),
-    income = p.txType === "in" || toMe,
+    income =
+      p.txType === "in" ||
+      QA_IN.test(whole) ||
+      toMe ||
+      (repaid && owed && / (?:мне|нам|me) /i.test(whole)),
     cat = p.cat,
     leisure = !!cat && /^(sport|fun|food|beauty)$/.test(cat.id);
   if (debt)
@@ -417,6 +439,7 @@ export function understand(text, taught = {}) {
     side: now || bill ? "life" : side,
     place: now ? "money" : bill ? "bill" : side === "work" ? "work" : "cal",
     date: date || today(),
+    dated,
     more,
     time,
     every,
