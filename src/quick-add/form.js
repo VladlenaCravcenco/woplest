@@ -42,8 +42,6 @@ export var QA_T = {
     sIn: "Доход. Запишу в финансы",
     sBill: "Платёж. Напомню каждый месяц",
     sBillQuiet: "Платёж. Запишу на каждый месяц",
-    intro:
-      "Можно коротко и с ошибками. Я сама разберу дату, время, сумму и повтор и пойму, куда это положить.",
     tries: "Например",
     freq: "Частое",
     recent: "Недавнее",
@@ -125,8 +123,6 @@ export var QA_T = {
     sIn: "Income. Goes to Finance",
     sBill: "Bill. I will remind you monthly",
     sBillQuiet: "Bill. Saved for every month",
-    intro:
-      "Short and messy is fine. I work out the date, time, amount and repeat, and where it belongs.",
     tries: "For example",
     freq: "Frequent",
     recent: "Recent",
@@ -339,7 +335,7 @@ function monthSum(d) {
 /** Что сейчас думает орб: цвет раздела и короткая фраза. */
 function mood(typing) {
   const d = QA.d;
-  if (!d) return orbSay("", qt("listen"));
+  if (!d) return orbSay("", qt("listen"), 0);
   const when = d.useWhen && /^(cal|work)$/.test(d.place) ? d.place : "",
     fin = d.useMoney && parseAmt(d.amount) > 0 ? "fin" : "",
     tone = [when, fin].filter(Boolean).join("-"),
@@ -358,7 +354,15 @@ function mood(typing) {
             : d.type === "in"
               ? "sIn"
               : "sOut";
-  orbSay(tone, qt(text), typing, qt("think"));
+  /* чем больше понятно, тем полнее шар */
+  const known = [d.title.trim(), when, when && d.time, fin].filter(Boolean);
+  orbSay(
+    tone,
+    qt(text),
+    tone ? Math.min(1, 0.25 + known.length * 0.22) : 0,
+    typing,
+    qt("think"),
+  );
 }
 
 function plate(part, tint, ico, name, on, big, small) {
@@ -697,7 +701,6 @@ function start() {
           : null,
       );
   return [
-    h("p", { class: "qa-note" }, qt("intro")),
     h(
       "p",
       { class: "qa-ex" },
@@ -733,22 +736,48 @@ function settle(box) {
     if (now - born[key] > 700) continue;
     el.animate(
       [
-        { opacity: 0, transform: "translateY(14px) scale(0.96)" },
+        /* вылетает из шара и пружинит на месте */
+        { opacity: 0, transform: "translateY(-46px) scale(0.6)" },
+        { opacity: 1, transform: "translateY(5px) scale(1.03)", offset: 0.55 },
+        { opacity: 1, transform: "translateY(-1px) scale(0.99)", offset: 0.8 },
         { opacity: 1, transform: "none" },
       ],
       {
         duration: 700,
-        easing: "cubic-bezier(0.25, 0.6, 0.3, 1)",
+        easing: "ease-out",
         fill: "backwards",
         delay: born[key] - now,
       },
     );
   }
 }
+/* Пока окно подвигается, легко промахнуться мимо кнопок внизу: такое нажатие ничего не решает. */
+let moved = -1e9,
+  missed = false;
+/** Всё по центру: когда содержимого прибавилось, шар и поле плавно подвигаются. */
+function glide(change) {
+  const kids = [...document.querySelectorAll("#qa-ov .qa > *")],
+    top = kids[0]?.getBoundingClientRect().top;
+  change();
+  if (!kids[0]?.animate || !moving()) return;
+  for (const el of kids)
+    for (const a of el.getAnimations()) if (a.id === "glide") a.cancel();
+  const d = top - kids[0].getBoundingClientRect().top;
+  if (Math.abs(d) < 1) return;
+  moved = performance.now();
+  for (const el of kids)
+    el.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], {
+      id: "glide",
+      duration: 720,
+      easing: "cubic-bezier(0.3, 1.2, 0.4, 1)",
+    });
+}
 let shown = "";
 export function qaBody() {
   const box = document.getElementById("qa-body");
-  if (!box) return;
+  if (box) glide(() => fillBody(box));
+}
+function fillBody(box) {
   const a = document.activeElement,
     key = box.contains(a) && a.dataset.k,
     was = shown;
@@ -775,7 +804,7 @@ function grow(el) {
   el.style.height = el.scrollHeight + "px";
 }
 /* Галочка на клавиатуре или нажатие мимо сразу добавляют. Если есть вопрос, ждём ответа. */
-const certain = () => QA.open && qaReady() && !QA.d.split;
+const certain = () => QA.open && !missed && qaReady() && !QA.d.split;
 
 export function qaOpen(prefill) {
   if (QA.open) {
@@ -791,6 +820,7 @@ export function qaOpen(prefill) {
   QA.part = "";
   shown = "";
   born = {};
+  missed = false;
   QA.prevFocus = document.activeElement;
   const [orbEl, orbLine] = orbNew(),
     inp = h("textarea", {
@@ -803,12 +833,12 @@ export function qaOpen(prefill) {
       placeholder: qt("ph"),
       "aria-label": qt("title"),
       oninput: (e) => {
-        grow(e.target);
+        glide(() => grow(e.target));
         qaOnText(e.target.value);
       },
       onkeydown: enter,
       onblur: (e) => {
-        if (certain() && leaving(e, e.target.closest(".qa"))) qaCreate();
+        if (certain() && leaving(e, e.target.closest(".qa-ov"))) qaCreate();
       },
     }),
     ov = h(
@@ -819,10 +849,23 @@ export function qaOpen(prefill) {
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "qa-t",
+        onpointerdown: (e) => {
+          const foot = document
+            .getElementById("qa-foot")
+            .getBoundingClientRect();
+          missed =
+            blank(e.target) &&
+            performance.now() - moved < 750 &&
+            foot.height > 0 &&
+            e.clientY > foot.top - 90 &&
+            e.clientY < foot.bottom + 90 &&
+            e.clientX > foot.left &&
+            e.clientX < foot.right;
+        },
         onmousedown: (e) => {
-          if (!blank(e.target)) return;
+          if (!blank(e.target) || missed) return;
           if (certain()) qaCreate();
-          else if (e.target === ov && !QA.d?.split) qaClose();
+          else if (!QA.d?.split && !e.target.closest(".qa > *")) qaClose();
         },
       },
       h(
@@ -837,17 +880,6 @@ export function qaOpen(prefill) {
             { class: "qa-ht" },
             h("h2", { id: "qa-t" }, qt("title")),
             orbLine,
-          ),
-          h(
-            "button",
-            {
-              type: "button",
-              class: "ib",
-              title: qt("close"),
-              "aria-label": qt("close"),
-              onclick: qaClose,
-            },
-            icon("close"),
           ),
         ),
         inp,
@@ -872,9 +904,38 @@ export function qaOpen(prefill) {
           ),
         ),
       ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "ib",
+          title: qt("close"),
+          "aria-label": qt("close"),
+          onclick: qaClose,
+        },
+        icon("close"),
+      ),
     );
   document.body.appendChild(ov);
   document.body.classList.add("qa-lock");
+  /* над клавиатурой телефона: середина того, что от экрана осталось */
+  const view = window.visualViewport,
+    fit = () => {
+      if (!ov.isConnected || !QA.open) {
+        view.removeEventListener("resize", fit);
+        view.removeEventListener("scroll", fit);
+        return;
+      }
+      glide(() => {
+        ov.style.setProperty("--vh", view.height + "px");
+        ov.style.setProperty("--vt", view.offsetTop + "px");
+      });
+    };
+  if (view) {
+    fit();
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+  }
   inp.value = QA.text;
   if (typed()) qaOnText(QA.text);
   else qaBody();

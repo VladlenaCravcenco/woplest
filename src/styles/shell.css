@@ -538,8 +538,11 @@ body::after {
     margin: 8px;
   }
   /* открыто окно: полосы за панелями темнеют вместе с экраном */
-  html:has(> body:is(.sheet-lock, .qa-lock)) {
+  html:has(> body.sheet-lock) {
     background: color-mix(in srgb, var(--bg) 57%, #0d1016);
+  }
+  html:has(> body.qa-lock) {
+    background: color-mix(in srgb, var(--bg) 20%, #0d1016);
   }
 }
 @media print {
