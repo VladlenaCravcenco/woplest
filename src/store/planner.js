@@ -1,4 +1,5 @@
 import { storeKey, state, viewWeek } from "../runtime.js";
+import { carryPersonal, fillRepeats } from "../calendar/repeats.js";
 import { today, inWeek } from "../shared/dates.js";
 
 export function loadLocal(k) {
@@ -59,5 +60,7 @@ export function normalize() {
       }
     });
   });
+  if (carryPersonal()) ch = true;
+  if (fillRepeats()) ch = true;
   return ch;
 }

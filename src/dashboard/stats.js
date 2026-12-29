@@ -106,6 +106,7 @@ export var DT = {
     noPrev: "Пока нет данных за прошлую неделю для сравнения.",
     timeline: "Хронология дня",
     tlEmpty: "На сегодня больше ничего не запланировано",
+    soon: "Скоро",
     tlAny: "В течение дня",
     tlPay: "Платёж",
     prio: "Важные задачи",
@@ -230,6 +231,7 @@ export var DT = {
     noPrev: "No data for last week yet to compare.",
     timeline: "Today's timeline",
     tlEmpty: "Nothing else planned for today",
+    soon: "Coming up",
     tlAny: "Any time today",
     tlPay: "Payment",
     prio: "Priority tasks",
@@ -560,6 +562,16 @@ export function dashTimeline(S) {
     return (a.t || "") < (b.t || "") ? -1 : (a.t || "") > (b.t || "") ? 1 : 0;
   });
   return items;
+}
+/** Ближайшие личные напоминания на неделю вперёд; повтор показываем один раз. */
+export function dashSoon(S) {
+  var seen = new Set(),
+    end = addDays(S.td, 7);
+  return state.personal.events
+    .filter((e) => e.remind && !e.done && e.date > S.td && e.date <= end)
+    .sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1))
+    .filter((e) => !e.rid || (!seen.has(e.rid) && seen.add(e.rid)))
+    .slice(0, 4);
 }
 /** Что осталось на сегодня: счётчики в боковом меню. */
 export function navCounts() {

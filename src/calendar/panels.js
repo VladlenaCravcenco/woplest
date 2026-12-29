@@ -17,6 +17,7 @@ import {
 } from "./events.js";
 import { openTask, pressCheck, stepsRule } from "../tasks/actions.js";
 import { tasksOn } from "../tasks/week.js";
+import { stopRepeat } from "./repeats.js";
 import { fileBtn, fileTag, filesEl } from "../tasks/attachments.js";
 import { render } from "../shell/render.js";
 import { dm, fullDay, today, newId, znow } from "../shared/dates.js";
@@ -81,32 +82,56 @@ export function evCard(e, showDate) {
           },
           icon("edit"),
         ),
-        sure
-          ? h(
-              "button",
-              {
-                class: "delbtn sure",
-                onclick: function () {
-                  deleteEv(e.id);
-                },
-              },
-              t("delSure"),
-            )
-          : h(
-              "button",
-              {
-                class: "ib",
-                title: t("del"),
-                "aria-label": t("del"),
-                onclick: function () {
-                  ui.pDel = e.id;
-                  render();
-                },
-              },
-              icon("trash"),
-            ),
+        h(
+          "button",
+          {
+            class: "ib",
+            title: t("del"),
+            "aria-label": t("del"),
+            "aria-expanded": String(sure),
+            onclick: function () {
+              ui.pDel = sure ? null : e.id;
+              render();
+              /* на телефоне выбор не должен прятаться под меню */
+              document
+                .querySelector(".delpick")
+                ?.scrollIntoView?.({ block: "center" });
+            },
+          },
+          icon("trash"),
+        ),
       ),
     ),
+    sure
+      ? h(
+          "div",
+          { class: "delpick" },
+          h(
+            "button",
+            {
+              class: "delbtn sure",
+              onclick: function () {
+                deleteEv(e.id);
+              },
+            },
+            t(e.rid ? "delOne" : "delSure"),
+          ),
+          e.rid
+            ? h(
+                "button",
+                {
+                  class: "delbtn sure",
+                  onclick: function () {
+                    ui.pDel = null;
+                    stopRepeat(e);
+                    render();
+                  },
+                },
+                t("delNext"),
+              )
+            : null,
+        )
+      : null,
     h(
       "div",
       { class: "meta" },
@@ -121,6 +146,13 @@ export function evCard(e, showDate) {
         D[L].cats[e.cat],
       ),
       e.remind ? h("span", { class: "tag pin" }, icon("bell")) : null,
+      e.rid
+        ? h(
+            "span",
+            { class: "tag pin", role: "img", "aria-label": t("repL") },
+            icon("repeat"),
+          )
+        : null,
       e.linked && (e.costs || []).length
         ? h(
             "span",

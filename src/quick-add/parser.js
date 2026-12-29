@@ -111,6 +111,14 @@ export var QA_CATS = [
     re: /(врач|доктор|стоматолог|зуб|аптек|анализ|клиник|больниц|массаж|лекарств|поликлиник|doctor|dentist|pharmacy|clinic|hospital|massage|medicine|checkup)/i,
   },
   {
+    id: "beauty",
+    ru: "Красота",
+    en: "Beauty",
+    ecat: "errands",
+    fin: null,
+    re: /(маникюр|педикюр|парикмах|стрижк|барбер|косметолог|ресниц|бров[иь]|(?:^|[^а-яё])салон|manicure|haircut|barber|hairdresser)/i,
+  },
+  {
     id: "transport",
     ru: "Транспорт",
     en: "Transport",
@@ -169,7 +177,8 @@ export var QA_CATS = [
 ];
 export var QA_TASKV =
   /^(купить|позвонить|сделать|написать|отправить|оплатить|забрать|сдать|подготовить|заказать|записаться|проверить|купи|позвони|сделай|напиши|отправь|оплати|забери|сдай|подготовь|закажи|buy|call|send|write|pay|pick up|finish|prepare|order|book|check|email|text|renew|submit|clean|fix)(?![а-яa-zё])/i;
-export function qaParse(text, base) {
+/** dated: день уже найден снаружи, поэтому число в конце — не обязательно сумма. */
+export function qaParse(text, dated) {
   var raw = String(text || "").trim(),
     w = " " + raw + " ",
     td = today(),
@@ -537,6 +546,7 @@ export function qaParse(text, base) {
   if (
     !out.amount &&
     (m = /^\s*(.*?\D)\s+(\d+(?:[.,]\d{1,2})?)\s*$/.exec(w)) &&
+    !dated &&
     !date &&
     !tm
   ) {
@@ -545,6 +555,7 @@ export function qaParse(text, base) {
   } else if (
     !out.amount &&
     (m = /^\s*(\d+(?:[.,]\d{1,2})?)\s+([^\d].*)$/.exec(w)) &&
+    !dated &&
     !date &&
     !tm
   ) {
@@ -580,7 +591,7 @@ export function qaParse(text, base) {
   );
   for (var k = 0; k < 3; k++)
     t = t
-      .replace(/^(?:в|во|на|по|за|к|и|с|the|a|an|at|on|for)\s+/i, "")
+      .replace(/^(?:в|во|на|по|за|и|с|the|a|an|at|on|for)\s+/i, "")
       .replace(/\s+(?:в|во|на|по|за|к|и|с|at|on|for|in|by)$/i, "");
   t = t.replace(/^[\s.\-–—:]+|[\s.\-–—:]+$/g, "").trim();
   if (t) t = t.charAt(0).toUpperCase() + t.slice(1);

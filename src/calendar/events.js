@@ -1,5 +1,6 @@
 import { ui, state, save, beep } from "../runtime.js";
-import { today, parse, iso, znow, newId } from "../shared/dates.js";
+import { fillRepeats } from "./repeats.js";
+import { today, parse, iso, znow, newId, addDays } from "../shared/dates.js";
 import { D, lang, t } from "../i18n/messages.js";
 import { formDone, sheetEdit } from "../shell/sheets.js";
 import { render } from "../shell/render.js";
@@ -26,6 +27,14 @@ import { h, icon } from "../shared/ui.js";
 export function pInit() {
   if (!ui.pAnchor) ui.pAnchor = today();
   if (!ui.pSel) ui.pSel = today();
+  /* листаем далеко вперёд: повторы дописываются до видимого месяца, но не дальше двух лет */
+  const seen = addDays(addMonths(ui.pAnchor, 2), 7);
+  if (
+    seen > addDays(today(), 92) &&
+    seen < addDays(today(), 760) &&
+    fillRepeats(seen)
+  )
+    save();
 }
 export function addMonths(s, n) {
   var d = parse(s);
@@ -209,8 +218,9 @@ export function syncEvCosts(e) {
   if (!e.linked) return;
   (e.costs || []).forEach(function (c) {
     f.tx.push({
-      id: newId(),
-      type: "out",
+      /* id постоянный: два устройства не запишут один расход дважды */
+      id: e.id + "-" + c.id,
+      type: c.type || "out",
       amount: c.amount,
       cur: c.cur,
       fx: c.fx,

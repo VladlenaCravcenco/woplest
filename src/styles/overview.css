@@ -255,6 +255,14 @@
 .dash .dprow .dtt {
   flex: 1 1 170px;
 }
+.dash .dsoon {
+  margin: 14px 0 4px;
+  color: var(--ink-3);
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
 .dash .dlist .dt {
   min-width: 44px;
   color: var(--ink-2);

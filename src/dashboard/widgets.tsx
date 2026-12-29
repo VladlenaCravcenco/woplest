@@ -8,6 +8,7 @@ import {
   dashCfg,
   dashLimit,
   dashTimeline,
+  dashSoon,
   dashPrio,
 } from "./stats.js";
 import { fmin, outCats, catName } from "../finance/transactions.js";
@@ -16,9 +17,10 @@ import { ui, PHONE } from "../runtime.js";
 import { goalList, gt, goalStat } from "../finance/goals.js";
 import { setBoard } from "../shell/navigation.js";
 import { openLimits } from "../settings/home.js";
-import { dm } from "../shared/dates.js";
+import { dm, dow } from "../shared/dates.js";
+import { openCalendar } from "../tasks/week.js";
 import type { Step, Task } from "../tasks/types";
-import { lang, t } from "../i18n/messages.js";
+import { D, lang, t } from "../i18n/messages.js";
 import { openTask, pressCheck, stepsRule } from "../tasks/actions.js";
 import { subStats, subsOf } from "../tasks/views.js";
 
@@ -408,8 +410,16 @@ export function wWeek(S: Stats) {
     </section>
   );
 }
+interface Soon {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  rid?: string;
+}
 export function wTimeline(S: Stats) {
   const items = dashTimeline(S),
+    soon: Soon[] = dashSoon(S),
     go = () => dashGo("personal", {});
   return (
     <section className="dw dw-h" onClick={cardGo(go)}>
@@ -448,6 +458,8 @@ export function wTimeline(S: Stats) {
             );
           })}
         </ul>
+      ) : soon.length ? (
+        <p className="dempty">{dt("tlEmpty")}</p>
       ) : (
         <div className="dempty">
           <p>{dt("tlEmpty")}</p>
@@ -456,6 +468,30 @@ export function wTimeline(S: Stats) {
           </button>
         </div>
       )}
+      {soon.length ? (
+        <>
+          <h3 className="dsoon">{dt("soon")}</h3>
+          <ul className="dlist">
+            {soon.map((e) => (
+              <li key={e.id}>
+                <button
+                  type="button"
+                  className="drow"
+                  onClick={() => openCalendar(e.date)}
+                >
+                  <span className="dt">
+                    {D[lang()].days[dow(e.date)] + " " + (e.time || "")}
+                  </span>
+                  <span className="dico" aria-hidden="true">
+                    <Icon name={e.rid ? "repeat" : "bell"} />
+                  </span>
+                  <span className="dtt">{e.title}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
     </section>
   );
 }

@@ -33,11 +33,11 @@ const STEPS = [
     at: "#qa-fab, .nav-add",
     ru: [
       "Быстрая запись",
-      "Напиши обычной фразой, например «завтра в 19:00 теннис», и запись попадёт в нужный раздел.",
+      "Напиши как получится, например «теннис пятница 10 утра 500 лей». Дата, сумма и раздел определятся сами.",
     ],
     en: [
       "Quick add",
-      "Type a plain phrase such as “tennis tomorrow at 19:00” and it lands in the right section.",
+      "Type it any way you like, such as “tennis friday 10am 500 lei”. The date, amount and section are worked out for you.",
     ],
   },
   {

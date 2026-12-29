@@ -23,6 +23,7 @@ body[data-sec="work"],
   --tone-grad: linear-gradient(110deg, #2f5cb8, #4573d2);
 }
 body[data-sec="personal"],
+.qp.q-cal,
 .dash .h-two {
   --hero-grad: #0f7068;
   --hero-grad-2: #0f7068;
@@ -33,7 +34,7 @@ body[data-sec="personal"],
   --tone-grad: linear-gradient(110deg, #0f7068, #1a7f75);
 }
 body[data-sec="finance"],
-:is(.qa-choice, .qa-liquid > *).h-two {
+.qp.h-two {
   --hero-grad: #6547b3;
   --hero-grad-2: #7049b4;
   --glow: #7c5ac9;

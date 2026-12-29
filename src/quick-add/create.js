@@ -1,249 +1,228 @@
 import { QA, state, save, ui } from "../runtime.js";
 import {
-  qaCanAdd,
   qaFmtDate,
   qt,
   qaRemember,
   qaClose,
   qaSnack,
   qaOpen,
+  qaReady,
 } from "./form.js";
+import { stems } from "./understand.js";
 import {
   fmin,
   parseAmt,
   rateOf,
-  noRate,
   addCustomCat,
-  money,
   catName,
 } from "../finance/transactions.js";
-import { today, znow, newId, inWeek, mondayOf } from "../shared/dates.js";
-import { lang } from "../i18n/messages.js";
+import {
+  today,
+  znow,
+  newId,
+  mondayOf,
+  dow,
+  addDays,
+  pad,
+} from "../shared/dates.js";
 import { syncEvCosts } from "../calendar/events.js";
-import { curWeek } from "../store/planner.js";
+import { addRepeat, daysOf } from "../calendar/repeats.js";
 import { showDay, inReach, openCalendar } from "../tasks/week.js";
 import { taskDates } from "../tasks/actions.js";
-import { planOf } from "../finance/planning.js";
 import { render } from "../shell/render.js";
 import { h, icon } from "../shared/ui.js";
 import { setBoard } from "../shell/navigation.js";
-import { addPP, linkPPTask } from "../finance/payments.js";
 
-function addScheduledTask(title, date) {
-  var weekId = mondayOf(date),
-    w = state.weeks.find(function (x) {
-      return x.id === weekId;
-    });
+/* время на сегодня уже прошло: напоминать поздно */
+function late(date, time) {
+  const now = znow();
+  return date === today() &&
+    (time || "09:00") <= pad(now.getHours()) + ":" + pad(now.getMinutes())
+    ? date
+    : "";
+}
+function addTask(d, date) {
+  const id = mondayOf(date);
+  let w = state.weeks.find((x) => x.id === id);
   if (!w) {
-    w = { id: weekId, tasks: [] };
+    w = { id, tasks: [] };
     state.weeks.push(w);
   }
-  var task = {
-    id: newId(),
-    title: title,
-    ...taskDates(date, today()),
-    status: "todo",
-    urgent: false,
-    pin: false,
-    notes: "",
-    remind: "",
-    firedOn: "",
-    snooze: 0,
-    doneOn: "",
-  };
+  const remind = d.remind ? d.time || "09:00" : "",
+    task = {
+      id: newId(),
+      title: d.title,
+      ...taskDates(date, today()),
+      status: "todo",
+      urgent: !!d.urgent,
+      pin: !!d.every,
+      ...(d.every === "month" ? { every: "month", dom: d.dom } : {}),
+      notes: "",
+      remind,
+      firedOn: remind ? late(date, remind) : "",
+      snooze: 0,
+      doneOn: "",
+    };
   w.tasks.push(task);
-  return { week: w, task: task };
+  return task;
 }
-function qaFinish(made, nav, noRate, cur) {
+function addEvent(d, date, cost) {
+  const e = {
+    id: newId(),
+    title: d.title,
+    date,
+    time: d.time,
+    cat: d.ecat,
+    remind: !!d.remind,
+    kind: "event",
+    done: false,
+    snooze: 0,
+    firedOn: late(date, d.time),
+    /* дело без времени, если не сделано, перейдёт на завтра */
+    ...(d.time || cost ? {} : { carry: true }),
+  };
+  if (cost) {
+    e.costs = [{ ...cost, id: newId() }];
+    e.linked = true;
+  }
+  state.personal.events.push(e);
+  if (cost) syncEvCosts(e);
+  return e;
+}
+/** Первые дни повтора: у каждого дня недели свой ближайший, не раньше даты начала. */
+function starts(d) {
+  if (d.every !== "week") return [d.date, ...(d.more || [])];
+  const all = daysOf(d, d.date, addDays(d.date, 6));
+  return all.includes(d.date) ? all : [d.date, ...all];
+}
+const copy = () =>
+  JSON.stringify([state.weeks, state.personal, state.finance, state.qa]);
+
+export function qaCreate() {
+  const d = QA.d;
+  if (!qaReady()) return;
+  const before = copy(),
+    base = fmin().cur,
+    cur = d.cur || base,
+    amount = d.useMoney ? parseAmt(d.amount) : 0,
+    fx = cur === base ? 1 : rateOf(cur) || 0,
+    made = [];
+  d.title = d.title.trim().slice(0, 200);
+  let nav = null;
+  const fcat = () =>
+    d.fcat === "__new" ? addCustomCat(d.fnew) || "other" : d.fcat || "other";
+  /* человек сам решил, личное это или работа: в следующий раз поймём так же */
+  const taught = QA.touched.side
+    ? Object.fromEntries(stems(d.title).map((w) => [w, d.side]))
+    : null;
+
+  if (d.place === "bill" && amount) {
+    fmin().mand.push({
+      id: newId(),
+      title: d.title || catName(fcat()),
+      amount,
+      cur,
+      day: d.dom,
+      remind: !!d.remind,
+      paid: {},
+      firedOn: "",
+      snooze: 0,
+    });
+    nav = { k: "fin", date: today() };
+  } else if (d.place === "work" && d.useWhen) {
+    for (const date of starts(d)) addTask(d, date);
+    nav = { k: "task", date: d.date };
+  } else if (d.place === "cal" && d.useWhen) {
+    const cost = amount
+      ? { name: "", amount, cur, fx, cat: fcat(), type: d.type }
+      : null;
+    if (!d.every) for (const date of starts(d)) addEvent(d, date, cost);
+    else {
+      /* начало может стоять особняком: «в пятницу, а дальше по субботам» */
+      const alone = d.every === "week" && !d.days.includes(dow(d.date));
+      if (alone) addEvent(d, d.date, cost);
+      addRepeat({
+        id: newId(),
+        title: d.title,
+        time: d.time,
+        cat: d.ecat,
+        remind: !!d.remind,
+        every: d.every,
+        days: d.days,
+        dom: d.dom,
+        from: alone ? addDays(d.date, 1) : d.date,
+        filled: "",
+        cost,
+      });
+      /* сегодняшнее время могло уже пройти */
+      for (const e of state.personal.events)
+        if (e.rid && e.date === today() && !e.firedOn)
+          e.firedOn = late(e.date, e.time);
+    }
+    nav = { k: "ev", date: d.date };
+  }
+  if (amount && (d.place === "money" || d.place === "work" || !d.useWhen)) {
+    if (d.place !== "bill")
+      fmin().tx.push({
+        id: newId(),
+        type: d.type,
+        amount,
+        cur,
+        fx,
+        cat: fcat(),
+        date: d.date,
+        note: d.title,
+      });
+    nav ??= { k: "fin", date: d.date };
+  }
+  if (d.title) made.push(d.title);
+  if (d.useWhen && (d.place === "cal" || d.place === "work"))
+    made.push(qaFmtDate(d.date) + (d.time ? " " + d.time : ""));
+  if (amount) made.push(amount + " " + cur);
+
   qaRemember(QA.text);
+  if (taught)
+    state.qa = { ...state.qa, side: { ...state.qa?.side, ...taught } };
+  QA.text = "";
   save();
   render();
   qaClose();
-  var acts = h(
-    "span",
-    { class: "qa-sa" },
-    nav
-      ? h(
-          "button",
-          {
-            type: "button",
-            onclick: function () {
-              qaGo(nav);
-              var s = document.getElementById("qa-snack");
-              if (s) s.remove();
-            },
-          },
-          qt("show"),
-        )
-      : null,
-  );
+  const act = (label, run) =>
+    h(
+      "button",
+      {
+        type: "button",
+        onclick: () => {
+          document.getElementById("qa-snack")?.remove();
+          run();
+        },
+      },
+      label,
+    );
+  const after = copy();
   qaSnack(
     qt("added") +
       ": " +
-      made.join("  ·  ") +
-      (noRate ? ". " + qt("noRate")(cur) : ""),
-    acts,
+      made.join(" · ") +
+      (amount && !fx ? ". " + qt("noRate")(cur) : ""),
+    h(
+      "span",
+      { class: "qa-sa" },
+      act(qt("undo"), () => {
+        /* с тех пор что-то поменялось: не затираем чужие правки */
+        if (copy() !== after) return qaSnack(qt("noUndo"));
+        [state.weeks, state.personal, state.finance, state.qa] =
+          JSON.parse(before);
+        save();
+        render();
+      }),
+      nav ? act(qt("show"), () => qaGo(nav)) : null,
+    ),
   );
 }
-
-export function qaCreate() {
-  var d = QA.d;
-  if (!qaCanAdd()) return;
-  if (QA.kind !== "quick") {
-    var date = d.date || today(),
-      made = [],
-      nav;
-    if (QA.kind === "task") {
-      var task0 = addScheduledTask(d.title.trim().slice(0, 200), date);
-      made.push(task0.task.title + " · " + qaFmtDate(date));
-      nav = { k: "task", date: date, week: task0.week.id };
-    } else {
-      var values = {
-        who: d.who,
-        what: d.what,
-        amount: d.amount,
-        due: date,
-        note: d.note,
-        remind: d.remind,
-        repeat: d.repeat,
-        time: d.time,
-      };
-      var record = addPP("payment", values);
-      if (!record) return;
-      var linked = linkPPTask(record);
-      ui.ppTab = "pay";
-      made.push(linked.task.title + " · " + qaFmtDate(date));
-      nav = { k: "task", date: date, week: linked.week.id };
-    }
-    qaFinish(made, nav, false, "");
-    return;
-  }
-  var f = fmin(),
-    base = f.cur,
-    td = today(),
-    title = d.title.trim().slice(0, 120),
-    date = d.date || td,
-    amt = parseAmt(d.amount),
-    cur = d.cur || base;
-  var fx = cur === base ? 1 : rateOf(cur) || 0,
-    L = lang(),
-    made = [],
-    nav = null,
-    noRate = false;
-  function fcat() {
-    if (d.fcat === "__new") {
-      return addCustomCat(d.fnew) || "other";
-    }
-    return d.fcat || "other";
-  }
-  var money = d.useMoney && amt > 0,
-    mode = d.mode;
-  if (mode === "event" && !(d.useEvent && title)) mode = "plan";
-  if (d.useEvent && title) {
-    var now = znow(),
-      nm = now.getHours() * 60 + now.getMinutes(),
-      tm = (d.time || "09:00").split(":").map(Number),
-      passed = date === td && tm[0] * 60 + tm[1] <= nm;
-    var ev = {
-      id: newId(),
-      title: title,
-      date: date,
-      time: d.time || "",
-      cat: d.ecat || "other",
-      remind: !!d.remind,
-      kind: "event",
-      done: false,
-      snooze: 0,
-      firedOn: passed ? td : "",
-    };
-    state.personal.events.push(ev);
-    if (money && mode === "event") {
-      ev.costs = [
-        { id: newId(), name: "", amount: amt, cur: cur, fx: fx, cat: fcat() },
-      ];
-      ev.linked = true;
-      syncEvCosts(ev);
-      if (cur !== base && !fx) noRate = true;
-    }
-    made.push(title + " · " + qaFmtDate(date) + (d.time ? " " + d.time : ""));
-    nav = { k: "ev", date: date };
-  }
-  if (d.useTask && title) {
-    var w =
-        state.weeks.filter(function (x) {
-          return inWeek(x, date);
-        })[0] || curWeek(),
-      day = date;
-    if (!inWeek(w, day)) day = inWeek(w, td) ? td : w.id;
-    var rt = d.remind ? d.time || "09:00" : "",
-      rp = rt ? rt.split(":").map(Number) : null,
-      nw = znow();
-    w.tasks.push({
-      id: newId(),
-      title: title,
-      ...taskDates(day, td),
-      status: "todo",
-      urgent: !!d.urgent,
-      pin: !!d.pin,
-      notes: "",
-      remind: rt,
-      firedOn:
-        rt &&
-        day === td &&
-        rp[0] * 60 + rp[1] <= nw.getHours() * 60 + nw.getMinutes()
-          ? td
-          : "",
-      snooze: 0,
-      doneOn: "",
-    });
-    made.push(title);
-    if (!nav) nav = { k: "task", date: day, week: w.id };
-  }
-  if (money && mode !== "event") {
-    var c = fcat();
-    if (mode === "plan") {
-      var pl = planOf(date.slice(0, 7), true);
-      pl[d.txType === "in" ? "inc" : "exp"].push(
-        Object.assign(
-          {
-            id: newId(),
-            name:
-              (title || "").slice(0, 60) ||
-              (d.txType === "in" ? catName(c) : catName(c)),
-            amount: amt,
-            cur: cur,
-            fx: fx,
-          },
-          d.txType === "in" ? {} : { cat: c },
-        ),
-      );
-      made.push(amt + " " + cur + " · " + qt("mPlan").toLowerCase());
-    } else {
-      f.tx.push({
-        id: newId(),
-        type: d.txType === "in" ? "in" : "out",
-        amount: amt,
-        cur: cur,
-        fx: fx,
-        cat: c,
-        date: date,
-        note: title,
-      });
-      made.push((d.txType === "in" ? "+" : "−") + amt + " " + cur);
-    }
-    if (cur !== base && !fx) noRate = true;
-    if (!nav) nav = { k: "fin", date: date };
-  } else if (money && mode === "event" && d.useEvent) {
-    made.push(amt + " " + cur);
-  }
-  qaFinish(made, nav, noRate, cur);
-}
 export function qaGo(n) {
-  if (n.k === "ev") {
-    ui.pSel = n.date;
-    ui.pAnchor = n.date;
-    setBoard("personal");
-  } else if (n.k === "task") {
+  if (n.k === "ev") openCalendar(n.date);
+  else if (n.k === "task") {
     if (!inReach(n.date)) return openCalendar(n.date);
     showDay(n.date);
     setBoard("work");

@@ -104,18 +104,19 @@ body .qa-ov .qa-head button.ib {
   outline-offset: 2px;
 }
 
-/* что добавить: две цветные плашки, как на главной */
-.qa-choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+/* куда попадёт: плашки в цвет раздела, нажатие раскрывает поля */
+.qa-plates {
+  display: flex;
   gap: 12px;
 }
-.qa-choice {
+.qp {
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-height: 188px;
-  padding: 20px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 16px 18px;
   border: 0;
   border-radius: 24px;
   color: #fff;
@@ -124,65 +125,145 @@ body .qa-ov .qa-head button.ib {
   text-align: left;
   cursor: pointer;
 }
-.qa-choice.h-two {
-  background: var(--hero-grad-2);
+.qp-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: auto;
+  padding-bottom: 14px;
+  font-size: 14px;
 }
-.qa-choice b {
-  font-size: 20px;
+.qp-h svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.qp-h svg:last-child {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}
+.qp b {
+  font-size: 19px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
-.qa-choice small {
+.qp small {
   font-size: 14px;
   line-height: 1.35;
 }
-.qa-ci {
+.qp.off {
+  color: var(--ink-2);
+  background: var(--surface-2);
+}
+.qp.off:is(::before, ::after),
+.qp.off .glass {
+  display: none;
+}
+.qp[aria-expanded="true"] {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--ink);
+}
+.qa-say {
   display: flex;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.qa-say svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.qa .qa-name {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.qa-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qa-ask p {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 15px;
+}
+.qa :is(.qa-ask button, .qa-tog, .qa-side button, .qa-days button) {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.qa .qa-ask button {
+  padding-block: 8px;
+  color: var(--surface);
+  background: var(--ink);
+  text-align: left;
+}
+.qa-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qa-side {
+  display: flex;
+  border-radius: 22px;
+  background: var(--surface-2);
+}
+.qa .qa-tog {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: auto;
+  gap: 8px;
+  color: var(--ink-2);
 }
-.qa-ci svg {
-  width: 24px;
-  height: 24px;
+.qa .qa-tog[aria-pressed="true"] {
+  color: var(--ink);
 }
-.qa-cgo {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.16);
-  transition: background 0.2s;
+.qa .qa-tog.urgent[aria-pressed="true"] {
+  color: var(--surface);
+  background: var(--ink);
 }
-.qa-choice:hover .qa-cgo {
-  background: rgb(255 255 255 / 0.3);
-}
-.qa-cgo svg {
+.qa-tog svg {
   width: 16px;
   height: 16px;
 }
-
-/* жидкость при смене шага: рамка повторяет окно, форму рисует liquid.js */
-.qa-liquid {
-  position: fixed;
-  overflow: hidden;
-  border-radius: 28px;
+.qa :is(.qa-side, .qa-days) button[aria-pressed="true"] {
+  color: var(--surface);
+  background: var(--ink);
 }
-.qa-liquid.open {
-  pointer-events: none;
+.qa-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
 }
-.qa-liquid > div {
-  height: 100%;
-  background: var(--hero-grad);
-}
-.qa-liquid > .h-two {
-  background: var(--hero-grad-2);
+.qa .qa-days button {
+  padding: 0;
 }
 
 /* поля */
 .qa-in,
 .qa-f :is(input, select) {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   height: 52px;
@@ -193,6 +274,20 @@ body .qa-ov .qa-head button.ib {
   background: var(--surface-2);
   font: inherit;
   font-size: 16px;
+}
+.qa .qa-in {
+  height: auto;
+  min-height: 60px;
+  max-height: 132px;
+  padding: 18px;
+  border-radius: 20px;
+  font-size: 17px;
+  line-height: 24px;
+  resize: none;
+  overflow: hidden auto;
+}
+.qa-in::placeholder {
+  color: var(--ink-3);
 }
 .qa-f input:is([type="date"], [type="time"]) {
   -webkit-appearance: none;
@@ -223,45 +318,26 @@ body .qa-ov .qa-head button.ib {
   font-size: 14px;
   color: var(--ink-3);
 }
-.qa-f.wide,
-.qa-flags,
-.qa-note {
+.qa-grid > .wide {
   grid-column: 1/-1;
 }
-.qa-reminder {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.qa-reminder > .qa-fk {
-  justify-content: space-between;
-  min-height: 44px;
-}
-.qa-flags {
-  display: flex;
-  gap: 12px 24px;
-  flex-wrap: wrap;
-}
 .qa-fk {
+  min-height: 44px;
   display: flex;
   gap: 10px;
   align-items: center;
   font-size: 16px;
   cursor: pointer;
 }
-.qa-reminder > .qa-fk span {
-  order: -1;
-}
 .qa-note,
-.qa-ex,
-.qa-none {
+.qa-ex {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
   color: var(--ink-3);
 }
 
-/* добавление одной строкой (клавиша Q) */
+/* примеры и недавние фразы */
 .qa-chips {
   display: flex;
   flex-wrap: wrap;
@@ -273,13 +349,13 @@ body .qa-ov .qa-head button.ib {
   height: auto;
   padding: 0;
   border: 0;
-  border-radius: 18px;
+  border-radius: 22px;
   color: var(--ink);
   background: var(--surface-2);
 }
 .qa-hb {
   max-width: min(400px, 65vw);
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 4px 0 14px;
   border: 0;
   color: inherit;
@@ -293,8 +369,8 @@ body .qa-ov .qa-head button.ib {
   cursor: pointer;
 }
 .qa-hx {
-  min-width: 32px;
-  min-height: 36px;
+  min-width: 40px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -305,57 +381,6 @@ body .qa-ov .qa-head button.ib {
 .qa-hx:hover {
   color: var(--danger);
 }
-.qa-pill {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  font-size: 14px;
-}
-.qa-rec {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 14px;
-}
-.qa-rec b {
-  font-weight: 500;
-}
-.qa-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.qa-card {
-  padding: 16px;
-  border-radius: 20px;
-  background: var(--surface-2);
-}
-.qa-card .qa-grid {
-  margin-top: 16px;
-}
-.qa-card .qa-f :is(input, select) {
-  background: var(--surface);
-}
-.qa-ck {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  cursor: pointer;
-}
-.qa-ckt {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 16px;
-}
-.qa-ckt b {
-  font-weight: 500;
-}
-.qa-ckt small {
-  color: var(--ink-3);
-  font-size: 14px;
-}
-
 .qa-foot {
   position: sticky;
   bottom: -24px;
@@ -408,6 +433,10 @@ body .qa-ov .qa-head button.ib {
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
   animation: qasn 0.45s cubic-bezier(0.25, 0.5, 0.25, 1) both;
 }
+.qa-sa {
+  display: flex;
+  gap: 6px;
+}
 .qa-snack button {
   min-height: 40px;
   padding: 0 16px;
@@ -439,18 +468,18 @@ body .qa-ov .qa-head button.ib {
   .qa-head h2 {
     font-size: 22px;
   }
-  .qa-choices {
+  .qa-plates {
     gap: 10px;
   }
-  .qa-choice {
-    min-height: 156px;
-    padding: 16px;
+  .qp {
+    min-height: 116px;
+    padding: 14px;
     border-radius: 22px;
   }
-  .qa-choice b {
+  .qp b {
     font-size: 17px;
   }
-  .qa-choice small {
+  .qp small {
     font-size: 13px;
   }
   .qa-foot {
@@ -460,12 +489,6 @@ body .qa-ov .qa-head button.ib {
   }
   .qa .qa-foot .btn {
     flex: 1;
-  }
-  .qa-liquid {
-    border-radius: 28px 28px 0 0;
-  }
-  .qa-card .qa-f :is(input, select) {
-    padding: 0 10px;
   }
   .qa-snack {
     max-width: calc(100% - 90px);
@@ -575,15 +598,6 @@ body .qa-ov .qa-head button.ib {
     transform: translateY(3px) scale(0.99);
   }
 }
-.qa-new {
-  animation: qacard 0.5s cubic-bezier(0.25, 0.5, 0.25, 1) both;
-}
-@keyframes qacard {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
 @media (max-width: 640px) {
   .qa {
     animation: qasheet 0.5s cubic-bezier(0.25, 0.5, 0.25, 1) both;
@@ -601,7 +615,6 @@ body .qa-ov .qa-head button.ib {
 @media (prefers-reduced-motion: reduce) {
   .qa-ov,
   .qa,
-  .qa-new,
   .qa-fab.hint {
     animation: none !important;
   }

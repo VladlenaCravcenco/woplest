@@ -346,63 +346,59 @@ assert.equal(
   "nav-add",
 );
 document.querySelector(".nav-add").click();
-assert.equal(document.querySelectorAll("#qa-ov .qa-choice").length, 2);
-assert(document.querySelector("#qa-in").hidden);
-document.querySelector("#qa-ov .qa-choice").click();
-let taskFields = document.querySelectorAll("#qa-ov .qa-grid input");
-taskFields[0].value = "Quick dated task";
-taskFields[0].dispatchEvent(new Event("input", { bubbles: true }));
-taskFields[1].value = "";
-taskFields[1].dispatchEvent(new Event("change", { bubbles: true }));
-assert(document.querySelector("#qa-go").disabled);
-taskFields = document.querySelectorAll("#qa-ov .qa-grid input");
-taskFields[1].value = "2026-12-27";
-taskFields[1].dispatchEvent(new Event("change", { bubbles: true }));
-document.querySelector("#qa-go").click();
 const quickState = () =>
   JSON.parse(localStorage.getItem("weekplanner.v1.test"));
+const set = (el, value, event) => {
+  el.value = value;
+  el.dispatchEvent(new Event(event, { bubbles: true }));
+};
+const say = (text) => {
+  if (!document.querySelector("#qa-ov"))
+    document.querySelector(".nav-add").click();
+  set(document.querySelector("#qa-in"), text, "input");
+};
+const part = (name) =>
+  document.querySelector(`#qa-ov [data-part=${name}]`).click();
+assert.equal(document.querySelectorAll("#qa-ov .qp").length, 0);
+assert(document.querySelector("#qa-foot").hidden);
+/* рабочее: задача с выбранной датой, без даты добавить нельзя */
+say("отчёт клиенту завтра");
+part("when");
+let dateField = document.querySelector("#qa-ov input[type=date]");
+set(dateField, "2026-12-27", "change");
+document.querySelector("#qa-go").click();
 let datedTask = quickState()
   .weeks.flatMap((week) => week.tasks)
-  .find((task) => task.title === "Quick dated task");
+  .find((task) => task.title === "Отчёт клиенту");
 assert.equal(datedTask.day, "2026-12-27");
-document.querySelector(".nav-add").click();
-document.querySelectorAll("#qa-ov .qa-choice")[1].click();
-let paymentFields = document.querySelectorAll("#qa-ov .qa-grid input");
-paymentFields[0].value = "Alex";
-paymentFields[0].dispatchEvent(new Event("input", { bubbles: true }));
-paymentFields[1].value = "Rent";
-paymentFields[1].dispatchEvent(new Event("input", { bubbles: true }));
-paymentFields[2].value = "500";
-paymentFields[2].dispatchEvent(new Event("input", { bubbles: true }));
-paymentFields[3].value = "2026-12-28";
-paymentFields[3].dispatchEvent(new Event("change", { bubbles: true }));
-let reminderSwitch = document.querySelector(
-  "#qa-ov .qa-reminder input[type=checkbox]",
-);
-reminderSwitch.checked = true;
-reminderSwitch.dispatchEvent(new Event("change", { bubbles: true }));
-let repeat = document.querySelector("#qa-ov .qa-reminder select");
-repeat.value = "monthly";
-repeat.dispatchEvent(new Event("change", { bubbles: true }));
-let reminderTime = document.querySelector(
-  "#qa-ov .qa-reminder input[type=time]",
-);
-reminderTime.value = "08:15";
-reminderTime.dispatchEvent(new Event("change", { bubbles: true }));
+/* личное с ценой и повтором: календарь и финансы, но не работа */
+const workBefore = quickState().weeks.flatMap((week) => week.tasks).length;
+say("теннис пятница 10 утра 500 лей раз в неделю в субботу");
+assert(document.querySelector("#qa-ov .qa-ask"));
 document.querySelector("#qa-go").click();
-let payment = quickState().pp[0];
-assert.equal(payment.type, "payment");
-assert.equal(payment.due, "2026-12-28");
-assert(payment.remind);
-assert.equal(payment.repeat, "monthly");
-assert.equal(payment.time, "08:15");
-let paymentTask = quickState()
-  .weeks.flatMap((week) => week.tasks)
-  .find((task) => task.id === payment.taskId);
-assert.equal(paymentTask.day, payment.due);
-assert.equal(paymentTask.ppId, payment.id);
-assert.equal(paymentTask.repeat, "monthly");
-assert.equal(paymentTask.repeatDate, payment.due);
+let games = quickState().personal.events.filter((e) => e.title === "Теннис"),
+  byDay = (day) =>
+    games.filter((e) => new Date(e.date + "T12:00").getDay() === day);
+assert.equal(byDay(5).length, 1);
+assert(byDay(6).length >= 12);
+assert.equal(byDay(5).length + byDay(6).length, games.length);
+assert(games.every((e) => e.remind && e.time === "10:00"));
+let spentOn = quickState().finance.tx.filter((x) => x.note === "Теннис");
+assert.equal(spentOn.length, games.length);
+assert(spentOn.every((x) => x.amount === 500 && x.cur === "MDL"));
+assert.equal(
+  quickState().weeks.flatMap((week) => week.tasks).length,
+  workBefore,
+);
+/* «Отменить» возвращает всё как было */
+document.querySelector("#qa-snack .qa-sa button").click();
+assert(!quickState().personal.events.some((e) => e.title === "Теннис"));
+assert(!quickState().finance.tx.some((x) => x.note === "Теннис"));
+/* каждый месяц с суммой: обязательный платёж */
+say("интернет 250 лей каждый месяц 5 числа");
+document.querySelector("#qa-go").click();
+let bill = quickState().finance.mand.find((m) => m.title === "Интернет");
+assert.deepEqual([bill.amount, bill.cur, bill.day], [250, "MDL", 5]);
 // Another tab's copy arrives as is; also lets a test undo a jump in time.
 const loadState = (value) => {
   localStorage.setItem("weekplanner.v1.test", JSON.stringify(value));
@@ -413,6 +409,49 @@ const loadState = (value) => {
     }),
   );
 };
+/* долг, записанный прежней формой: он остаётся у людей в данных */
+const debtId = "debt-task",
+  payment = {
+    id: "debt",
+    type: "payment",
+    who: "Alex",
+    what: "Rent",
+    amount: "500",
+    due: "2026-12-28",
+    note: "",
+    done: false,
+    doneOn: "",
+    remind: true,
+    repeat: "monthly",
+    time: "08:15",
+    taskId: debtId,
+  },
+  withDebt = quickState(),
+  debtTask = {
+    id: debtId,
+    ppId: payment.id,
+    title: "Payment · Alex · Rent · 500",
+    day: payment.due,
+    from: payment.due,
+    status: "todo",
+    urgent: false,
+    pin: false,
+    notes: "",
+    remind: payment.time,
+    repeat: payment.repeat,
+    repeatDate: payment.due,
+    firedOn: "",
+    snooze: 0,
+    doneOn: "",
+    subs: [],
+  };
+withDebt.pp = [payment];
+let debtWeek = withDebt.weeks.find((week) => week.id === "2026-12-28");
+if (!debtWeek)
+  withDebt.weeks.push((debtWeek = { id: "2026-12-28", tasks: [] }));
+debtWeek.tasks.push(debtTask);
+loadState(withDebt);
+assert.equal(quickState().pp[0].taskId, debtId);
 const beforeJump = quickState();
 clock = new Date(2027, 0, 28, 12);
 document.dispatchEvent(new Event("visibilitychange"));

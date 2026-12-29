@@ -661,13 +661,12 @@ export function beep() {
   }
 }
 export var QA = {
-  keys: {},
   open: false,
-  kind: "choose",
   text: "",
   d: null,
+  /* что человек поправил сам и какая плашка раскрыта */
   touched: {},
-  p: null,
+  part: "",
   prevFocus: null,
   snackT: null,
 };
@@ -681,7 +680,7 @@ document.addEventListener("keydown", function (e) {
     var ov = document.getElementById("qa-ov");
     if (!ov) return;
     var els = [].filter.call(
-      ov.querySelectorAll("input,select,button,[tabindex]"),
+      ov.querySelectorAll("input,textarea,select,button,[tabindex]"),
       function (x) {
         return !x.disabled && x.offsetParent !== null;
       },
@@ -716,7 +715,7 @@ document.addEventListener("keydown", function (e) {
       return;
     e.preventDefault();
     qaHinted();
-    qaOpen("", true);
+    qaOpen("");
   }
 });
 window.WOPLEST_QA = { parse: qaParse };
