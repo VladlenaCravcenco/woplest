@@ -7,7 +7,15 @@ import {
   monthWord,
 } from "../dashboard/stats.js";
 import { QA, state, save, ui } from "../runtime.js";
-import { qaFmtDate, qt, qaClose, qaSnack, qaOpen, qaReady } from "./form.js";
+import {
+  askSum,
+  qaFmtDate,
+  qt,
+  qaClose,
+  qaSnack,
+  qaOpen,
+  qaReady,
+} from "./form.js";
 import { stems } from "./understand.js";
 import {
   fmin,
@@ -301,7 +309,7 @@ function payBill(id) {
 }
 
 export function qaCreate() {
-  if (!qaReady()) return;
+  if (!qaReady()) return askSum();
   const before = copy(),
     steps = [],
     all = QA.all,

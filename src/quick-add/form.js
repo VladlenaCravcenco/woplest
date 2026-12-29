@@ -123,6 +123,8 @@ export var QA_T = {
     goal: "Цель",
     target: "Сколько нужно накопить",
     link: "Учесть в остатке месяца",
+    noSum: "Какая сумма?",
+    setSum: "Указать сумму",
     saved: (a, b) => `Будет ${a} из ${b}`,
     savedOnly: (a) => `Будет ${a}`,
     lack: (a) => `Накоплено только ${a}`,
@@ -239,6 +241,8 @@ export var QA_T = {
     goal: "Goal",
     target: "How much do you need",
     link: "Count in the monthly balance",
+    noSum: "How much?",
+    setSum: "Set the amount",
     saved: (a, b) => `Will be ${a} of ${b}`,
     savedOnly: (a) => `Will be ${a}`,
     lack: (a) => `Only ${a} saved`,
@@ -363,6 +367,22 @@ function good(d) {
 }
 export function qaReady() {
   return QA.all.length > 0 && QA.all.every(good);
+}
+const noSum = () =>
+  asCards()
+    ? QA.all.findIndex(
+        (d) => d.place !== "ask" && d.useMoney && !(parseAmt(d.amount) > 0),
+      )
+    : -1;
+/** Открывает карточку, где не названа сумма. */
+export function askSum() {
+  const i = noSum();
+  if (i < 0) return;
+  QA.at = i;
+  QA.d = QA.all[i];
+  QA.part = "c" + i;
+  qaBody();
+  document.querySelector('#qa-part [data-k="amount"]')?.focus();
 }
 /* несколько записей, накопления и ответы показываем карточками */
 const asCards = () =>
@@ -645,7 +665,9 @@ function face(d) {
           "h-two",
           "target",
           qt(d.kind),
-          (d.kind === "wd" ? "−" : "+") + sumOf(d),
+          parseAmt(d.amount)
+            ? (d.kind === "wd" ? "−" : "+") + sumOf(d)
+            : qt("noSum"),
           progress(d) || d.name || qt("noGoal"),
         ];
   if (d.place === "money" || d.place === "bill" || !d.useWhen)
@@ -999,7 +1021,11 @@ function start() {
 }
 function ready() {
   const go = document.getElementById("qa-go");
-  if (go) go.disabled = !qaReady();
+  if (!go) return;
+  /* не хватает только суммы: кнопка ведёт к ней, а не молчит */
+  const ask = noSum() >= 0;
+  go.disabled = !qaReady() && !ask;
+  go.textContent = qt(ask ? "setSum" : "addB");
 }
 /* Плашки появляются по одной, а от буквы к букве остаются на месте. */
 let born = {};
@@ -1146,6 +1172,7 @@ function listen() {
       catchUp();
       /* день под вопросом или нет названия: сначала уточнит */
       if (word === "add" && qaReady() && !QA.d.split) return qaCreate();
+      if (word === "add") askSum();
       micLook(why === "off" && touch() ? "offTouch" : why);
       if (!typed()) mood();
     },

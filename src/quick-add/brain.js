@@ -191,15 +191,18 @@ function saving(raw, ctx) {
     rest = / (?:остальн|остат[о]?к|the rest )/.test(t),
     all = / (?:все|всё|all) /.test(t),
     base = ctx.income || (share ? lastIncome() : null);
+  /* «пришло 500, отложи их на дом»: сумму не повторили, значит всё, что пришло */
+  const them =
+    !amount && !share && !rest && !all && !!ctx.income && (save || move);
   if (!amount || pct) {
     amount = 0;
     if (base && share)
       amount = round((base.amount - (rest ? base.used : 0)) * share);
-    else if (ctx.income && (rest || all))
-      amount = round(ctx.income.amount - (rest ? ctx.income.used : 0));
+    else if (ctx.income && (rest || all || them))
+      amount = round(ctx.income.amount - (all ? 0 : ctx.income.used));
     if (amount) cur = base.cur;
   }
-  const part = !!(share || rest || all);
+  const part = !!(share || rest || all || them);
 
   /* что ещё сказано, кроме денег, цели и общих слов */
   const plain = (w, i) =>

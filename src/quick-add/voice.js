@@ -74,17 +74,18 @@ export const hearing = () => !!now;
 /* отпускаем микрофон после того, как экран уже обновился: на айфоне это может занять время */
 function free(ear) {
   if (!ear) return;
-  ear.onstart =
-    ear.onaudiostart =
-    ear.onresult =
-    ear.onerror =
-    ear.onend =
-      null;
-  setTimeout(() => {
+  let off = false;
+  ear.onstart = ear.onaudiostart = ear.onresult = ear.onerror = null;
+  ear.onend = () => (off = true);
+  const drop = () => {
+    if (off) return;
     try {
       ear.abort();
     } catch (e) {}
-  });
+  };
+  setTimeout(drop);
+  /* айфон иногда пропускает первую просьбу, и микрофон остаётся включённым */
+  setTimeout(drop, 1200);
 }
 
 /**
