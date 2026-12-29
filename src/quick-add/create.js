@@ -1,5 +1,10 @@
 import { orbDock, orbRun, orbStop } from "./orb.js";
-import { dashStats, dmoney } from "../dashboard/stats.js";
+import {
+  dashStats,
+  dmoney,
+  monthMoney,
+  monthWord,
+} from "../dashboard/stats.js";
 import { QA, state, save, ui } from "../runtime.js";
 import {
   qaFmtDate,
@@ -217,6 +222,7 @@ export function qaCreate() {
       );
   talk(
     steps,
+    amount ? d.date : "",
     h(
       "span",
       { class: "qa-sa" },
@@ -232,8 +238,11 @@ export function qaCreate() {
     ),
   );
 }
-/** Сводка: дела на сегодня и деньги, теми же числами, что на Главной. */
-function summary() {
+/**
+ * Сводка: дела на сегодня и деньги, теми же числами, что на Главной.
+ * @param {string} date день новой траты: если это будущий месяц, считаем и его
+ */
+function summary(date) {
   const S = dashStats(),
     base = fmin().cur,
     todo = S.tTotal - S.tDone + S.evLeft.length;
@@ -242,18 +251,30 @@ function summary() {
   for (const x of fmin().tx)
     if (x.date.slice(0, 7) === S.m && !noRate(x))
       x.type === "in" ? (income += conv(x)) : (spent += conv(x));
+  const k = (date || "").slice(0, 7),
+    ahead = k > S.m ? monthMoney(k) : null,
+    month = ahead?.out ? monthWord(k) : "",
+    said = [];
+  if (month) {
+    said.push(qt("sumNext")(month, dmoney(ahead.out, base)));
+    if (ahead.plan)
+      said.push(qt("sumNextPlan")(month, dmoney(ahead.left, base)));
+    else if (!S.plan && income)
+      said.push(qt("sumAfter")(dmoney(income - spent - ahead.out, base)));
+  }
   return (
     qt("sumDay")(todo) +
     " " +
     (S.plan
       ? qt("sumPlan")(dmoney(S.left, base))
       : income
-        ? qt("sumLeft")(dmoney(income - spent, base))
-        : qt("sumSpent")(dmoney(spent, base)))
+        ? qt("sumLeft")(dmoney(income - spent, base), month && monthWord(S.m))
+        : qt("sumSpent")(dmoney(spent, base))) +
+    said.map((x) => " " + x).join("")
   );
 }
 /** Орб возвращается в меню и рассказывает по порядку, что сделал. */
-function talk(steps, actions) {
+function talk(steps, date, actions) {
   const names = { work: "work", cal: "cal", fin: "fin" },
     icons = { work: "board", cal: "cal", fin: "wallet" },
     line = h("p", { class: "talk-sum" }, qt("placing"));
@@ -285,7 +306,7 @@ function talk(steps, actions) {
       steps,
       () => (line.textContent = qt("counting")),
       () => {
-        line.textContent = summary();
+        line.textContent = summary(date);
         line.classList.add("done");
       },
     );

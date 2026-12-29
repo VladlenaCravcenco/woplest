@@ -8,7 +8,7 @@ import {
   conv,
   dueDate,
 } from "../finance/transactions.js";
-import { znow, today, mondayOf, dow, addDays } from "../shared/dates.js";
+import { parse, znow, today, mondayOf, dow, addDays } from "../shared/dates.js";
 import { addMonths, eventsOn } from "../calendar/events.js";
 import { planOf, fixedLeft } from "../finance/planning.js";
 import { showDay } from "../tasks/week.js";
@@ -49,6 +49,9 @@ export var DT = {
     allPast: "Все события прошли",
     budget: "Бюджет месяца",
     left: "Осталось на расходы",
+    nextM: function (m, s) {
+      return "Уже записано на " + m + ": " + s;
+    },
     leftP: function (p) {
       return "Осталось " + p + "%";
     },
@@ -178,6 +181,9 @@ export var DT = {
     allPast: "All events are over",
     budget: "Monthly budget",
     left: "Left to spend",
+    nextM: function (m, s) {
+      return "Already set for " + m + ": " + s;
+    },
     leftP: function (p) {
       return p + "% left";
     },
@@ -378,6 +384,26 @@ export function dashSumOut(from, to, pred) {
   });
   return { sum: sum, miss: miss, by: by };
 }
+/** Записанное на месяц k («2027-01»): доходы, траты и план. Накопления здесь не трата. */
+export function monthMoney(k) {
+  var from = k + "-01",
+    to = addDays(addMonths(from, 1), -1),
+    out = dashSumOut(from, to, function (x) {
+      return x.cat !== "savings";
+    }).sum,
+    plan = 0;
+  planOf(k).exp.forEach(function (x) {
+    if (x.cat !== "savings" && !noRate(x)) plan += conv(x);
+  });
+  return { out: out, plan: plan, left: plan - out };
+}
+/** «январь» */
+export function monthWord(k) {
+  return parse(k + "-01").toLocaleDateString(
+    lang() === "en" ? "en-US" : "ru-RU",
+    { month: "long" },
+  );
+}
 /** @returns {import("./widgets").Stats} */
 export function dashStats() {
   var td = today(),
@@ -491,6 +517,12 @@ export function dashStats() {
   S.byPlan = byPlan;
   S.miss += ms.miss + miss2;
   S.left = plan - ms.sum;
+  /* месяц кончается: траты ближайших дней уже в следующем, их тоже показываем */
+  var nx = addDays(mTo, 1).slice(0, 7);
+  S.next =
+    addDays(td, 7) > mTo
+      ? { name: monthWord(nx), sum: monthMoney(nx).out }
+      : null;
   S.fixed = fixedLeft(m);
   return S;
 }

@@ -133,7 +133,10 @@ export function wEvents(S: Stats) {
   );
 }
 export function wBudget(S: Stats) {
-  const base = fmin().cur;
+  const base = fmin().cur,
+    next = S.next?.sum ? (
+      <div>{dt("nextM")(S.next.name, dmoney(S.next.sum, base))}</div>
+    ) : null;
   if (!S.plan)
     return dcard(
       "c-budget",
@@ -144,6 +147,7 @@ export function wBudget(S: Stats) {
       function () {
         dashGo("fin", {});
       },
+      next && <div className="dx">{next}</div>,
     );
   const pct = S.left / S.plan,
     tone = S.left < 0 ? "bad" : dashTone(S.spent / S.plan);
@@ -159,6 +163,7 @@ export function wBudget(S: Stats) {
       {S.fixed && S.fixed.sum > 0 ? (
         <div>{dt("mand")(dmoney(S.fixed.sum, base))}</div>
       ) : null}
+      {next}
       {S.miss ? <div className="dwarn">{dt("missRate")(S.miss)}</div> : null}
     </div>
   );
@@ -620,6 +625,7 @@ export interface Stats {
   spent: number;
   left: number;
   fixed?: { sum: number };
+  next: { name: string; sum: number } | null;
   miss: number;
   wSpent: number;
   pSpent: number;

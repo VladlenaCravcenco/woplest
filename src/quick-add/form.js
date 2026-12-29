@@ -93,7 +93,10 @@ export var QA_T = {
         ? `Сегодня у тебя ${n} ${n % 10 === 1 && n % 100 !== 11 ? "дело" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? "дела" : "дел"}.`
         : "На сегодня дел нет.",
     sumPlan: (x) => `Осталось на расходы ${x}.`,
-    sumLeft: (x) => `Остаток за месяц ${x}.`,
+    sumLeft: (x, m) => (m ? `Остаток за ${m} ${x}.` : `Остаток за месяц ${x}.`),
+    sumNext: (m, x) => `На ${m} уже записано трат: ${x}.`,
+    sumAfter: (x) => `Если вычесть их, останется ${x}.`,
+    sumNextPlan: (m, x) => `По плану на ${m} останется ${x}.`,
     sumSpent: (x) => `Потрачено за месяц ${x}.`,
     show: "Показать",
     undo: "Отменить",
@@ -174,7 +177,10 @@ export var QA_T = {
         ? `You have ${n} ${n === 1 ? "thing" : "things"} today.`
         : "Nothing left for today.",
     sumPlan: (x) => `${x} left to spend.`,
-    sumLeft: (x) => `Balance this month: ${x}.`,
+    sumLeft: (x, m) => `Balance for ${m || "this month"}: ${x}.`,
+    sumNext: (m, x) => `Already set for ${m}: ${x} of expenses.`,
+    sumAfter: (x) => `After those you would have ${x}.`,
+    sumNextPlan: (m, x) => `That leaves ${x} of the ${m} plan.`,
     sumSpent: (x) => `Spent this month: ${x}.`,
     show: "Show",
     undo: "Undo",
