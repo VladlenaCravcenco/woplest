@@ -426,3 +426,15 @@
     font-size: 16px;
   }
 }
+/* «сколько заплатили» */
+#app [data-fid="mpay"] {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+}
+#app [data-fid="mpay"]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}

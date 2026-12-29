@@ -86,12 +86,15 @@ export function hear(onText, onEnd) {
       me.quiet();
       if (now !== me) return;
       now = null;
+      /* браузер не подтвердил, что замолчал: выключаем микрофон сами */
+      if (me.on) me.ear?.abort();
       onEnd(why || (all() ? "" : "silence"), word);
     },
     open = () => {
       if (now !== me) return;
       const ear = new (Listener())();
       me.ear = ear;
+      me.on = true;
       began = Date.now();
       ear.lang = lang() === "ru" ? "ru-RU" : "en-US";
       ear.interimResults = true;
@@ -125,6 +128,7 @@ export function hear(onText, onEnd) {
       /* браузер сам замолкает после паузы: слушаем дальше */
       ear.onend = () => {
         if (now !== me || me.ear !== ear) return;
+        me.on = false;
         said = all();
         part = "";
         if (Date.now() - began < 700) fails++;

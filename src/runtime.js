@@ -39,6 +39,7 @@ import { sysMode, applyTheme, micEl } from "./settings/theme.js";
 import { fxRefresh } from "./finance/rates.js";
 import { welcomeCheck } from "./shell/header.js";
 import { localFiles } from "./services/files.js";
+import "./shared/keyboard.js";
 export var KEY =
     (typeof window !== "undefined" && window.WOPLEST_KEY) || "weekplanner.v1",
   storeKey = KEY,

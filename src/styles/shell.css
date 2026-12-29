@@ -537,12 +537,44 @@ body::after {
   #app {
     margin: 8px;
   }
+  /* открыта клавиатура (keyboard.js): всё живёт в месте над ней */
+  body.kb,
+  body.kb :is(.sh-ov, #gate) {
+    top: var(--kt, 0px);
+    bottom: auto;
+    height: var(--kh, 100%);
+    min-height: 0;
+  }
+  body.kb {
+    scroll-padding-bottom: 16px;
+  }
+  body.kb::before {
+    top: var(--kt, 0px);
+  }
+  body.kb::after {
+    display: none;
+  }
+  /* и последнее поле страницы может встать в середину */
+  body.kb.kb #app {
+    padding-bottom: calc(var(--kh, 0px) / 2);
+  }
+  body.kb .toasts {
+    top: calc(var(--kt, 0px) + 8px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+  }
   /* открыто окно: полосы за панелями темнеют вместе с экраном */
   html:has(> body.sheet-lock) {
     background: color-mix(in srgb, var(--bg) 57%, #0d1016);
   }
   html:has(> body.qa-lock) {
     background: color-mix(in srgb, var(--bg) 20%, #0d1016);
+  }
+}
+/* пока пишут, меню и напоминания не закрывают поле; потом вернутся */
+@media (max-width: 767px) {
+  body.kb :is(.btabs.nav, .orb-ask, .toasts) {
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 @media print {

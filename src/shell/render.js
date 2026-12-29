@@ -97,9 +97,11 @@ export function render0(sheetOnly) {
     fid = null,
     ss = 0,
     se = 0,
-    sel = false;
+    sel = false,
+    fresh = false;
   if (ui.focus) {
     fid = ui.focus;
+    fresh = true;
     sel = fid.indexOf("edit-") === 0;
     ui.focus = null;
   } else if (ae && ae.dataset && ae.dataset.fid) {
@@ -261,6 +263,8 @@ export function render0(sheetOnly) {
       el.focus({ preventScroll: !sheet });
       try {
         if (sel) el.select();
+        /* поле только что открыли: курсор после того, что в нём уже есть */
+        else if (fresh) el.setSelectionRange(el.value.length, el.value.length);
         else el.setSelectionRange(ss, se);
       } catch (e) {}
     }
