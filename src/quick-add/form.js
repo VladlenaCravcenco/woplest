@@ -38,6 +38,8 @@ export var QA_T = {
     denied: "Нет доступа к микрофону. Разреши его в настройках браузера",
     silence: "Ничего не расслышал. Нажми на микрофон и скажи ещё раз",
     off: "Голос сейчас не работает, напиши текстом",
+    cut: "Микрофон отключился. Нажми на него, чтобы продолжить",
+    until: "Скажи «добавь» или «готово», когда закончишь",
     think: "Думаю…",
     unsure: "Почти поняла, уточни день",
     noName: "Как это назвать?",
@@ -125,6 +127,8 @@ export var QA_T = {
     denied: "No access to the microphone. Allow it in your browser settings",
     silence: "I did not catch that. Tap the microphone and try again",
     off: "Voice is not working right now, please type",
+    cut: "The microphone turned off. Tap it to continue",
+    until: "Say “add” or “done” when you finish",
     think: "Thinking…",
     unsure: "Almost there, which day?",
     noName: "What should I call it?",
@@ -640,6 +644,8 @@ function answer(d) {
 function start() {
   const put = (text) => {
     const el = document.getElementById("qa-in");
+    hush();
+    micLook();
     el.value = text;
     grow(el);
     qaOnText(text);
@@ -763,13 +769,17 @@ function micLook(why) {
   btn.setAttribute("aria-label", btn.title);
   btn.setAttribute("aria-pressed", String(on));
   btn.replaceChildren(on ? h("i") : icon("mic"));
+  if (on) why = "until";
   if (!!why === note.hidden || note.textContent !== (why ? qt(why) : ""))
     glide(() => {
       note.hidden = !why;
       note.textContent = why ? qt(why) : "";
     });
 }
+let stopped = 0;
 function listen() {
+  /* это же нажатие только что остановило */
+  if (performance.now() - stopped < 700) return;
   if (hearing()) return heardAll();
   const inp = document.getElementById("qa-in"),
     touch = matchMedia("(pointer: coarse)").matches,
@@ -785,8 +795,10 @@ function listen() {
       inp.scrollTop = inp.scrollHeight;
       qaOnText(inp.value);
     },
-    (why) => {
+    (why, word) => {
       if (!QA.open) return;
+      /* день под вопросом или нет названия: сначала уточнит */
+      if (word === "add" && qaReady() && !QA.d.split) return qaCreate();
       micLook(why);
       if (!typed()) mood();
     },
@@ -843,10 +855,11 @@ export function qaOpen(prefill) {
         "aria-modal": "true",
         "aria-labelledby": "qa-t",
         onpointerdown: (e) => {
-          /* нажали куда-то ещё: дослушивать нечего; мимо — первое нажатие только останавливает */
-          if (hearing() && !e.target.closest(".qa-mic,.qa-foot")) {
-            heardAll();
-            if (blank(e.target)) {
+          /* слушает до слова «добавь»: нажатие мимо не мешает, правка руками останавливает */
+          if (hearing()) {
+            if (e.target.closest(".qa-bodyw input,.qa-bodyw select"))
+              heardAll();
+            else if (blank(e.target)) {
               missed = true;
               return;
             }
@@ -901,6 +914,12 @@ export function qaOpen(prefill) {
                 title: qt("mic"),
                 "aria-label": qt("mic"),
                 "aria-pressed": "false",
+                /* пока слушает, поле растёт и кнопка едет: останавливаем сразу при касании */
+                onpointerdown: () => {
+                  if (!hearing()) return;
+                  stopped = performance.now();
+                  heardAll();
+                },
                 onclick: listen,
               },
               icon("mic"),

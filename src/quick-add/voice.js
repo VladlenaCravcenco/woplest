@@ -7,52 +7,157 @@ const Listener = () =>
   window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canHear = () => !!Listener();
 
+/* этим словом заканчивают: оно последнее в сказанном */
+const PLEASE = "(?: (?:пожалуйста|please))?",
+  ADD = new RegExp(
+    `(?:^| )(?:(?:добавь|добавьте|добавляй|добавить|сохрани|сохраняй|запиши|записывай|запомни|создай|отправь|отправляй|add|save|create|submit)(?: (?:это|всё|все|задачу|событие|напоминание|it|this|task|event))?|готово|это всё|это все|вот и всё|вот и все|на этом всё|на этом все|у меня всё|у меня все|окей|done|that's it|that's all|that is all)${PLEASE}$`,
+    "i",
+  ),
+  STOP = new RegExp(`(?:^| )(?:стоп|хватит|stop|enough)${PLEASE}$`, "i"),
+  /* «добавь в календарь»: заодно сказали, куда */
+  INTO =
+    /(?:^| )(?:добавь|добавьте|добавляй|добавить|сохрани|запиши|add|save)(?: (?:это|it|this))? (?:(?:в|на|to|in)(?: the| my)? )?(календарь|рабочий|рабочее|работу|финансы|расходы|calendar|work|finance|finances|expenses)$/i;
+/** Отделяет завершающее слово: [что записать, "add" | "stop" | ""]. */
+export function command(text) {
+  const s = text.replace(/[\s,.;!?]+/g, (m, at) =>
+      at + m.length === text.length ? "" : m,
+    ),
+    /* знаки перед самим словом распознавалка ставит сама */
+    flat = s.replace(/[,.;!?](?= )/g, " ").replace(/’/g, "'"),
+    cut = (m) =>
+      s
+        .slice(0, m.index)
+        .trim()
+        .replace(/[\s,.;!?]+$/, "");
+  /* «get it done» — это само дело */
+  if (/ get .* done$/i.test(" " + flat)) return [s, ""];
+  let m = INTO.exec(flat);
+  if (m) {
+    const to = m[1].toLowerCase(),
+      en = /[a-z]/.test(to),
+      side = /^(?:календарь|calendar)$/.test(to)
+        ? en
+          ? " personal"
+          : " личное"
+        : /^(?:раб|work)/.test(to)
+          ? en
+            ? " for work"
+            : " по работе"
+          : "",
+      rest = cut(m);
+    return [rest && rest + side, "add"];
+  }
+  if ((m = ADD.exec(flat))) return [cut(m), "add"];
+  if ((m = STOP.exec(flat))) return [cut(m), "stop"];
+  return [s, ""];
+}
+
+/* сколько ждать после завершающего слова: вдруг это «добавь молоко в список» */
+const SURE = 1000,
+  /* столько тишины подряд значит, что микрофон забыли */
+  FORGOT = 120000;
 let now = null;
 export const hearing = () => !!now;
 
 /**
- * Слушает одну фразу и сам останавливается, когда человек замолчал.
- * onText получает всё, что уже услышано; onEnd — "" или причину: denied, silence, off.
+ * Слушает, пока не скажут «добавь», «готово» и подобное; молчать можно сколько нужно.
+ * onText получает всё, что уже услышано, без завершающего слова.
+ * onEnd(why, word): why — "", denied, silence, off или cut; word — "add", если просили добавить.
  */
 export function hear(onText, onEnd) {
   hush();
-  const ear = new (Listener())();
-  let why = "",
-    heard = false;
-  ear.lang = lang() === "ru" ? "ru-RU" : "en-US";
-  ear.interimResults = true;
-  ear.continuous = false;
-  ear.onresult = (e) => {
-    if (now !== ear) return;
-    const text = [...e.results]
-      .map((r) => r[0].transcript.trim())
-      .join(" ")
-      .trim();
-    if (!text) return;
-    heard = true;
-    onText(digits(text));
-  };
-  ear.onerror = (e) => {
-    why =
-      e.error === "no-speech" || e.error === "aborted"
-        ? "silence"
-        : /^(not-allowed|audio-capture)$/.test(e.error)
-          ? "denied"
+  /* андроид в непрерывном режиме повторяет слова: там слушаем по фразе и начинаем снова */
+  const whole = !/android/i.test(navigator.userAgent),
+    me = { ear: null, last: false };
+  let said = "",
+    part = "",
+    why = "",
+    word = "",
+    fails = 0,
+    began = 0,
+    sure = 0,
+    idle = 0;
+  const all = () => (said + " " + part).trim(),
+    waiting = () => {
+      clearTimeout(idle);
+      idle = setTimeout(() => me.stop(), FORGOT);
+    },
+    finish = () => {
+      me.quiet();
+      if (now !== me) return;
+      now = null;
+      onEnd(why || (all() ? "" : "silence"), word);
+    },
+    open = () => {
+      if (now !== me) return;
+      const ear = new (Listener())();
+      me.ear = ear;
+      began = Date.now();
+      ear.lang = lang() === "ru" ? "ru-RU" : "en-US";
+      ear.interimResults = true;
+      ear.continuous = whole;
+      ear.onresult = (e) => {
+        if (now !== me || me.ear !== ear || word) return;
+        part = [...e.results]
+          .map((r) => r[0].transcript.trim())
+          .join(" ")
+          .trim();
+        if (!all()) return;
+        fails = 0;
+        waiting();
+        clearTimeout(sure);
+        const [text, end] = command(all());
+        onText(digits(text));
+        if (end)
+          sure = setTimeout(() => {
+            word = end;
+            me.stop();
+          }, SURE);
+      };
+      ear.onerror = (e) => {
+        if (/^(?:no-speech|aborted)$/.test(e.error)) return;
+        why = /^(?:not-allowed|audio-capture)$/.test(e.error)
+          ? said || fails || part
+            ? "cut"
+            : "denied"
           : "off";
+      };
+      /* браузер сам замолкает после паузы: слушаем дальше */
+      ear.onend = () => {
+        if (now !== me || me.ear !== ear) return;
+        said = all();
+        part = "";
+        if (Date.now() - began < 700) fails++;
+        if (fails > 4) why ||= "cut";
+        if (me.last || why) finish();
+        else me.again = setTimeout(open, 120);
+      };
+      try {
+        ear.start();
+      } catch (e) {
+        why = "off";
+        finish();
+      }
+    };
+  me.quiet = () => {
+    clearTimeout(me.again);
+    clearTimeout(sure);
+    clearTimeout(idle);
+    clearTimeout(me.late);
   };
-  const end = () => {
-    if (now !== ear) return;
-    now = null;
-    onEnd(why || (heard ? "" : "silence"));
+  me.stop = () => {
+    if (me.last) return;
+    me.last = true;
+    me.quiet();
+    try {
+      me.ear.stop();
+    } catch (e) {}
+    /* между фразами или если браузер не ответил */
+    me.late = setTimeout(finish, 600);
   };
-  ear.onend = end;
-  now = ear;
-  try {
-    ear.start();
-  } catch (e) {
-    why = "off";
-    end();
-  }
+  now = me;
+  waiting();
+  open();
 }
 /** Хватит слушать: услышанное остаётся. */
 export function heardAll() {
@@ -60,10 +165,15 @@ export function heardAll() {
 }
 /** Окно закрыли или начали писать руками: ничего больше не ждём. */
 export function hush() {
-  const ear = now;
+  const me = now;
   now = null;
-  ear?.abort();
+  me?.quiet();
+  me?.ear?.abort();
 }
+/* приложение свернули: микрофон не держим */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) heardAll();
+});
 
 /* ---------- числа словами ---------- */
 const N = {};
@@ -204,7 +314,8 @@ export function digits(text) {
           ? a + " "
           : m,
       )
-      .replace(/[.\s]+$/, "")
+      .replace(/\b([ap])\.\s?m\b\.?/gi, "$1m")
+      .replace(/\.+(?=\s|$)/g, "")
       .split(/\s+/)
       .filter(Boolean),
     out = [];
