@@ -254,7 +254,7 @@ main.wrap {
   }
   .toasts {
     left: auto;
-    bottom: 24px;
+    bottom: 88px;
   }
 }
 @media (min-width: 768px) and (max-height: 380px) {
@@ -1062,18 +1062,9 @@ body {
 
 /* Compact actions keep their hit area, not a second frame around the glyph. */
 #app
-  button:is(
-    .iconbtn,
-    .ib,
-    .bell,
-    .mic,
-    .qa-hx,
-    .st,
-    .delbtn:not(.sure),
-    .gi:not(.on)
-  ),
+  button:is(.iconbtn, .ib, .bell, .mic, .st, .delbtn:not(.sure), .gi:not(.on)),
 #app .add button,
-body .qa-ov button:is(.ib, .qa-hx) {
+body .qa-ov button.ib {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -1104,14 +1095,6 @@ body button.iconbtn svg {
   width: 18px;
   height: 18px;
 }
-body button.qa-hx {
-  display: inline-grid;
-  place-items: center;
-}
-body button.qa-hx svg {
-  width: 13px;
-  height: 13px;
-}
 @media (hover: hover) {
   body button:is(.iconbtn, .ib, .bell, .mic, .st, .gi):enabled:hover,
   body .add button:enabled:hover {
@@ -1119,17 +1102,7 @@ body button.qa-hx svg {
     box-shadow: none;
   }
 }
-body
-  button:is(
-    .iconbtn,
-    .ib,
-    .bell,
-    .mic,
-    .st,
-    .gi,
-    .qa-hx,
-    .delbtn
-  ):focus-visible,
+body button:is(.iconbtn, .ib, .bell, .mic, .st, .gi, .delbtn):focus-visible,
 body .add button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;

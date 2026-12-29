@@ -196,6 +196,17 @@ function idle() {
   mindT = setTimeout(idle, 2200);
 }
 
+/** Привлекает внимание перед репликой. Вернёт false, если занят или не виден. */
+export function orbCall() {
+  const el = docked();
+  if (busy || !el || rolling()) return false;
+  if (moving()) {
+    face("happy");
+    hop(el, 14);
+  }
+  return true;
+}
+
 /* ---------- перелёт ---------- */
 /** Полёт по дуге: шар вытягивается по ходу движения. x, y — куда сместить центр. */
 function arc(x, y, size, bend = 0.22) {
@@ -524,7 +535,8 @@ function drop(tone) {
   const frames = arc(tx - fx, ty - fy, 0.55, 0.3);
   frames.forEach((f, k) => (f.opacity = Math.min(1, k / 3, (16 - k) / 3)));
   el.animate(frames, {
-    duration: 760,
+    /* из угла экрана лететь дальше, чем внутри меню */
+    duration: Math.min(980, 700 + Math.hypot(tx - fx, ty - fy) * 0.3),
     easing: "ease-in-out",
     fill: "both",
   }).onfinish = () => {

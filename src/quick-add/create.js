@@ -1,3 +1,4 @@
+import { orbChat } from "./chat.js";
 import { orbDock, orbRun, orbStop } from "./orb.js";
 import {
   dashStats,
@@ -6,15 +7,7 @@ import {
   monthWord,
 } from "../dashboard/stats.js";
 import { QA, state, save, ui } from "../runtime.js";
-import {
-  qaFmtDate,
-  qt,
-  qaRemember,
-  qaClose,
-  qaSnack,
-  qaOpen,
-  qaReady,
-} from "./form.js";
+import { qaFmtDate, qt, qaClose, qaSnack, qaOpen, qaReady } from "./form.js";
 import { stems } from "./understand.js";
 import {
   fmin,
@@ -200,7 +193,6 @@ export function qaCreate() {
       seen: ".dash :is(.c-budget, .c-limit)",
     });
 
-  qaRemember(QA.text);
   if (taught)
     state.qa = { ...state.qa, side: { ...state.qa?.side, ...taught } };
   QA.text = "";
@@ -326,13 +318,17 @@ export function qaGo(n) {
 export function qaFabSync() {
   var b = document.getElementById("qa-fab");
   if (!b) return;
-  b.setAttribute("aria-label", qt("open"));
+  for (const el of [b, document.getElementById("orb-fab")]) {
+    el.setAttribute("aria-label", qt("open"));
+  }
+  document.getElementById("orb-fab").title = qt("open");
   var l = b.querySelector(".qa-fl");
   if (l && l.textContent !== qt("fab")) l.textContent = qt("fab");
 }
+/** На компьютере: орб в углу и обычная кнопка в меню. На телефоне орб живёт в меню. */
 export function qaFab() {
   if (document.getElementById("qa-fab")) return;
-  document.body.appendChild(
+  document.body.append(
     h(
       "button",
       {
@@ -341,9 +337,20 @@ export function qaFab() {
         type: "button",
         onclick: () => qaOpen(),
       },
-      orbDock(),
+      icon("plus"),
       h("span", { class: "qa-fl" }),
+    ),
+    h(
+      "button",
+      {
+        id: "orb-fab",
+        class: "orb-fab",
+        type: "button",
+        onclick: () => qaOpen(),
+      },
+      orbDock(),
     ),
   );
   qaFabSync();
+  orbChat();
 }

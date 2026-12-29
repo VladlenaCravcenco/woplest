@@ -218,8 +218,9 @@ export function render0(sheetOnly) {
   [].forEach.call(app.children, function (c) {
     if (c !== sheet) c.inert = !!sheet;
   });
-  var fab = document.getElementById("qa-fab");
-  if (fab) fab.inert = !!sheet;
+  document.querySelectorAll("#qa-fab, #orb-fab, #orb-ask").forEach((b) => {
+    b.inert = !!sheet;
+  });
   document.body.classList.toggle("sheet-lock", !!sheet);
   if (sheet && !fid) fid = "sheet-t";
   if (sheet && !sheet.querySelector('[data-fid="' + fid + '"]'))

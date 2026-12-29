@@ -1,5 +1,5 @@
 import { lang, D } from "../i18n/messages.js";
-import { state, save, QA } from "../runtime.js";
+import { state, QA } from "../runtime.js";
 import {
   customCats,
   fmin,
@@ -43,9 +43,6 @@ export var QA_T = {
     sBill: "Платёж. Напомню каждый месяц",
     sBillQuiet: "Платёж. Запишу на каждый месяц",
     tries: "Например",
-    freq: "Частое",
-    recent: "Недавнее",
-    forget: "Убрать из списка",
     what: "Название",
     cal: "Календарь",
     work: "Рабочий",
@@ -127,9 +124,6 @@ export var QA_T = {
     sBill: "Bill. I will remind you monthly",
     sBillQuiet: "Bill. Saved for every month",
     tries: "For example",
-    freq: "Frequent",
-    recent: "Recent",
-    forget: "Remove from the list",
     what: "Title",
     cal: "Calendar",
     work: "Work",
@@ -198,50 +192,6 @@ export var QA_T = {
 export function qt(k) {
   var v = QA_T[lang()][k];
   return v == null ? QA_T.ru[k] : v;
-}
-export function qaKey(t) {
-  return String(t || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-}
-export function qaHist() {
-  var l = state.qa && Array.isArray(state.qa.h) ? state.qa.h.slice() : [];
-  l.sort(function (a, b) {
-    return b.n - a.n || (b.l || 0) - (a.l || 0);
-  });
-  return l.slice(0, 5);
-}
-export function qaRemember(t) {
-  t = String(t || "").trim();
-  if (t.length < 3 || t.length > 120) return;
-  var k = qaKey(t),
-    h0 = state.qa && Array.isArray(state.qa.h) ? state.qa.h.slice() : [],
-    f = null;
-  h0.forEach(function (x) {
-    if (qaKey(x.t) === k) f = x;
-  });
-  if (f) {
-    f.n = (f.n || 1) + 1;
-    f.l = Date.now();
-    f.t = t;
-  } else h0.push({ t: t, n: 1, l: Date.now() });
-  if (h0.length > 30) {
-    h0.sort(function (a, b) {
-      return b.n - a.n || (b.l || 0) - (a.l || 0);
-    });
-    h0 = h0.slice(0, 30);
-  }
-  state.qa = Object.assign({}, state.qa || {}, { h: h0 });
-}
-export function qaForget(t) {
-  const k = qaKey(t);
-  state.qa = {
-    ...state.qa,
-    h: (state.qa?.h || []).filter((x) => qaKey(x.t) !== k),
-  };
-  save();
-  qaBody();
 }
 export function qaCustomByName(ru, en) {
   var r = null;
@@ -675,49 +625,25 @@ function answer(d) {
   ];
 }
 function start() {
-  const hist = qaHist(),
-    put = (text) => {
-      const el = document.getElementById("qa-in");
-      el.value = text;
-      grow(el);
-      qaOnText(text);
-      el.focus();
-    },
-    phrase = (text, own) =>
-      h(
-        "span",
-        { class: "qa-hc" },
+  const put = (text) => {
+    const el = document.getElementById("qa-in");
+    el.value = text;
+    grow(el);
+    qaOnText(text);
+    el.focus();
+  };
+  return [
+    h("p", { class: "qa-ex" }, qt("tries")),
+    h(
+      "div",
+      { class: "qa-chips" },
+      qt("examples").map((text) =>
         h(
           "button",
           { type: "button", class: "qa-hb", onclick: () => put(text) },
           text,
         ),
-        own
-          ? h(
-              "button",
-              {
-                type: "button",
-                class: "qa-hx",
-                title: qt("forget"),
-                "aria-label": qt("forget") + ": " + text,
-                onclick: () => qaForget(text),
-              },
-              icon("close"),
-            )
-          : null,
-      );
-  return [
-    h(
-      "p",
-      { class: "qa-ex" },
-      qt(hist.length ? (hist[0].n > 1 ? "freq" : "recent") : "tries"),
-    ),
-    h(
-      "div",
-      { class: "qa-chips" },
-      hist.length
-        ? hist.map((x) => phrase(x.t, true))
-        : qt("examples").map((x) => phrase(x)),
+      ),
     ),
   ];
 }
@@ -818,6 +744,7 @@ export function qaOpen(prefill) {
     return;
   }
   document.getElementById("qa-snack")?.remove();
+  document.getElementById("orb-ask")?.remove();
   orbStop();
   QA.open = true;
   QA.text = prefill || "";
@@ -859,14 +786,18 @@ export function qaOpen(prefill) {
           const foot = document
             .getElementById("qa-foot")
             .getBoundingClientRect();
+          /* нажали кнопку: решает она, а не то, что курсор ушёл из поля */
+          const onButton =
+            !blank(e.target) && !e.target.closest("input,textarea,select");
           missed =
-            blank(e.target) &&
-            performance.now() - moved < 750 &&
-            foot.height > 0 &&
-            e.clientY > foot.top - 90 &&
-            e.clientY < foot.bottom + 90 &&
-            e.clientX > foot.left &&
-            e.clientX < foot.right;
+            onButton ||
+            (blank(e.target) &&
+              performance.now() - moved < 750 &&
+              foot.height > 0 &&
+              e.clientY > foot.top - 90 &&
+              e.clientY < foot.bottom + 90 &&
+              e.clientX > foot.left &&
+              e.clientX < foot.right);
         },
         onmousedown: (e) => {
           if (!blank(e.target) || missed) return;

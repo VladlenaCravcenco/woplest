@@ -396,6 +396,11 @@ assert(
   "The assistant orb should stay in the menu",
 );
 assert(
+  document.querySelector("#orb-fab .orb.dock") &&
+    document.querySelector("#qa-fab .qa-fl").textContent.trim(),
+  "On a computer the orb sits in the corner and the menu keeps its button",
+);
+assert(
   document.querySelector(".orb-talk .talk-sum.done")?.textContent.trim(),
   "The orb should sum up the day after adding",
 );
