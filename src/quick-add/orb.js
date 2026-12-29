@@ -543,7 +543,7 @@ function drop(tone) {
     el.remove();
     nudge(tab);
   };
-  setTimeout(() => el.remove(), 1300);
+  setTimeout(() => el.remove(), 2600);
 }
 /**
  * По очереди показывает, что куда легло, потом пересчёт и сводку.

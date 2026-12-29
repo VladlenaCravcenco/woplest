@@ -200,7 +200,9 @@ body.qa-lock #app *::after {
 .qa > :first-child {
   margin-top: auto;
 }
-.qa > :last-child {
+/* кнопок внизу ещё нет: в середине держит то, что над ними */
+.qa > :last-child,
+.qa > :has(+ [hidden]:last-child) {
   margin-bottom: auto;
 }
 .qa [hidden] {
@@ -213,10 +215,35 @@ body.qa-lock #app *::after {
   text-align: center;
 }
 .orb-spot {
+  position: relative;
   display: block;
 }
+/* слушает: от шара расходятся круги */
+.qa[data-hear] .orb-spot::before,
+.qa[data-hear] .orb-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  animation: qa-hear 2.4s ease-out infinite;
+}
+.qa[data-hear] .orb-spot::after {
+  animation-delay: 1.2s;
+}
+@keyframes qa-hear {
+  from {
+    scale: 1;
+    opacity: 0.7;
+  }
+  to {
+    scale: 1.55;
+    opacity: 0;
+  }
+}
 .qa .orb {
-  --d: clamp(84px, calc(var(--vh, 100dvh) * 0.2), 156px);
+  --d: clamp(72px, calc(var(--vh, 100dvh) * 0.13), 104px);
   transition: --d 0.7s cubic-bezier(0.34, 1.3, 0.5, 1);
 }
 /* название окна слышит только экранный диктор: видно, что говорит сам орб */
@@ -696,6 +723,48 @@ body .qa-ov > button.ib {
   resize: none;
   overflow: hidden auto;
 }
+.qa-line {
+  position: relative;
+}
+.qa-line:has(.qa-mic) .qa-in {
+  display: block;
+  padding-right: 68px;
+}
+.qa .qa-mic {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+}
+.qa .qa-mic:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+.qa .qa-mic[aria-pressed="true"] {
+  color: #14171d;
+  background: #fff;
+}
+.qa-mic svg {
+  width: 20px;
+  height: 20px;
+}
+.qa-mic i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: currentColor;
+}
 .qa-in::placeholder {
   color: var(--ink-3);
 }
@@ -853,7 +922,7 @@ body .qa-ov > button.ib {
     gap: 12px;
   }
   .qa .orb {
-    --d: clamp(72px, calc(var(--vh, 100dvh) * 0.17), 132px);
+    --d: clamp(68px, calc(var(--vh, 100dvh) * 0.13), 104px);
   }
   /* есть что показать: шар уступает место плашкам */
   .qa:has(.qp) .orb {

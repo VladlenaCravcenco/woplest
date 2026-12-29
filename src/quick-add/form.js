@@ -21,6 +21,7 @@ import { appear, moving } from "../shared/motion.js";
 import { qaCreate } from "./create.js";
 import { orbNew, orbSay, orbEnter, orbLeave, orbStop } from "./orb.js";
 import { blank, leaving } from "../shared/press.js";
+import { canHear, hear, heardAll, hearing, hush } from "./voice.js";
 
 /* Быстрое добавление: одно поле. Человек пишет как получится, окно сразу показывает,
    что поняло и куда это попадёт; любую догадку можно поправить нажатием. */
@@ -31,6 +32,12 @@ export var QA_T = {
     open: "Быстро добавить (клавиша Q)",
     fab: "Быстро добавить",
     listen: "Слушаю тебя",
+    idle: "Напиши или скажи",
+    mic: "Сказать голосом",
+    micStop: "Закончить",
+    denied: "Нет доступа к микрофону. Разреши его в настройках браузера",
+    silence: "Ничего не расслышал. Нажми на микрофон и скажи ещё раз",
+    off: "Голос сейчас не работает, напиши текстом",
     think: "Думаю…",
     unsure: "Почти поняла, уточни день",
     noName: "Как это назвать?",
@@ -112,6 +119,12 @@ export var QA_T = {
     open: "Quick add (press Q)",
     fab: "Quick add",
     listen: "Listening",
+    idle: "Type or say it",
+    mic: "Say it",
+    micStop: "Finish",
+    denied: "No access to the microphone. Allow it in your browser settings",
+    silence: "I did not catch that. Tap the microphone and try again",
+    off: "Voice is not working right now, please type",
     think: "Thinking…",
     unsure: "Almost there, which day?",
     noName: "What should I call it?",
@@ -291,7 +304,7 @@ function monthSum(d) {
 /** Что сейчас думает орб: цвет раздела и короткая фраза. */
 function mood(typing) {
   const d = QA.d;
-  if (!d) return orbSay("", qt("listen"), 0);
+  if (!d) return orbSay("", qt(canHear() && !hearing() ? "idle" : "listen"), 0);
   const when = d.useWhen && /^(cal|work)$/.test(d.place) ? d.place : "",
     fin = d.useMoney && parseAmt(d.amount) > 0 ? "fin" : "",
     tone = [when, fin].filter(Boolean).join("-"),
@@ -736,7 +749,51 @@ function grow(el) {
   el.style.height = el.scrollHeight + "px";
 }
 /* Галочка на клавиатуре или нажатие мимо сразу добавляют. Если есть вопрос, ждём ответа. */
-const certain = () => QA.open && !missed && qaReady() && !QA.d.split;
+const certain = () =>
+  QA.open && !missed && !hearing() && qaReady() && !QA.d.split;
+
+/* ---------- голос ---------- */
+function micLook(why) {
+  const btn = document.getElementById("qa-mic"),
+    note = document.getElementById("qa-note"),
+    on = hearing();
+  if (!btn) return;
+  btn.closest(".qa").toggleAttribute("data-hear", on);
+  btn.title = qt(on ? "micStop" : "mic");
+  btn.setAttribute("aria-label", btn.title);
+  btn.setAttribute("aria-pressed", String(on));
+  btn.replaceChildren(on ? h("i") : icon("mic"));
+  if (!!why === note.hidden || note.textContent !== (why ? qt(why) : ""))
+    glide(() => {
+      note.hidden = !why;
+      note.textContent = why ? qt(why) : "";
+    });
+}
+function listen() {
+  if (hearing()) return heardAll();
+  const inp = document.getElementById("qa-in"),
+    touch = matchMedia("(pointer: coarse)").matches,
+    before = inp.value.trim();
+  /* на телефоне клавиатура только мешает; на компьютере Enter сразу добавит */
+  if (touch) inp.blur();
+  else inp.focus();
+  hear(
+    (text) => {
+      if (!inp.isConnected || !QA.open) return hush();
+      inp.value = (before ? before + " " + text : text).slice(0, 300);
+      glide(() => grow(inp));
+      inp.scrollTop = inp.scrollHeight;
+      qaOnText(inp.value);
+    },
+    (why) => {
+      if (!QA.open) return;
+      micLook(why);
+      if (!typed()) mood();
+    },
+  );
+  micLook();
+  if (hearing() && !typed()) mood();
+}
 
 export function qaOpen(prefill) {
   if (QA.open) {
@@ -766,6 +823,9 @@ export function qaOpen(prefill) {
       placeholder: qt("ph"),
       "aria-label": qt("title"),
       oninput: (e) => {
+        /* пишут руками: голос больше не вмешивается */
+        if (hearing()) hush();
+        micLook();
         glide(() => grow(e.target));
         qaOnText(e.target.value);
       },
@@ -783,6 +843,14 @@ export function qaOpen(prefill) {
         "aria-modal": "true",
         "aria-labelledby": "qa-t",
         onpointerdown: (e) => {
+          /* нажали куда-то ещё: дослушивать нечего; мимо — первое нажатие только останавливает */
+          if (hearing() && !e.target.closest(".qa-mic,.qa-foot")) {
+            heardAll();
+            if (blank(e.target)) {
+              missed = true;
+              return;
+            }
+          }
           const foot = document
             .getElementById("qa-foot")
             .getBoundingClientRect();
@@ -819,7 +887,26 @@ export function qaOpen(prefill) {
             orbLine,
           ),
         ),
-        inp,
+        h(
+          "div",
+          { class: "qa-line" },
+          inp,
+          canHear() &&
+            h(
+              "button",
+              {
+                type: "button",
+                id: "qa-mic",
+                class: "qa-mic",
+                title: qt("mic"),
+                "aria-label": qt("mic"),
+                "aria-pressed": "false",
+                onclick: listen,
+              },
+              icon("mic"),
+            ),
+        ),
+        h("p", { id: "qa-note", class: "qa-ex", role: "status", hidden: true }),
         h("div", { id: "qa-body", class: "qa-bodyw" }),
         h(
           "div",
@@ -898,6 +985,7 @@ function quietFocus(el) {
 export function qaClose(next) {
   /* сразу: уход из поля после этого уже ничего не добавляет */
   QA.open = false;
+  hush();
   /* поле больше не нужно: убираем и клавиатуру телефона */
   document.activeElement?.blur();
   var ov = document.getElementById("qa-ov");

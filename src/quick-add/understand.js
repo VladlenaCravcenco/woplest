@@ -257,8 +257,12 @@ export function understand(text, taught = {}) {
       re(`(?:в|к|с|at|from) (\\d{1,2})()(?: ?${HALF})?${TILL}(?! (?:лей|раз))`),
     ))
   ) {
-    const h = +m[1],
-      half = (m[3] || "").toLowerCase();
+    const half = (m[3] || "").toLowerCase(),
+      /* «к пяти» и «в 2:30» без «утра» — это днём; «05:30» и «утром в 6» оставляем */
+      h =
+        /^[1-6]$/.test(m[1]) && !half && !part && !/ утр| am /i.test(whole)
+          ? +m[1] + 12
+          : +m[1];
     if (h < 24 && +(m[2] || 0) < 60)
       clock =
         pad(
