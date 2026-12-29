@@ -1,3 +1,4 @@
+import { toss } from "../store/trash.js";
 import { findTask } from "./actions.js";
 import { state, ui, assets, save } from "../runtime.js";
 import { fmin } from "../finance/transactions.js";
@@ -67,29 +68,23 @@ export async function addFiles(kind, id, list) {
     render();
   }
 }
-export async function delFile(kind, id, fid) {
+export function delFile(kind, id, fid) {
   var o = ownerOf(kind, id);
   ui.fileDel = null;
   if (o) {
+    const file = (o.files || []).find((f) => f.id === fid);
+    if (file)
+      toss(
+        kind === "task" ? "task" : kind === "ev" ? "cal" : "fin",
+        file.name,
+        [["file:" + kind + ":" + id, [file]]],
+      );
     o.files = (o.files || []).filter(function (f) {
       return f.id !== fid;
     });
     save();
   }
   render();
-  if (assets) {
-    try {
-      await assets.delete(fid);
-    } catch (e) {}
-  }
-}
-export function dropFiles(o) {
-  if (!assets || !o || !o.files) return;
-  o.files.forEach(function (f) {
-    try {
-      assets.delete(f.id).catch(function () {});
-    } catch (e) {}
-  });
 }
 export function fileTag(o) {
   var n = (o.files || []).length;

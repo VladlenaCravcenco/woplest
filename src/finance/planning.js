@@ -1,3 +1,4 @@
+import { toss } from "../store/trash.js";
 import { ui, save, dl, PHONE } from "../runtime.js";
 import { today, newId } from "../shared/dates.js";
 import {
@@ -123,6 +124,25 @@ export function editBud(x, kind) {
   render();
 }
 export function delBud(id) {
+  const month = ui.bMonth.slice(0, 7);
+  for (const k of ["inc", "exp"]) {
+    const line = planOf(month)[k].filter((x) => x.id === id);
+    toss(
+      "fin",
+      line[0]?.name,
+      [["plan:" + month + ":" + k, line]],
+      [
+        [
+          "tx",
+          "pid",
+          id,
+          fmin()
+            .tx.filter((x) => x.pid === id)
+            .map((x) => x.id),
+        ],
+      ],
+    );
+  }
   fmin().tx.forEach(function (x) {
     if (x.pid === id) delete x.pid;
   });

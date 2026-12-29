@@ -1,3 +1,4 @@
+import { toss } from "../store/trash.js";
 import { D, lang, t } from "../i18n/messages.js";
 import {
   newId,
@@ -17,13 +18,7 @@ import { openMoney } from "../settings/money.js";
 import { autoRate, fxRefresh, rateDay, rateNum } from "./rates.js";
 import { addMonths, monthLabel } from "../calendar/events.js";
 import { formDone, sheetEdit, hostForm, addBtn } from "../shell/sheets.js";
-import {
-  dropFiles,
-  ownerOf,
-  fileBtn,
-  fileTag,
-  filesEl,
-} from "../tasks/attachments.js";
+import { fileBtn, fileTag, filesEl } from "../tasks/attachments.js";
 import { mandPaidSoFar, bInit, bStep, planRem, lineMatch } from "./planning.js";
 import { dismissToast, sysNotify } from "../tasks/reminders.js";
 import { headSync } from "../shell/header.js";
@@ -500,7 +495,13 @@ export function editTx(x) {
   render();
 }
 export function delTx(id) {
-  dropFiles(ownerOf("tx", id));
+  const x = fmin().tx.find((i) => i.id === id);
+  if (x)
+    toss(
+      "fin",
+      (x.note || catName(x.cat)) + " · " + money(x.amount, txCur(x)),
+      [["tx", [x]]],
+    );
   fmin().tx = fmin().tx.filter(function (x) {
     return x.id !== id;
   });
@@ -695,6 +696,8 @@ export function confirmMandPay(final) {
   render();
 }
 export function delMand(id) {
+  const m = fmin().mand.filter((i) => i.id === id);
+  toss("fin", m[0]?.title, [["mand", m]]);
   fmin().mand = fmin().mand.filter(function (i) {
     return i.id !== id;
   });
@@ -1749,6 +1752,12 @@ export function saveSav() {
 }
 export function delSav(id) {
   var f = fmin();
+  const x = f.sav.filter((i) => i.id === id);
+  if (x.length)
+    toss("fin", t("finSav") + " · " + money(x[0].amount, txCur(x[0])), [
+      ["sav", x],
+      ["tx", f.tx.filter((i) => i.sid === id)],
+    ]);
   f.sav = f.sav.filter(function (x) {
     return x.id !== id;
   });

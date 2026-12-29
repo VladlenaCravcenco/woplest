@@ -1,3 +1,4 @@
+import { toss } from "../store/trash.js";
 import { goalIcons, goalIcon } from "./goalIcons";
 import { lang, t, D } from "../i18n/messages.js";
 import {
@@ -212,6 +213,13 @@ export function goalSave() {
 }
 export function goalDel(id) {
   var f = fmin();
+  const goal = goalList().filter((g) => g.id === id);
+  toss(
+    "fin",
+    goal[0]?.name,
+    [["goals", goal]],
+    [["sav", "gid", id, f.sav.filter((x) => x.gid === id).map((x) => x.id)]],
+  );
   f.goals = goalList().filter(function (g) {
     return g.id !== id;
   });

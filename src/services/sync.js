@@ -72,6 +72,7 @@ export function pristine() {
         return w.tasks && w.tasks.length;
       }) &&
       !(state.saved || []).length &&
+      !(state.trash || []).length &&
       !(state.pp || []).length &&
       !(pe.events || []).length &&
       !(pe.shop || []).length &&

@@ -879,3 +879,112 @@
 .arradd button {
   scroll-margin-bottom: 90px;
 }
+
+/* недавно удалённые */
+.notes-board .trashgo {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.trashgo svg {
+  width: 16px;
+  height: 16px;
+}
+.trash,
+.trash ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.trash ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trash > .small,
+.trash-none {
+  margin: 0;
+  color: var(--ink-3);
+}
+.trash > button {
+  justify-self: start;
+}
+.trash-k {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.trash-k button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--surface-2);
+  font-size: 14px;
+}
+.trash-k button[aria-pressed="true"] {
+  color: var(--surface);
+  background: var(--ink);
+}
+.trash li {
+  --tint: var(--mist);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--tint) 16%, var(--surface));
+}
+.trash li[data-kind="cal"] {
+  --tint: var(--mint);
+}
+.trash li[data-kind="fin"] {
+  --tint: var(--lilac);
+}
+.trash-t {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+.trash-t span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.trash-t.full span {
+  -webkit-line-clamp: none;
+}
+.trash-t small {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.trash-a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.trash-a button {
+  min-height: 44px;
+}
+.trash-a .ib {
+  min-width: 44px;
+}
+#app .trash .delbtn.sure {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  color: var(--surface);
+}

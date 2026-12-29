@@ -1,3 +1,4 @@
+import { trashBtn, trashTitle } from "../store/trash.js";
 import { tourStart } from "../shell/tour.js";
 import {
   theme,
@@ -631,6 +632,21 @@ export function settingsPanel() {
       A
         ? null
         : grp(en ? "Data & sync" : "Данные и синхронизация", dataBody(L)),
+      grp(
+        trashTitle(),
+        h(
+          "div",
+          { class: "setbody" },
+          h(
+            "p",
+            { class: "small" },
+            en
+              ? "Notes, tasks, events and money entries you deleted stay here for 30 days and can be restored."
+              : "Удалённые заметки, задачи, события и записи о деньгах лежат тут 30 дней, их можно вернуть.",
+          ),
+          h("div", { class: "row" }, trashBtn()),
+        ),
+      ),
       grp(
         en ? "Help" : "Помощь",
         h(

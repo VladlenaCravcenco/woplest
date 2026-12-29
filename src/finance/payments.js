@@ -1,3 +1,4 @@
+import { toss } from "../store/trash.js";
 import {
   newId,
   today,
@@ -9,8 +10,7 @@ import { render } from "../shell/render.js";
 import { lang, t } from "../i18n/messages.js";
 import { h, icon } from "../shared/ui.js";
 import { linkify } from "../tasks/saved.js";
-import { taskDates } from "../tasks/actions.js";
-import { dropFiles } from "../tasks/attachments.js";
+import { findTask, taskDates } from "../tasks/actions.js";
 
 /* ---------- promises & payments ---------- */
 export function blankDraft() {
@@ -145,12 +145,14 @@ export function deletePP(id) {
   var it = state.pp.find(function (i) {
     return i.id === id;
   });
+  const linked = it && it.taskId ? findTask(it.taskId)?.t : null;
+  if (it)
+    toss("fin", ppTaskTitle(it), [
+      ["pp", [it]],
+      ["task", linked ? [linked] : []],
+    ]);
   if (it && it.taskId)
     state.weeks.forEach(function (w) {
-      var task = w.tasks.find(function (x) {
-        return x.id === it.taskId;
-      });
-      if (task) dropFiles(task);
       w.tasks = w.tasks.filter((x) => x.id !== it.taskId);
     });
   state.pp = state.pp.filter(function (i) {

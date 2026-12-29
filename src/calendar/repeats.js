@@ -2,7 +2,8 @@ import { state, save } from "../runtime.js";
 import { addDays, dow, nextMonth, today } from "../shared/dates.js";
 import { syncEvCosts } from "./events.js";
 import { dismissToast } from "../tasks/reminders.js";
-import { dropFiles, ownerOf } from "../tasks/attachments.js";
+import { toss } from "../store/trash.js";
+import { t } from "../i18n/messages.js";
 
 /* Повторы в календаре. Правило хранится в personal.repeats, а каждый раз — обычное событие:
    его можно отметить, перенести или удалить отдельно. id выводится из даты, поэтому два
@@ -71,11 +72,19 @@ export function addRepeat(rule) {
 }
 /** Убирает это и все следующие события ряда вместе с их расходами. */
 export function stopRepeat(e) {
-  const gone = new Set();
+  const gone = new Set(),
+    next = state.personal.events.filter(
+      (x) => x.rid === e.rid && x.date >= e.date,
+    ),
+    ids = next.map((x) => x.id);
+  toss("cal", e.title + " · " + t("delNext"), [
+    ["events", next],
+    ["tx", state.finance.tx.filter((x) => ids.includes(x.eid))],
+    ["repeats", rules().filter((r) => r.id === e.rid)],
+  ]);
   state.personal.events = state.personal.events.filter((x) => {
     if (x.rid !== e.rid || x.date < e.date) return true;
     gone.add(x.id);
-    dropFiles(ownerOf("ev", x.id));
     dismissToast("ev-" + x.id);
     return false;
   });

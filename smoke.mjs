@@ -394,6 +394,34 @@ assert.equal(
 document.querySelector("#qa-snack .qa-sa button").click();
 assert(!quickState().personal.events.some((e) => e.title === "Теннис"));
 assert(!quickState().finance.tx.some((x) => x.note === "Теннис"));
+/* удалённая заметка возвращается на своё место */
+{
+  const notes = () => quickState().saved.map((n) => n.value);
+  document.querySelector('[data-b="today"]').click();
+  for (const text of ["Первая", "Важная", "Третья"]) {
+    document.querySelector(".sticky.new").click();
+    set(document.querySelector(".notebox textarea"), text, "input");
+    document.querySelector(".notebox .btn.primary").click();
+  }
+  const notesWere = notes();
+  const dropNote = () => {
+    const id = quickState().saved.find((n) => n.value === "Важная").id;
+    document.querySelector(`[data-fid="note-${id}"]`).click();
+    document.querySelector('[data-fid="note-del"]').click();
+    document.querySelector('[data-fid="note-del"]').click();
+    assert(!notes().includes("Важная"));
+  };
+  dropNote();
+  document.querySelector("#qa-snack button").click();
+  assert.deepEqual(notes(), notesWere);
+  dropNote();
+  document.querySelector('.notes-board [data-fid="open-trash"]').click();
+  assert(document.querySelector(".sh .trash").textContent.includes("Важная"));
+  document.querySelector(".sh .trash li .btn.primary").click();
+  assert.deepEqual(notes(), notesWere);
+  assert.equal(quickState().trash.length, 0);
+  document.querySelector(".sh-h button").click();
+}
 /* каждый месяц с суммой: обязательный платёж */
 say("интернет 250 лей каждый месяц 5 числа");
 document.querySelector("#qa-go").click();

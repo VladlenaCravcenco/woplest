@@ -1,3 +1,4 @@
+import { toss } from "../store/trash.js";
 import { state, save, queueNoteSave, ui, PHONE } from "../runtime.js";
 import {
   today,
@@ -14,7 +15,7 @@ import { qaSnack } from "../quick-add/form.js";
 import { lang } from "../i18n/messages.js";
 import { h } from "../shared/ui.js";
 import { dismissToast } from "./reminders.js";
-import { dropFiles } from "./attachments.js";
+
 import { weeksSorted } from "../store/planner.js";
 
 /* ---------- actions ---------- */
@@ -226,8 +227,13 @@ export function deleteTask(id) {
   var pp = state.pp.find(function (i) {
     return i.taskId === id;
   });
+  toss(
+    "task",
+    f.t.title,
+    [["task", [f.t]]],
+    pp ? [["pp", "taskId", id, [pp.id]]] : [],
+  );
   if (pp) pp.taskId = "";
-  dropFiles(f.t);
   /* удалённая ежемесячная задача не должна вернуться из прошлых повторов */
   if (f.t.every === "month")
     state.weeks.forEach(function (w) {

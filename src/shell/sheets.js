@@ -1,3 +1,4 @@
+import { trashBody, trashTitle } from "../store/trash.js";
 import { FORMS, ui } from "../runtime.js";
 import { h, icon } from "../shared/ui.js";
 import { render } from "./render.js";
@@ -220,6 +221,8 @@ export function curSheet() {
       welcomeBody(),
       isNew,
     );
+  if (ui.sheet === "trash")
+    return sheetEl(trashTitle(), trashBody(), isNew, "sh-trash");
   if (ui.sheet === "note")
     return sheetEl(noteTitle(), noteBody(), isNew, "sh-note");
   var x = ui.sheet && FORMS[ui.sheet];

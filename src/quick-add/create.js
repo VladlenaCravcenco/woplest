@@ -16,17 +16,10 @@ import {
   addCustomCat,
   catName,
 } from "../finance/transactions.js";
-import {
-  today,
-  znow,
-  newId,
-  mondayOf,
-  dow,
-  addDays,
-  pad,
-} from "../shared/dates.js";
+import { today, znow, newId, dow, addDays, pad } from "../shared/dates.js";
 import { syncEvCosts } from "../calendar/events.js";
 import { addRepeat, daysOf } from "../calendar/repeats.js";
+import { weekFor } from "../store/planner.js";
 import { showDay, inReach, openCalendar } from "../tasks/week.js";
 import { taskDates } from "../tasks/actions.js";
 import { render } from "../shell/render.js";
@@ -42,12 +35,6 @@ function late(date, time) {
     : "";
 }
 function addTask(d, date) {
-  const id = mondayOf(date);
-  let w = state.weeks.find((x) => x.id === id);
-  if (!w) {
-    w = { id, tasks: [] };
-    state.weeks.push(w);
-  }
   const remind = d.remind ? d.time || "09:00" : "",
     task = {
       id: newId(),
@@ -63,7 +50,7 @@ function addTask(d, date) {
       snooze: 0,
       doneOn: "",
     };
-  w.tasks.push(task);
+  weekFor(date).tasks.push(task);
   return task;
 }
 function addEvent(d, date, cost) {

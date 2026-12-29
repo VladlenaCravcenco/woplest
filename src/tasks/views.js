@@ -1,3 +1,4 @@
+import { toss } from "../store/trash.js";
 import { t, D, lang } from "../i18n/messages.js";
 import { dow, newId } from "../shared/dates.js";
 import { applyStatus, findTask, syncStatus } from "./actions.js";
@@ -71,6 +72,8 @@ export function renameSub(id, sid, val) {
 export function deleteSub(id, sid) {
   var f = findTask(id);
   if (!f) return;
+  const step = subsOf(f.t).find((i) => i.id === sid);
+  if (step) toss("task", step.text, [["sub:" + id, [step]]]);
   f.t.subs = subsOf(f.t).filter(function (i) {
     return i.id !== sid;
   });

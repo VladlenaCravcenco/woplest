@@ -1,6 +1,7 @@
+import { expireTrash } from "./trash.js";
 import { storeKey, state, viewWeek } from "../runtime.js";
 import { carryPersonal, fillRepeats } from "../calendar/repeats.js";
-import { today, inWeek } from "../shared/dates.js";
+import { today, inWeek, mondayOf } from "../shared/dates.js";
 
 export function loadLocal(k) {
   try {
@@ -24,6 +25,16 @@ export function weekOn(id) {
       return w.id === id;
     }) || blankWeek(id)
   );
+}
+/** Неделя этого дня; если её ещё нет, заводит. */
+export function weekFor(date) {
+  const id = mondayOf(date);
+  let w = state.weeks.find((x) => x.id === id);
+  if (!w) {
+    w = { id, tasks: [] };
+    state.weeks.push(w);
+  }
+  return w;
 }
 export function curWeek() {
   return (
@@ -60,6 +71,7 @@ export function normalize() {
       }
     });
   });
+  if (expireTrash()) ch = true;
   if (carryPersonal()) ch = true;
   if (fillRepeats()) ch = true;
   return ch;

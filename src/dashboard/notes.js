@@ -1,3 +1,4 @@
+import { toss, tossed, trashBtn } from "../store/trash.js";
 import { save, state, ui } from "../runtime.js";
 import { newId } from "../shared/dates.js";
 import { render } from "../shell/render.js";
@@ -57,7 +58,13 @@ export function noteDone() {
     appear([...document.querySelectorAll(`[data-note="${id}"]`)]);
 }
 function noteDelete() {
-  const id = ui.nDraft.id;
+  const id = ui.nDraft.id,
+    note = find(id);
+  /* недописанная правка тоже не пропадает */
+  const text = ui.nDraft.text.trim();
+  if (text && text !== textOf(note))
+    Object.assign(note, { value: text, label: "" });
+  toss("note", textOf(note), [["saved", [note]]]);
   state.saved = state.saved.filter((n) => n.id !== id);
   ui.sheet = null;
   ui.nDraft = null;
@@ -200,5 +207,6 @@ export function notesBoard() {
         h("p", {}, linkify(text)),
       );
     }),
+    tossed("note") ? trashBtn("note") : null,
   );
 }

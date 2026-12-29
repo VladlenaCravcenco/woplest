@@ -1,3 +1,4 @@
+import { toss } from "../store/trash.js";
 import { ui, state, save, beep } from "../runtime.js";
 import { fillRepeats } from "./repeats.js";
 import { today, parse, iso, znow, newId, addDays } from "../shared/dates.js";
@@ -5,7 +6,7 @@ import { D, lang, t } from "../i18n/messages.js";
 import { formDone, sheetEdit } from "../shell/sheets.js";
 import { render } from "../shell/render.js";
 import { dismissToast, sysNotify } from "../tasks/reminders.js";
-import { dropFiles, ownerOf } from "../tasks/attachments.js";
+
 import {
   fmin,
   parseAmt,
@@ -121,7 +122,12 @@ export function toggleEv(id) {
   render();
 }
 export function deleteEv(id) {
-  dropFiles(ownerOf("ev", id));
+  const e = evById(id);
+  if (e)
+    toss("cal", e.title, [
+      ["events", [e]],
+      ["tx", fmin().tx.filter((x) => x.eid === id)],
+    ]);
   state.personal.events = state.personal.events.filter(function (x) {
     return x.id !== id;
   });
@@ -195,6 +201,8 @@ export function toggleShop(id) {
   }
 }
 export function delShop(id) {
+  const item = state.personal.shop.filter((x) => x.id === id);
+  toss("cal", item[0]?.text || item[0]?.title, [["shop", item]]);
   state.personal.shop = state.personal.shop.filter(function (x) {
     return x.id !== id;
   });
@@ -203,6 +211,10 @@ export function delShop(id) {
 }
 export function clearShop() {
   var tb = shopTab();
+  const gone = state.personal.shop.filter(
+    (x) => x.done && (x.list || "shop") === tb,
+  );
+  toss("cal", gone.map((x) => x.text || x.title).join(", "), [["shop", gone]]);
   state.personal.shop = state.personal.shop.filter(function (x) {
     return !x.done || (x.list || "shop") !== tb;
   });
@@ -274,6 +286,8 @@ export function addCost(id) {
 export function delCost(id, cid) {
   var e = evById(id);
   if (!e) return;
+  const cost = (e.costs || []).filter((c) => c.id === cid);
+  toss("cal", cost[0]?.name || e.title, [["cost:" + id, cost]]);
   e.costs = (e.costs || []).filter(function (c) {
     return c.id !== cid;
   });
