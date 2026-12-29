@@ -17,9 +17,9 @@ import { today, parse, dow, addDays, nextMonth } from "../shared/dates.js";
 import { daysOf } from "../calendar/repeats.js";
 import { understand } from "./understand.js";
 import { h, icon } from "../shared/ui.js";
-import { appear } from "../shared/motion.js";
+import { appear, moving } from "../shared/motion.js";
 import { qaCreate } from "./create.js";
-import { orbNew, orbSay } from "./orb.js";
+import { orbNew, orbSay, orbEnter, orbLeave, orbStop } from "./orb.js";
 import { blank, leaving } from "../shared/press.js";
 
 /* Быстрое добавление: одно поле. Человек пишет как получится, окно сразу показывает,
@@ -86,7 +86,17 @@ export var QA_T = {
     addB: "Добавить",
     cancel: "Отмена",
     close: "Закрыть",
-    added: "Добавлено",
+    placing: "Раскладываю…",
+    counting: "Пересчитываю…",
+    newTask: "Новая задача",
+    hotTask: "Срочная задача",
+    sumDay: (n) =>
+      n
+        ? `Сегодня у тебя ${n} ${n % 10 === 1 && n % 100 !== 11 ? "дело" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? "дела" : "дел"}.`
+        : "На сегодня дел нет.",
+    sumPlan: (x) => `Осталось на расходы ${x}.`,
+    sumLeft: (x) => `Остаток за месяц ${x}.`,
+    sumSpent: (x) => `Потрачено за месяц ${x}.`,
     show: "Показать",
     undo: "Отменить",
     noUndo: "Уже есть новые изменения, отменить не получится.",
@@ -159,7 +169,17 @@ export var QA_T = {
     addB: "Add",
     cancel: "Cancel",
     close: "Close",
-    added: "Added",
+    placing: "Putting it in place…",
+    counting: "Recalculating…",
+    newTask: "New task",
+    hotTask: "Urgent task",
+    sumDay: (n) =>
+      n
+        ? `You have ${n} ${n === 1 ? "thing" : "things"} today.`
+        : "Nothing left for today.",
+    sumPlan: (x) => `${x} left to spend.`,
+    sumLeft: (x) => `Balance this month: ${x}.`,
+    sumSpent: (x) => `Spent this month: ${x}.`,
     show: "Show",
     undo: "Undo",
     noUndo: "There are newer changes, so this cannot be undone.",
@@ -508,13 +528,24 @@ function moneyFields(d) {
 function answer(d) {
   const cash = (d.amount || "0") + " " + (d.cur || fmin().cur),
     plates = [];
+  if (d.place === "work")
+    plates.push(
+      plate(
+        "task",
+        "h-one",
+        "board",
+        qt("work"),
+        d.useWhen,
+        qt(d.urgent ? "hotTask" : "newTask"),
+      ),
+    );
   if (/^(cal|work)$/.test(d.place))
     plates.push(
       plate(
         "when",
-        d.place === "work" ? "h-one" : "h-one q-cal",
-        d.place === "work" ? "board" : "cal",
-        qt(d.place),
+        "h-one q-cal",
+        "cal",
+        qt("cal"),
         d.useWhen,
         [d.date, ...(d.more || [])]
           .map((x) => (x === today() ? qt("today") : qaFmtDate(x)))
@@ -546,7 +577,9 @@ function answer(d) {
               : catName(d.fcat),
       ),
     );
-  const open = { when: whenFields, money: moneyFields }[QA.part],
+  const open = { task: whenFields, when: whenFields, money: moneyFields }[
+      QA.part
+    ],
     side = (v, name) =>
       h(
         "button",
@@ -683,6 +716,35 @@ function ready() {
   const go = document.getElementById("qa-go");
   if (go) go.disabled = !qaReady();
 }
+/* Плашки появляются по одной, а от буквы к букве остаются на месте. */
+let born = {};
+function settle(box) {
+  const now = performance.now(),
+    was = born;
+  born = {};
+  let fresh = 0;
+  for (const el of box.querySelectorAll(".qp")) {
+    const key = el.dataset.part;
+    born[key] = was[key] ?? now + fresh++ * 220;
+    if (!moving() || !el.animate) continue;
+    /* лава продолжает течь с того же места */
+    for (const a of el.getAnimations({ subtree: true }))
+      if (/^lava/.test(a.animationName)) a.startTime = 0;
+    if (now - born[key] > 700) continue;
+    el.animate(
+      [
+        { opacity: 0, transform: "translateY(14px) scale(0.96)" },
+        { opacity: 1, transform: "none" },
+      ],
+      {
+        duration: 700,
+        easing: "cubic-bezier(0.25, 0.6, 0.3, 1)",
+        fill: "backwards",
+        delay: born[key] - now,
+      },
+    );
+  }
+}
 let shown = "";
 export function qaBody() {
   const box = document.getElementById("qa-body");
@@ -691,6 +753,7 @@ export function qaBody() {
     key = box.contains(a) && a.dataset.k,
     was = shown;
   box.replaceChildren(...(QA.d ? answer(QA.d) : start()).filter(Boolean));
+  settle(box);
   if (key) box.querySelector(`[data-k="${key}"]`)?.focus();
   document.getElementById("qa-foot").hidden = !QA.d;
   ready();
@@ -720,12 +783,14 @@ export function qaOpen(prefill) {
     return;
   }
   document.getElementById("qa-snack")?.remove();
+  orbStop();
   QA.open = true;
   QA.text = prefill || "";
   QA.touched = {};
   QA.d = null;
   QA.part = "";
   shown = "";
+  born = {};
   QA.prevFocus = document.activeElement;
   const [orbEl, orbLine] = orbNew(),
     inp = h("textarea", {
@@ -817,8 +882,22 @@ export function qaOpen(prefill) {
   grow(inp);
   /* сразу, пока длится нажатие: иначе айфон не покажет клавиатуру */
   inp.focus({ preventScroll: true });
+  orbEnter();
 }
-export function qaClose() {
+/** Возвращает фокус без рамки: она появится, когда начнут ходить клавишами. */
+function quietFocus(el) {
+  const loud = () => {
+    el.classList.remove("nofocus");
+    el.removeEventListener("blur", loud);
+    document.removeEventListener("keydown", loud);
+  };
+  el.classList.add("nofocus");
+  el.focus();
+  el.addEventListener("blur", loud);
+  /* не сейчас: окно мог закрыть сам Enter */
+  setTimeout(() => document.addEventListener("keydown", loud));
+}
+export function qaClose(next) {
   /* сразу: уход из поля после этого уже ничего не добавляет */
   QA.open = false;
   /* поле больше не нужно: убираем и клавиатуру телефона */
@@ -841,12 +920,13 @@ export function qaClose() {
     }
   }
   document.body.classList.remove("qa-lock");
+  orbLeave(typeof next === "function" ? next : null);
   try {
     if (QA.prevFocus && QA.prevFocus.focus && document.contains(QA.prevFocus))
-      QA.prevFocus.focus();
+      quietFocus(QA.prevFocus);
   } catch (e) {}
 }
-export function qaSnack(msg, actions) {
+export function qaSnack(msg, actions, ms) {
   var el = document.getElementById("qa-snack");
   if (el) el.remove();
   var sn = h(
@@ -859,5 +939,6 @@ export function qaSnack(msg, actions) {
   clearTimeout(QA.snackT);
   QA.snackT = setTimeout(function () {
     sn.remove();
-  }, 7000);
+  }, ms || 7000);
+  return sn;
 }

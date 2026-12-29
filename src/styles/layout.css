@@ -176,14 +176,6 @@ main.wrap {
     border-radius: 11px;
     cursor: pointer;
   }
-  .nav-add svg.i {
-    width: 16px;
-    height: 16px;
-    stroke-width: 2.6;
-  }
-  .nav-add:active {
-    background: #304460;
-  }
   #qa-fab {
     display: none;
   }
@@ -260,10 +252,6 @@ main.wrap {
     z-index: 41;
     overflow: visible;
   }
-  #qa-fab svg {
-    width: 19px;
-    height: 19px;
-  }
   .toasts {
     left: auto;
     bottom: 24px;
@@ -286,9 +274,6 @@ main.wrap {
   }
 }
 [data-design="Pure"] .nav .btab,
-[data-design="Pure"] .qa-fab {
-  border-radius: 4px;
-}
 [data-design="Aurora"]:not([data-custom]) .nav .brand {
   color: #fff;
 }
@@ -988,9 +973,6 @@ body {
     box-shadow: none;
     animation: none;
     border: 1px solid #ffffff30;
-  }
-  #qa-fab:hover {
-    background: #283e5c;
   }
   .dash {
     gap: 14px;

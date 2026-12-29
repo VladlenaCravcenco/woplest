@@ -1,4 +1,5 @@
-import { orbFly } from "./orb.js";
+import { orbDock, orbRun, orbStop } from "./orb.js";
+import { dashStats, dmoney } from "../dashboard/stats.js";
 import { QA, state, save, ui } from "../runtime.js";
 import {
   qaFmtDate,
@@ -14,6 +15,8 @@ import {
   fmin,
   parseAmt,
   rateOf,
+  conv,
+  noRate,
   addCustomCat,
   catName,
 } from "../finance/transactions.js";
@@ -94,7 +97,7 @@ export function qaCreate() {
     cur = d.cur || base,
     amount = d.useMoney ? parseAmt(d.amount) : 0,
     fx = cur === base ? 1 : rateOf(cur) || 0,
-    made = [];
+    steps = [];
   d.title = d.title.trim().slice(0, 200);
   let nav = null;
   const fcat = () =>
@@ -118,7 +121,13 @@ export function qaCreate() {
     });
     nav = { k: "fin", date: today() };
   } else if (d.place === "work" && d.useWhen) {
-    for (const date of starts(d)) addTask(d, date);
+    const added = starts(d).map((date) => addTask(d, date));
+    steps.push({
+      tone: "work",
+      text: d.title,
+      seen: ".dash .c-tasks",
+      fresh: added.map((x) => `[data-fid="task-${x.id}"]`).join(),
+    });
     nav = { k: "task", date: d.date };
   } else if (d.place === "cal" && d.useWhen) {
     const cost = amount
@@ -163,38 +172,51 @@ export function qaCreate() {
       });
     nav ??= { k: "fin", date: d.date };
   }
-  if (d.title) made.push(d.title);
-  if (d.useWhen && (d.place === "cal" || d.place === "work"))
-    made.push(qaFmtDate(d.date) + (d.time ? " " + d.time : ""));
-  if (amount) made.push(amount + " " + cur);
+  /* задача с датой видна и в календаре */
+  const when =
+    (d.date === today() ? qt("today") : qaFmtDate(d.date)) +
+    (d.time ? ", " + d.time : "");
+  if (d.useWhen && /^(cal|work)$/.test(d.place))
+    steps.push({
+      tone: "cal",
+      text: (d.place === "cal" ? d.title + ", " : "") + when,
+      seen: ".dash :is(.c-events, .w-timeline)",
+    });
+  if (amount)
+    steps.push({
+      tone: "fin",
+      text:
+        (steps.length || !d.title ? "" : d.title + ", ") +
+        (d.type === "in" ? "+" : "") +
+        amount +
+        " " +
+        cur +
+        (fx ? "" : ". " + qt("noRate")(cur)),
+      seen: ".dash :is(.c-budget, .c-limit)",
+    });
 
   qaRemember(QA.text);
   if (taught)
     state.qa = { ...state.qa, side: { ...state.qa?.side, ...taught } };
   QA.text = "";
   save();
-  const fly = orbFly();
   render();
-  qaClose();
-  fly();
-  const act = (label, run) =>
-    h(
-      "button",
-      {
-        type: "button",
-        onclick: () => {
-          document.getElementById("qa-snack")?.remove();
-          run();
+  const after = copy(),
+    act = (label, run) =>
+      h(
+        "button",
+        {
+          type: "button",
+          onclick: () => {
+            document.getElementById("qa-snack")?.remove();
+            orbStop();
+            run();
+          },
         },
-      },
-      label,
-    );
-  const after = copy();
-  qaSnack(
-    qt("added") +
-      ": " +
-      made.join(" · ") +
-      (amount && !fx ? ". " + qt("noRate")(cur) : ""),
+        label,
+      );
+  talk(
+    steps,
     h(
       "span",
       { class: "qa-sa" },
@@ -209,6 +231,65 @@ export function qaCreate() {
       nav ? act(qt("show"), () => qaGo(nav)) : null,
     ),
   );
+}
+/** Сводка: дела на сегодня и деньги, теми же числами, что на Главной. */
+function summary() {
+  const S = dashStats(),
+    base = fmin().cur,
+    todo = S.tTotal - S.tDone + S.evLeft.length;
+  let income = 0,
+    spent = 0;
+  for (const x of fmin().tx)
+    if (x.date.slice(0, 7) === S.m && !noRate(x))
+      x.type === "in" ? (income += conv(x)) : (spent += conv(x));
+  return (
+    qt("sumDay")(todo) +
+    " " +
+    (S.plan
+      ? qt("sumPlan")(dmoney(S.left, base))
+      : income
+        ? qt("sumLeft")(dmoney(income - spent, base))
+        : qt("sumSpent")(dmoney(spent, base)))
+  );
+}
+/** Орб возвращается в меню и рассказывает по порядку, что сделал. */
+function talk(steps, actions) {
+  const names = { work: "work", cal: "cal", fin: "fin" },
+    icons = { work: "board", cal: "cal", fin: "wallet" },
+    line = h("p", { class: "talk-sum" }, qt("placing"));
+  for (const s of steps)
+    s.row = h(
+      "li",
+      { "data-tone": s.tone },
+      h("i", {}, icon(icons[s.tone])),
+      h("span", {}, h("b", {}, qt(names[s.tone])), " ", s.text),
+    );
+  const box = qaSnack(
+    h(
+      "span",
+      { class: "talk" },
+      h(
+        "ul",
+        {},
+        steps.map((s) => s.row),
+      ),
+      line,
+    ),
+    actions,
+    16000,
+  );
+  box.classList.add("orb-talk");
+  qaClose(() => {
+    if (!box.isConnected) return false;
+    orbRun(
+      steps,
+      () => (line.textContent = qt("counting")),
+      () => {
+        line.textContent = summary();
+        line.classList.add("done");
+      },
+    );
+  });
 }
 export function qaGo(n) {
   if (n.k === "ev") openCalendar(n.date);
@@ -228,42 +309,20 @@ export function qaFabSync() {
   var l = b.querySelector(".qa-fl");
   if (l && l.textContent !== qt("fab")) l.textContent = qt("fab");
 }
-export function qaHinted() {
-  try {
-    localStorage.setItem("woplest.qaHint", "99");
-  } catch (e) {}
-  var b = document.getElementById("qa-fab");
-  if (b) b.classList.remove("hint");
-}
 export function qaFab() {
   if (document.getElementById("qa-fab")) return;
-  var b = h(
-    "button",
-    {
-      id: "qa-fab",
-      class: "qa-fab",
-      type: "button",
-      onclick: function () {
-        qaHinted();
-        qaOpen();
+  document.body.appendChild(
+    h(
+      "button",
+      {
+        id: "qa-fab",
+        class: "qa-fab",
+        type: "button",
+        onclick: () => qaOpen(),
       },
-    },
-    icon("plus"),
-    h("span", { class: "qa-fl" }),
+      orbDock(),
+      h("span", { class: "qa-fl" }),
+    ),
   );
-  document.body.appendChild(b);
   qaFabSync();
-  var n = 0;
-  try {
-    n = +localStorage.getItem("woplest.qaHint") || 0;
-  } catch (e) {}
-  if (n < 4) {
-    b.classList.add("hint");
-    try {
-      localStorage.setItem("woplest.qaHint", String(n + 1));
-    } catch (e) {}
-    setTimeout(function () {
-      b.classList.remove("hint");
-    }, 6500);
-  }
 }

@@ -50,7 +50,8 @@ function showDrop(el, fresh) {
     y = (r.top + r.bottom) / 2,
     [next, old] = labels[0].dataset.on ? [labels[1], labels[0]] : labels;
   drop.style.left = nav.right - 1 + "px";
-  next.textContent = el.querySelector("span")?.textContent || "";
+  next.textContent =
+    (el.querySelector(".qa-fl") || el.querySelector("span"))?.textContent || "";
   next.dataset.on = "1";
   delete old.dataset.on;
   const w = TEXT_X + 1 + next.offsetWidth + 20,
@@ -172,7 +173,8 @@ document.documentElement.addEventListener("pointerleave", () => {
 });
 document.addEventListener("focusin", (e) => {
   const el = target(e);
-  if (el && innerWidth >= 768 && el.matches(":focus-visible")) enter(el);
+  if (el && innerWidth >= 768 && el.matches(":focus-visible:not(.nofocus)"))
+    enter(el);
 });
 document.addEventListener("focusout", (e) => {
   if (button && target(e) === button && !button.matches(":hover")) leave();

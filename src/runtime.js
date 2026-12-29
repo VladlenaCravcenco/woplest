@@ -30,7 +30,7 @@ import {
 import { lang, t } from "./i18n/messages.js";
 import { lastWeek, nextStart, recurring, seriesId } from "./tasks/actions.js";
 import { qaClose, qaOpen } from "./quick-add/form.js";
-import { qaHinted, qaFab } from "./quick-add/create.js";
+import { qaFab } from "./quick-add/create.js";
 import { qaParse } from "./quick-add/parser.js";
 import { sheetClose } from "./shell/sheets.js";
 import { routeSet, routeOf } from "./shell/navigation.js";
@@ -714,7 +714,6 @@ document.addEventListener("keydown", function (e) {
     )
       return;
     e.preventDefault();
-    qaHinted();
     qaOpen("");
   }
 });

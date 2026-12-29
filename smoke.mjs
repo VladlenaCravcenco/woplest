@@ -391,6 +391,14 @@ assert.equal(
   workBefore,
 );
 /* «Отменить» возвращает всё как было */
+assert(
+  document.querySelector(".nav-add .orb.dock"),
+  "The assistant orb should stay in the menu",
+);
+assert(
+  document.querySelector(".orb-talk .talk-sum.done")?.textContent.trim(),
+  "The orb should sum up the day after adding",
+);
 document.querySelector("#qa-snack .qa-sa button").click();
 assert(!quickState().personal.events.some((e) => e.title === "Теннис"));
 assert(!quickState().finance.tx.some((x) => x.note === "Теннис"));

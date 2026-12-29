@@ -125,12 +125,6 @@ body {
     color: #fff;
     background: var(--brand-grad);
   }
-  #qa-fab:hover {
-    background: linear-gradient(110deg, #5570c6, #7a68cf);
-  }
-  #qa-fab:focus-visible {
-    outline-color: #fff;
-  }
   .navsync {
     width: 100%;
     padding-top: 6px;
@@ -317,13 +311,6 @@ body {
   }
   #app .nav .btab[data-b="today"].on {
     padding-left: 8px;
-  }
-  #app .nav-add {
-    flex-basis: 48px;
-    height: 48px;
-    border-radius: 16px;
-    color: #fff;
-    background: var(--brand-grad);
   }
 }
 /* верхняя строка: где я и чей аккаунт */

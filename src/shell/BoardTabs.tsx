@@ -3,13 +3,20 @@ import { lang, t } from "../i18n/messages.js";
 import { openScreen, setBoard } from "./navigation.js";
 import { qaOpen, qt } from "../quick-add/form.js";
 import { navCounts } from "../dashboard/stats.js";
-import { qaHinted } from "../quick-add/create.js";
+import { orbDock } from "../quick-add/orb.js";
+import { DomNode } from "../shared/DomNode";
+import { useState } from "react";
 const boards = [
   ["today", "home", "boardToday"],
   ["work", "board", "boardWork"],
   ["personal", "cal", "boardPers"],
   ["finance", "wallet", "boardFin"],
 ] as const;
+/** Шар один на всё время: пересборка меню его не трогает. */
+function Orb() {
+  const [node] = useState(orbDock);
+  return <DomNode node={node} />;
+}
 type Board = (typeof boards)[number][0];
 export type Screen = Board | "settings" | "account";
 interface Props {
@@ -66,12 +73,9 @@ export function Navigation({
           type="button"
           aria-label={qt("open")}
           title={qt("open")}
-          onClick={() => {
-            qaHinted();
-            qaOpen("");
-          }}
+          onClick={() => qaOpen("")}
         >
-          <Icon name="plus" />
+          <Orb />
         </button>
       </>
     );
